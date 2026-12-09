@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>字数群岛 3D — 塞尔达光影示范《三位数乘两位数・面积阵列神庙》</title>
+<script src="vendor/three.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #0b1623; font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif; color: #f8fafc; }
+  #canvas-wrap { position: fixed; inset: 0; z-index: 1; }
+  canvas { display: block; width: 100%; height: 100%; }
+
+  .hud-top {
+    position: fixed; top: 12px; left: 12px; right: 12px; z-index: 10;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; pointer-events: none;
+  }
+  .hud-card {
+    pointer-events: auto;
+    background: rgba(11, 22, 36, 0.84);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    border-radius: 14px; padding: 10px 14px; backdrop-filter: blur(10px);
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+  }
+  .badge { font-size: 11px; color: #38bdf8; font-weight: 700; }
+  .title { font-size: 17px; font-weight: 800; color: #fef08a; margin-top: 2px; }
+  .sub { font-size: 12px; color: #cbd5e1; margin-top: 3px; }
+
+  .tab-row { display: flex; gap: 6px; flex-wrap: wrap; }
+  .btn-pill {
+    border: 1px solid rgba(148, 163, 184, 0.4); background: rgba(15, 32, 50, 0.86);
+    color: #e2e8f0; padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .btn-pill.active { background: linear-gradient(135deg, #0284c7, #0d9488); border-color: #7dd3fc; color: #fff; }
+  .btn-pill.cleared::after { content: " ✓"; color: #fde047; }
+
+  .hud-bottom {
+    position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 10;
+    max-width: 960px; margin: 0 auto; pointer-events: none;
+  }
+  .panel {
+    pointer-events: auto;
+    background: rgba(11, 22, 36, 0.9);
+    border: 1px solid rgba(251, 191, 36, 0.4);
+    border-radius: 16px; padding: 12px 16px; backdrop-filter: blur(12px);
+    box-shadow: 0 10px 30px rgba(0,0,0,0.55);
+  }
+  .grid-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 10px; margin-bottom: 10px; }
+  .input-box {
+    background: rgba(20, 36, 56, 0.85); border: 1px solid rgba(94, 234, 212, 0.35);
+    border-radius: 12px; padding: 8px 12px;
+  }
+  .input-box.gold { border-color: rgba(251, 191, 36, 0.55); }
+  .input-label { font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .input-label b { color: #fde047; }
+  .num-input {
+    width: 100%; background: rgba(10, 18, 30, 0.9); border: 1px solid rgba(148, 163, 184, 0.5);
+    border-radius: 8px; padding: 7px 10px; color: #fff; font-size: 15px; font-weight: 800; outline: none;
+  }
+  .num-input:focus { border-color: #38bdf8; }
+
+  .shift-row { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+  .shift-btn {
+    flex: 1; padding: 6px 10px; border-radius: 8px; border: 1px solid rgba(148, 163, 184, 0.45);
+    background: rgba(30, 41, 59, 0.9); color: #e2e8f0; font-size: 12px; font-weight: 700; cursor: pointer;
+  }
+  .shift-btn.active { background: linear-gradient(135deg, #d97706, #f59e0b); border-color: #fde68a; color: #fff; }
+
+  .action-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .sum-preview { font-size: 13px; font-weight: 700; color: #94a3b8; }
+  .sum-preview span { color: #4ade80; font-size: 16px; margin-left: 6px; }
+  .btn-primary {
+    background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff;
+    border: 1px solid #fde68a; border-radius: 12px; padding: 9px 20px;
+    font-size: 13px; font-weight: 800; cursor: pointer;
+  }
+  .toast {
+    position: fixed; top: 96px; left: 50%; transform: translateX(-50%) translateY(-10px);
+    z-index: 20; padding: 10px 18px; border-radius: 14px; font-size: 13px; font-weight: 700;
+    background: rgba(15, 23, 42, 0.95); border: 1px solid #38bdf8; color: #f8fafc;
+    opacity: 0; pointer-events: none; transition: all 0.25s; max-width: 90vw; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .toast.ok { border-color: #4ade80; color: #dcfce7; }
+  .toast.err { border-color: #f87171; color: #fee2e2; }
+</style>
+  <script src="lang_toggle.js"></script>
+</head>
+<body>
+<div id="canvas-wrap"></div>
+
+<div class="hud-top">
+  <div class="hud-card">
+    <div class="badge">人教版四年级上册数学 · 第四单元《三位数乘两位数》面积阵列与竖式对位</div>
+    <div class="title" id="lvl-title">第一关：145 × 12 面积阵列合流</div>
+    <div class="sub" id="lvl-sub">分别构建“个位乘积青色晶板”与“十位乘积金色晶板”，并将十位光柱左移一位对准十位，触发能量合流！</div>
+  </div>
+  <div class="hud-card">
+    <div class="tab-row">
+      <button class="btn-pill active" id="tab-0">1. 145×12</button>
+      <button class="btn-pill" id="tab-1">2. 234×23</button>
+      <button class="btn-pill" id="tab-2">3. 160×30</button>
+      <button class="btn-pill" id="mute-btn">🔊 音效开</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="hud-bottom"><div class="panel" id="panel"></div></div>
+
+<script>
+let audioCtx = null, muted = false;
+function playTone(f, d = 0.14, t = 'sine', g = 0.11) {
+  if (muted) return;
+  if (!audioCtx) { const AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); }
+  if (!audioCtx) return;
+  if (audioCtx.state === 'suspended') audioCtx.resume();
+  const now = audioCtx.currentTime;
+  const o = audioCtx.createOscillator(), gn = audioCtx.createGain();
+  o.type = t; o.frequency.setValueAtTime(f, now);
+  gn.gain.setValueAtTime(g, now); gn.gain.exponentialRampToValueAtTime(0.001, now + d);
+  o.connect(gn); gn.connect(audioCtx.destination); o.start(now); o.stop(now + d);
+}
+function playWin() { [523, 659, 784, 1046].forEach((f, i) => setTimeout(() => playTone(f, 0.24, 'triangle', 0.13), i * 95)); }
+
+let toastTimer = null;
+function showToast(msg, cls = 'ok') {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.className = 'toast show ' + cls;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => el.className = 'toast', 3200);
+}
+
+const LEVELS = [
+  {
+    mode: 'split', a: 145, b: 12, ones: 2, tens: 1,
+    onesProd: 290, tensBase: 145, total: 1740,
+    title: '第一关：145 × 12 面积阵列合流',
+    sub: '拆解为 145×2（个位层）与 145×10（十位层），记得把十位层光柱对准【十位列】！'
+  },
+  {
+    mode: 'split', a: 234, b: 23, ones: 3, tens: 2,
+    onesProd: 702, tensBase: 468, total: 5382,
+    title: '第二关：234 × 23 双层进位合流',
+    sub: '拆解为 234×3（个位层）与 234×20（十位层），在 3D 阵列中对齐十位并合流！'
+  },
+  {
+    mode: 'zeros', a: 160, b: 30, coreA: 16, coreB: 3, coreProd: 48, zeroCount: 2, total: 4800,
+    title: '第三关：160 × 30 末尾添零增幅塔',
+    sub: '因数末尾有 0 时，先算核心晶核 16×3，再开启对应数量的【×10 希卡增幅环】！'
+  }
+];
+
+const st = {
+  idx: 0,
+  cleared: [false, false, false],
+  inOnes: '',
+  inTens: '',
+  tensAligned: false, // false = 对准个位(错误), true = 左移对准十位(正确)
+  inCore: '',
+  zeroRings: 0,       // 0, 1, 2, 3
+  fusedPulse: 0
+};
+
+// ================= Three.js Scene =================
+const wrap = document.getElementById('canvas-wrap');
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0b1623);
+scene.fog = new THREE.FogExp2(0x0b1623, 0.02);
+
+const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 120);
+let yaw = 0.42, pitch = 0.62, dist = 14.5;
+function updateCam() {
+  camera.position.set(Math.sin(yaw)*Math.cos(pitch)*dist, Math.sin(pitch)*dist + 1.0, Math.cos(yaw)*Math.cos(pitch)*dist);
+  camera.lookAt(0, 1.0, 0);
+}
+updateCam();
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.shadowMap.enabled = true;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+wrap.appendChild(renderer.domElement);
+
+scene.add(new THREE.HemisphereLight(0x7dd3fc, 0x1e293b, 0.8));
+const sun = new THREE.DirectionalLight(0xffe4b5, 1.35);
+sun.position.set(10, 16, 8); sun.castShadow = true;
+scene.add(sun);
+
+// Base Grid Floor
+const floor = new THREE.Mesh(
+  new THREE.BoxGeometry(12, 0.6, 10),
+  new THREE.MeshStandardMaterial({ color: 0x172536, roughness: 0.75, metalness: 0.2 })
+);
+floor.position.y = -0.3; floor.receiveShadow = true;
+scene.add(floor);
+const grid = new THREE.GridHelper(12, 12, 0x38bdf8, 0x1e3a5f);
+grid.position.y = 0.02;
+scene.add(grid);
+
+const dynGroup = new THREE.Group();
+scene.add(dynGroup);
+let onesSlab = null, tensSlab = null, coreBlock = null, ringMeshes = [];
+
+function rebuild3D() {
+  while (dynGroup.children.length > 0) dynGroup.remove(dynGroup.children[0]);
+  onesSlab = tensSlab = coreBlock = null; ringMeshes = [];
+
+  const lvl = LEVELS[st.idx];
+  if (lvl.mode === 'split') {
+    // Ones Partial Product Cyan Crystal Slab (front)
+    const v1 = Math.max(0, Number(st.inOnes) || 0);
+    const h1 = Math.min(3.5, Math.max(0.25, (v1 / lvl.onesProd) * 1.4));
+    onesSlab = new THREE.Mesh(
+      new THREE.BoxGeometry(4.6, h1, 1.8),
+      new THREE.MeshStandardMaterial({ color: 0x0ea5e9, emissive: 0x0369a1, emissiveIntensity: 0.4, roughness: 0.25, metalness: 0.4 })
+    );
+    onesSlab.position.set(0.8, h1 / 2, 1.8);
+    onesSlab.castShadow = true;
+    dynGroup.add(onesSlab);
+
+    // Tens Partial Product Gold Crystal Slab (back, shifts left when tensAligned=true!)
+    const v2 = Math.max(0, Number(st.inTens) || 0);
+    const h2 = Math.min(4.2, Math.max(0.25, (v2 / lvl.tensBase) * 2.4));
+    tensSlab = new THREE.Mesh(
+      new THREE.BoxGeometry(4.6, h2, 3.2),
+      new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0xb45309, emissiveIntensity: 0.4, roughness: 0.25, metalness: 0.45 })
+    );
+    tensSlab.position.set(st.tensAligned ? -1.0 : 0.8, h2 / 2, -1.2);
+    tensSlab.castShadow = true;
+    dynGroup.add(tensSlab);
+
+    // Alignment Guide Pillars (个位 vs 十位)
+    const guideMat1 = new THREE.MeshBasicMaterial({ color: 0x38bdf8 });
+    const guideMat2 = new THREE.MeshBasicMaterial({ color: st.tensAligned ? 0x4ade80 : 0xfbbf24 });
+    const pOnes = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.2, 6.4), guideMat1);
+    pOnes.position.set(3.1, 0.1, 0.2);
+    dynGroup.add(pOnes);
+    const pTens = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.2, 6.4), guideMat2);
+    pTens.position.set(1.3, 0.1, 0.2);
+    dynGroup.add(pTens);
+  } else {
+    // Core Block + ×10 Amplifier Rings
+    const vc = Math.max(0, Number(st.inCore) || 0);
+    const scale = Math.min(2.6, Math.max(0.45, (vc / lvl.coreProd) * 1.4));
+    coreBlock = new THREE.Mesh(
+      new THREE.BoxGeometry(2.4, 1.6 * scale, 2.4),
+      new THREE.MeshStandardMaterial({ color: 0x2dd4bf, emissive: 0x0f766e, emissiveIntensity: 0.5, roughness: 0.2, metalness: 0.5 })
+    );
+    coreBlock.position.set(0, 0.8 * scale, 0);
+    coreBlock.castShadow = true;
+    dynGroup.add(coreBlock);
+
+    for (let i = 0; i < st.zeroRings; i++) {
+      const r = new THREE.Mesh(
+        new THREE.TorusGeometry(2.2 + i * 0.65, 0.12, 12, 36),
+        new THREE.MeshBasicMaterial({ color: 0xfde047 })
+      );
+      r.rotation.x = Math.PI / 2;
+      r.position.y = 0.8 + i * 0.9;
+      dynGroup.add(r);
+      ringMeshes.push(r);
+    }
+  }
+}
+
+function checkFusion() {
+  const lvl = LEVELS[st.idx];
+  if (lvl.mode === 'split') {
+    const v1 = Number(st.inOnes);
+    const v2 = Number(st.inTens);
+    if (v1 !== lvl.onesProd) {
+      playTone(210, 0.2, 'sawtooth', 0.1);
+      showToast(`个位层晶板数值不对！请重新计算 ${lvl.a} × ${lvl.ones}。`, 'err');
+      return;
+    }
+    if (v2 !== lvl.tensBase && v2 !== lvl.tensBase * 10) {
+      playTone(210, 0.2, 'sawtooth', 0.1);
+      showToast(`十位层数值不对！${lvl.a} × ${lvl.tens} 个十是多少？`, 'err');
+      return;
+    }
+    if (!st.tensAligned) {
+      playTone(230, 0.22, 'sawtooth', 0.1);
+      showToast('对位错误！十位乘积代表“多少个十”，必须点击【左移对准十位】！', 'err');
+      return;
+    }
+    st.cleared[st.idx] = true; st.fusedPulse = 1.0;
+    playWin();
+    showToast(`矩阵合流成功！${lvl.onesProd} + ${lvl.tensBase * 10} = ${lvl.total}！`, 'ok');
+  } else {
+    const vc = Number(st.inCore);
+    if (vc !== lvl.coreProd) {
+      playTone(210, 0.2, 'sawtooth', 0.1);
+      showToast(`核心晶核数值不对！请先算 ${lvl.coreA} × ${lvl.coreB}。`, 'err');
+      return;
+    }
+    if (st.zeroRings !== lvl.zeroCount) {
+      playTone(230, 0.2, 'sawtooth', 0.1);
+      showToast(`×10 增幅环数量不对！160 和 30 末尾共有 ${lvl.zeroCount} 个 0！`, 'err');
+      return;
+    }
+    st.cleared[st.idx] = true; st.fusedPulse = 1.0;
+    playWin();
+    showToast(`增幅合流成功！16×3 = 48，末尾添 2 个 0 得 ${lvl.total}！`, 'ok');
+  }
+  renderUI();
+}
+
+function renderUI() {
+  const lvl = LEVELS[st.idx];
+  document.getElementById('lvl-title').textContent = lvl.title;
+  document.getElementById('lvl-sub').textContent = lvl.sub;
+  [0, 1, 2].forEach(i => {
+    const b = document.getElementById('tab-' + i);
+    b.className = 'btn-pill' + (i === st.idx ? ' active' : '') + (st.cleared[i] ? ' cleared' : '');
+  });
+
+  const panel = document.getElementById('panel');
+  if (lvl.mode === 'split') {
+    const v1 = Number(st.inOnes) || 0;
+    const v2 = Number(st.inTens) || 0;
+    const eff2 = st.tensAligned ? (v2 === lvl.tensBase * 10 ? v2 : v2 * 10) : v2;
+    panel.innerHTML = `
+      <div class="grid-inputs">
+        <div class="input-box">
+          <div class="input-label"><span>青色晶板：${lvl.a} × ${lvl.ones} =</span><b>个位乘积</b></div>
+          <input class="num-input" id="in-ones" type="number" placeholder="输入 ${lvl.a}×${lvl.ones}" value="${st.inOnes}">
+        </div>
+        <div class="input-box gold">
+          <div class="input-label"><span>金色晶板：${lvl.a} × ${lvl.tens}（个十）=</span><b>十位乘积</b></div>
+          <input class="num-input" id="in-tens" type="number" placeholder="输入 ${lvl.a}×${lvl.tens}" value="${st.inTens}">
+        </div>
+        <div class="input-box gold">
+          <div class="input-label"><span>竖式对位光柱</span><b>${st.tensAligned ? '已对准十位 ✓' : '当前对准个位'}</b></div>
+          <div class="shift-row">
+            <button class="shift-btn ${!st.tensAligned ? 'active' : ''}" id="btn-align-1">对准个位</button>
+            <button class="shift-btn ${st.tensAligned ? 'active' : ''}" id="btn-align-10">⬅ 左移对准十位</button>
+          </div>
+        </div>
+      </div>
+      <div class="action-row">
+        <div class="sum-preview">当前合流预览：${v1} + ${eff2} = <span>${v1 + eff2}</span></div>
+        <button class="btn-primary" id="btn-fuse">⚡ 触发矩阵合流</button>
+      </div>
+    `;
+    const updateSum = () => {
+      const a = Number(st.inOnes) || 0, b = Number(st.inTens) || 0;
+      const e2 = st.tensAligned ? (b === lvl.tensBase * 10 ? b : b * 10) : b;
+      const el = panel.querySelector('.sum-preview');
+      if (el) el.innerHTML = `当前合流预览：${a} + ${e2} = <span>${a + e2}</span>`;
+    };
+    document.getElementById('in-ones').addEventListener('input', e => { st.inOnes = e.target.value; rebuild3D(); updateSum(); });
+    document.getElementById('in-tens').addEventListener('input', e => { st.inTens = e.target.value; rebuild3D(); updateSum(); });
+    document.getElementById('btn-align-1').addEventListener('click', () => { st.tensAligned = false; playTone(380, 0.08); rebuild3D(); renderUI(); });
+    document.getElementById('btn-align-10').addEventListener('click', () => { st.tensAligned = true; playTone(620, 0.1); rebuild3D(); renderUI(); });
+    document.getElementById('btn-fuse').addEventListener('click', checkFusion);
+  } else {
+    const vc = Number(st.inCore) || 0;
+    const totalPrev = vc * Math.pow(10, st.zeroRings);
+    panel.innerHTML = `
+      <div class="grid-inputs">
+        <div class="input-box">
+          <div class="input-label"><span>青色晶核：${lvl.coreA} × ${lvl.coreB} =</span><b>核心乘积</b></div>
+          <input class="num-input" id="in-core" type="number" placeholder="输入 ${lvl.coreA}×${lvl.coreB}" value="${st.inCore}">
+        </div>
+        <div class="input-box gold">
+          <div class="input-label"><span>×10 希卡增幅环（末尾添 0）</span><b>已开启 ${st.zeroRings} 枚</b></div>
+          <div class="shift-row">
+            ${[0, 1, 2, 3].map(n => `<button class="shift-btn ${st.zeroRings === n ? 'active' : ''}" data-z="${n}">添 ${n} 个 0</button>`).join('')}
+          </div>
+        </div>
+      </div>
+      <div class="action-row">
+        <div class="sum-preview">当前增幅预览：${vc} × 10<sup>${st.zeroRings}</sup> = <span>${totalPrev}</span></div>
+        <button class="btn-primary" id="btn-fuse">⚡ 触发增幅合流</button>
+      </div>
+    `;
+    document.getElementById('in-core').addEventListener('input', e => {
+      st.inCore = e.target.value; rebuild3D();
+      const c = Number(st.inCore) || 0;
+      const el = panel.querySelector('.sum-preview');
+      if (el) el.innerHTML = `当前增幅预览：${c} × 10<sup>${st.zeroRings}</sup> = <span>${c * Math.pow(10, st.zeroRings)}</span>`;
+    });
+    panel.querySelectorAll('[data-z]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        st.zeroRings = Number(btn.getAttribute('data-z'));
+        playTone(460 + st.zeroRings * 100, 0.1);
+        rebuild3D(); renderUI();
+      });
+    });
+    document.getElementById('btn-fuse').addEventListener('click', checkFusion);
+  }
+}
+
+[0, 1, 2].forEach(i => {
+  document.getElementById('tab-' + i).addEventListener('click', () => {
+    st.idx = i; st.inOnes = ''; st.inTens = ''; st.tensAligned = false; st.inCore = ''; st.zeroRings = 0;
+    playTone(500 + i * 80, 0.1, 'triangle');
+    rebuild3D(); renderUI();
+  });
+});
+document.getElementById('mute-btn').addEventListener('click', () => {
+  muted = !muted; document.getElementById('mute-btn').textContent = muted ? '🔇 音效关' : '🔊 音效开';
+});
+
+let drag = false, lx = 0, ly = 0;
+renderer.domElement.addEventListener('pointerdown', e => { drag = true; lx = e.clientX; ly = e.clientY; });
+window.addEventListener('pointerup', () => drag = false);
+window.addEventListener('pointermove', e => {
+  if (!drag) return;
+  yaw -= (e.clientX - lx) * 0.006;
+  pitch = Math.max(0.25, Math.min(1.2, pitch + (e.clientY - ly) * 0.005));
+  lx = e.clientX; ly = e.clientY; updateCam();
+});
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+let t = 0;
+function animate() {
+  requestAnimationFrame(animate);
+  t += 0.016;
+  ringMeshes.forEach((r, i) => { r.rotation.z = t * (0.6 + i * 0.3); });
+  if (st.fusedPulse > 0) {
+    st.fusedPulse = Math.max(0, st.fusedPulse - 0.015);
+    const glow = 0.4 + st.fusedPulse * 1.2;
+    if (onesSlab) onesSlab.material.emissiveIntensity = glow;
+    if (tensSlab) tensSlab.material.emissiveIntensity = glow;
+    if (coreBlock) coreBlock.material.emissiveIntensity = glow;
+  }
+  renderer.render(scene, camera);
+}
+
+window.onload = () => {
+  rebuild3D();
+  renderUI();
+  animate();
+};
+</script>
+</body>
+</html>

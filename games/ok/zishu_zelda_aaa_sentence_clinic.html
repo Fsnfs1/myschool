@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>字數群島 3D — 塞爾達光影示範《神廟急診室：病句四診手術台》</title>
+  <script src="vendor/tailwind.js"></script>
+  <script src="vendor/three.min.js"></script>
+  <style>
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      font-family: 'PingFang TC', 'Noto Sans TC', 'Microsoft YaHei', sans-serif;
+      background: #091322; user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    #wrap { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+    #gl-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    .shrine-glass {
+      background: rgba(10, 22, 40, 0.80);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    .mono-positive { border-color: rgba(52, 211, 153, 0.85) !important; box-shadow: 0 0 24px rgba(16, 185, 129, 0.35) !important; }
+    .mono-negative { border-color: rgba(251, 191, 36, 0.85) !important; box-shadow: 0 0 24px rgba(245, 158, 11, 0.32) !important; }
+    .mono-neutral  { border-color: rgba(56, 189, 248, 0.55) !important; }
+    @keyframes pulsePop { 0%{transform:scale(0.96);opacity:0.7;} 50%{transform:scale(1.02);} 100%{transform:scale(1);opacity:1;} }
+    .pop-in { animation: pulsePop 0.28s ease-out; }
+  </style>
+  <script src="lang_toggle.js"></script>
+</head>
+<body>
+  <div id="wrap">
+    <canvas id="gl-canvas"></canvas>
+
+    <!-- TOP HUD -->
+    <div class="fixed top-3 left-3 right-3 z-20 flex items-start justify-between gap-2 pointer-events-none flex-wrap">
+      <div class="pointer-events-auto shrine-glass rounded-2xl px-3.5 py-2 flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-sky-400 flex items-center justify-center text-slate-950 font-extrabold text-base shadow-lg">醫</div>
+        <div>
+          <div class="text-xs sm:text-sm font-extrabold text-white tracking-wide">神廟急診室：病句四診手術台 <span class="text-sky-300 text-[11px]">Zelda AAA</span></div>
+          <div class="text-[11px] text-amber-200/90 font-semibold">四年級語文專題・刪 / 補 / 調 / 換 四診高自由度手術</div>
+        </div>
+      </div>
+
+      <div class="pointer-events-auto shrine-glass rounded-2xl px-3 py-1.5 flex items-center gap-2 flex-wrap">
+        <span id="stat-pill" class="px-2.5 py-1 rounded-xl bg-sky-500/20 border border-sky-400/40 text-sky-200 font-bold text-xs">關卡 1/5 ｜ 得分 0 ｜ 連擊 0</span>
+        <button id="btn-time-of-day" type="button" class="px-2.5 py-1 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-300/40 text-amber-200 font-bold text-xs">🌅 黃昏</button>
+        <button id="btn-mute" type="button" class="px-2 py-1 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs">🔊</button>
+      </div>
+    </div>
+
+    <!-- SPIRIT COMPANION MONOLOGUE HUD -->
+    <div class="fixed top-16 left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-2xl pointer-events-none">
+      <div id="monologue-box" class="shrine-glass mono-neutral rounded-2xl px-4 py-2.5 flex items-start gap-3 transition-all duration-300">
+        <div id="spirit-avatar" class="w-9 h-9 shrink-0 rounded-full bg-gradient-to-br from-cyan-300 to-indigo-500 flex items-center justify-center text-lg shadow-md">🧚</div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <span id="spirit-name" class="text-[11px] font-extrabold text-cyan-300 tracking-wider">語靈醫師・希卡小精靈</span>
+            <span id="disease-hint" class="text-[11px] text-amber-300/90 font-semibold"></span>
+          </div>
+          <div id="monologue-text" class="text-xs sm:text-sm text-white font-semibold leading-snug mt-0.5"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- VICTORY OVERLAY -->
+    <div id="win-banner" class="hidden fixed top-40 left-1/2 -translate-x-1/2 z-30 pointer-events-auto">
+      <div class="shrine-glass rounded-3xl px-6 py-4 border-emerald-400/70 bg-emerald-950/85 text-center space-y-2 shadow-2xl">
+        <div class="text-base sm:text-lg font-extrabold text-emerald-200">✨ 病句石碑徹底癒合！金光驅散裂痕！</div>
+        <div id="win-detail" class="text-xs sm:text-sm text-emerald-100"></div>
+        <button id="btn-next" type="button" class="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-300 to-emerald-400 hover:brightness-110 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg">診治下一塊石碑 →</button>
+      </div>
+    </div>
+
+    <!-- BOTTOM SURGICAL CONSOLE -->
+    <div class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 w-[95%] max-w-3xl pointer-events-auto">
+      <div class="shrine-glass rounded-3xl px-4 py-3 space-y-2.5">
+        <!-- Step 1: 4 Surgical Tools -->
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span class="text-[11px] font-bold text-sky-300">① 選擇手術器械：</span>
+          <div id="tool-bar" class="flex items-center gap-1.5 flex-wrap">
+            <button data-tool="delete" class="tool-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-sky-700 border border-slate-600 text-xs font-extrabold text-white">✂️ 切除（刪）</button>
+            <button data-tool="insert" class="tool-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-sky-700 border border-slate-600 text-xs font-extrabold text-white">💉 注入（補）</button>
+            <button data-tool="swap"   class="tool-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-sky-700 border border-slate-600 text-xs font-extrabold text-white">🔄 調換（移序）</button>
+            <button data-tool="replace"class="tool-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-sky-700 border border-slate-600 text-xs font-extrabold text-white">💊 替換（換詞）</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Interactive Sentence Tokens (synced with 3D Tablets) -->
+        <div>
+          <div class="text-[11px] font-bold text-amber-200/90 mb-1">② 點擊 3D 場景石碑或下方詞塊施治（滑鼠拖曳空白處可環繞神廟）：</div>
+          <div id="token-strip" class="flex items-center gap-1.5 flex-wrap"></div>
+        </div>
+
+        <!-- Step 3: Dynamic Remedy Crystal Pool (only visible for insert/replace) -->
+        <div id="remedy-row" class="hidden pt-1 border-t border-slate-700/80 flex items-center gap-2 flex-wrap">
+          <span class="text-[11px] font-bold text-emerald-300">③ 選擇對症藥引晶石：</span>
+          <div id="remedy-pool" class="flex items-center gap-1.5 flex-wrap"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    "use strict";
+    const $ = id => document.getElementById(id);
+
+    // =========================================================================
+    // 1. QUESTION BANK DATA (Aligned with master_atomic_question_bank_v2.md)
+    // =========================================================================
+    const LEVELS = [
+      {
+        id: "P06-G4U-CN-0246-D",
+        typeLabel: "缺主語（介詞掩蓋主語）",
+        tokens: ["在老師的", "耐心教育下，", "使", "我", "迅速地", "成長起來。"],
+        tool: "delete",
+        targetIdx: 2,
+        healedText: "在老師的耐心教育下，我迅速地成長起來。",
+        toolHints: {
+          insert: "現在好像不是缺零件，倒像是多了一位愛搶麥克風的「虛詞小怪」把「我」擠到後台去了！",
+          swap: "詞序站在隊伍裡挺整齊的，不用搬家喔，試著找出那個多餘的字！",
+          replace: "試著拿手術剪刀看看？把多餘的介詞或連詞剪掉，句子立刻就會自己站起來！"
+        },
+        wrongTokenMsg: (tok) => `輕敲「${tok}」石碑，迴聲卻很清脆，它不是病因喔！你大聲唸一遍：「在……下，使我……」是不是誰被「使」字擋住當不了主角了？`,
+        winMsg: "金剪刀咔嚓一聲剪斷「使」字！陽光瞬間照在主角「我」身上，整座石碑像雨後青竹一樣挺拔起來！"
+      },
+      {
+        id: "P06-G4U-CN-0017-A",
+        typeLabel: "成分殘缺（無主語）",
+        tokens: ["晚會上，", "［空位］", "表演了", "精彩的", "節目。"],
+        tool: "insert",
+        targetIdx: 1,
+        remedies: ["同學們", "黑板", "風兒", "教室"],
+        answerRemedy: "同學們",
+        healedText: "晚會上，同學們表演了精彩的節目。",
+        toolHints: {
+          delete: "舞台燈已經亮起來了，再刪掉詞語的話，舞台就空蕩蕩啦！快看看是不是少了一群上台的人？",
+          swap: "聚光燈正照在舞台中央的［空位］上，換順序也變不出表演者呀！",
+          replace: "舞台上明明空出了一個席位，不需要換掉現有的詞，該用注入針補上主角喔！"
+        },
+        wrongTokenMsg: (tok) => `「${tok}」好端端地站在台上呢！聚光燈正在閃爍的位置是「［空位］」，是誰上台表演呀？`,
+        wrongRemedyMsg: (r) => `畫面裡出現「${r}」在舞台上唱歌跳舞，哈哈哈太奇妙了吧！再挑一組真正能上晚會表演的人類主角！`,
+        winMsg: "「同學們」化作金光躍上石台！舞台大幕拉開、掌聲響起，石碑上的裂痕瞬間被溫暖的星光填滿！"
+      },
+      {
+        id: "P06-G4U-CN-0246-C",
+        typeLabel: "詞義重複囉嗦",
+        tokens: ["清晨，", "只見他", "十分仔細、", "細心地", "觀察著", "蟋蟀。"],
+        tool: "delete",
+        targetIdx: 3,
+        altTargetIdx: 2,
+        healedText: "清晨，只見他十分仔細地觀察著蟋蟀。",
+        toolHints: {
+          insert: "這句話已經背著兩個一樣重的背包啦，再往裡塞詞語石碑會喘不過氣的！",
+          swap: "兩個長得像雙胞胎的詞擠在一起重複說話了，交換位置還是會一直唸唸有詞喔！",
+          replace: "其實這兩個「仔細／細心」意思重疊了，只要用切除術送走其中一個就好囉！"
+        },
+        wrongTokenMsg: (tok) => `「${tok}」是觀察蟋蟀的必要線索呢！仔細聽聽中間哪兩個詞像回音一樣重複說了兩遍「認真」？`,
+        winMsg: "俐落卸下重複的包袱！清晨露珠閃耀，觀察蟋蟀的畫面變得清爽又流暢！"
+      },
+      {
+        id: "P06-G4U-CN-0017-C",
+        typeLabel: "近義詞誤用（搭配不當）",
+        tokens: ["王老師", "陸續", "五年", "被評為", "「先進教師」。"],
+        tool: "replace",
+        targetIdx: 1,
+        remedies: ["連續", "繼續", "斷續", "立刻"],
+        answerRemedy: "連續",
+        healedText: "王老師連續五年被評為「先進教師」。",
+        toolHints: {
+          delete: "如果把詞剪掉，「王老師五年被評為」就接不上節拍囉！試著換一個代表「一年接一年不間斷」的詞！",
+          insert: "這句話的格子已經滿了，問題出在有一個時間詞站錯了崗位！",
+          swap: "「五年」跟「王老師」換位置會變成「五年王老師」，畫面太搞笑了！試試看用藥丸替換法！"
+        },
+        wrongTokenMsg: (tok) => `「${tok}」站得很穩喔！「陸續」常用於「一個接一個走進來」，但每年評獎是一年接一年不間斷，哪個詞歪了？`,
+        wrongRemedyMsg: (r) => `把「${r}」放進去唸唸看：「王老師${r}五年……」好像哪裡卡卡的！「連續」才像一條不斷的金色階梯喔！`,
+        winMsg: "「連續」金晶體嵌入碑文！五座獎盃連成一條璀璨光橋，王老師的榮譽殿堂煥然一新！"
+      },
+      {
+        id: "P06-G4U-CN-0017-D",
+        typeLabel: "動賓搭配不當",
+        tokens: ["我們要", "養成", "按時完成", "作業的", "好", "風氣。"],
+        tool: "replace",
+        targetIdx: 5,
+        remedies: ["習慣", "風景", "空氣", "故事"],
+        answerRemedy: "習慣",
+        healedText: "我們要養成按時完成作業的好習慣。",
+        toolHints: {
+          delete: "剪掉最後一個詞，句子就像沒穿鞋子的腳一樣少了一截喔！",
+          insert: "動詞「養成」後面已經有了一個名詞賓語，只是那個名詞跟「養成」不合拍！",
+          swap: "順序沒錯，只是結尾那塊石頭和「養成」牽不起手來，拿替換藥丸幫它變身吧！"
+        },
+        wrongTokenMsg: (tok) => `「${tok}」沒生病喔！想像一下「養成……風氣」——風氣是大家一起吹起來的，個人每天「養成」的應該是什麼？`,
+        wrongRemedyMsg: (r) => `「養成好${r}」聽起來像魔法書裡的咒語耶！想想每天準時寫功課會變成自己的好……？`,
+        winMsg: "「習慣」寶石閃耀落地！小精靈拍手歡呼：這座石碑康復啦，繼續挑戰下一關！"
+      },
+      {
+        id: "G4U-CN-SWAP-06",
+        typeLabel: "語序不當（事理先後顛倒）",
+        tokens: ["我們", "討論", "並", "聽取了", "校長的", "報告。"],
+        tool: "swap",
+        swapPair: [1, 3],
+        healedText: "我們聽取了並討論校長的報告。",
+        toolHints: {
+          delete: "「討論」和「聽取了」都是重要動作喔，少了一個就沒辦法開班會啦！",
+          insert: "這句話人物和動作都齊全，只是兩個動作排隊的順序弄反囉！",
+          replace: "兩個詞本身都很好，只是先「聽」才能「討論」呀，用調換符讓它們交換座位吧！"
+        },
+        wrongTokenMsg: (tok) => `「${tok}」站著不動就行啦～想想邏輯：先要「聽取」報告，還是先「討論」呢？找出這兩個順序顛倒的詞！`,
+        winMsg: "金光交叉互換！「先聽取、再討論」這才合乎事理先後嘛！六座病句石碑全數康復，神廟大捷！"
+      }
+    ];
+
+    // =========================================================================
+    // 2. WEB AUDIO SYNTH
+    // =========================================================================
+    let audioCtx = null, muted = false;
+    function getCtx() {
+      if (muted) return null;
+      if (!audioCtx) {
+        const C = window.AudioContext || window.webkitAudioContext;
+        if (C) audioCtx = new C();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+    function playTone(freq, dur = 0.16, type = "sine", vol = 0.1, delay = 0) {
+      const c = getCtx(); if (!c) return;
+      const t = c.currentTime + delay;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, t);
+      g.gain.setValueAtTime(0.001, t);
+      g.gain.exponentialRampToValueAtTime(vol, t + 0.015);
+      g.gain.exponentialRampToValueAtTime(0.0008, t + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(t); o.stop(t + dur + 0.02);
+    }
+    const sfxClick = () => playTone(560, 0.06, "triangle", 0.07);
+    const sfxGood = () => [523.25, 659.25, 783.99].forEach((f, i) => playTone(f, 0.24, "triangle", 0.1, i * 0.06));
+    const sfxWarn = () => { playTone(260, 0.14, "sine", 0.08, 0); playTone(220, 0.2, "triangle", 0.07, 0.09); };
+    const sfxWin = () => [440, 554.37, 659.25, 880, 1108.73].forEach((f, i) => playTone(f, 0.36, "triangle", 0.11, i * 0.09));
+
+    // =========================================================================
+    // 3. THREE.JS AAA RENDERER + ZELDA SHADERS
+    // =========================================================================
+    const canvas = $("gl-canvas");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.15;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x6bb8d9, 0.014);
+    const camera = new THREE.PerspectiveCamera(48, 1, 0.2, 220);
+
+    const hemiLight = new THREE.HemisphereLight(0xdff6ff, 0x2d5a4c, 0.85);
+    scene.add(hemiLight);
+    const sunLight = new THREE.DirectionalLight(0xfff1c1, 1.55);
+    sunLight.position.set(16, 26, 16);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.set(2048, 2048);
+    sunLight.shadow.camera.left = -20; sunLight.shadow.camera.right = 20;
+    sunLight.shadow.camera.top = 20; sunLight.shadow.camera.bottom = -20;
+    scene.add(sunLight);
+    const rimFill = new THREE.DirectionalLight(0x38bdf8, 0.6);
+    rimFill.position.set(-16, 12, -14);
+    scene.add(rimFill);
+
+    // Dynamic reaction light that flashes on EVERY player input
+    const reactionLight = new THREE.PointLight(0x38bdf8, 1.8, 18);
+    reactionLight.position.set(0, 3.5, 2);
+    scene.add(reactionLight);
+
+    const sharedUniforms = {
+      uTime: { value: 0 },
+      uSunDir: { value: new THREE.Vector3(16, 26, 16).normalize() },
+      uSkyTop: { value: new THREE.Color(0x164e87) },
+      uSkyMid: { value: new THREE.Color(0x52b6e8) },
+      uSkyHorizon: { value: new THREE.Color(0xfde68a) },
+    };
+
+    const skyMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, uniforms: sharedUniforms,
+      vertexShader: `varying vec3 vW; void main(){ vec4 wp = modelMatrix * vec4(position,1.0); vW = wp.xyz; gl_Position = projectionMatrix * viewMatrix * wp; }`,
+      fragmentShader: `
+        uniform vec3 uSunDir, uSkyTop, uSkyMid, uSkyHorizon; varying vec3 vW;
+        void main(){
+          vec3 d = normalize(vW); float h = clamp(d.y, 0.0, 1.0);
+          vec3 col = mix(uSkyHorizon, uSkyMid, smoothstep(0.0, 0.28, h));
+          col = mix(col, uSkyTop, smoothstep(0.25, 0.85, h));
+          float sd = max(dot(d, normalize(uSunDir)), 0.0);
+          col += vec3(1.0, 0.92, 0.7) * pow(sd, 24.0) * 0.65;
+          col += vec3(1.0, 0.98, 0.88) * smoothstep(0.996, 0.9985, sd);
+          gl_FragColor = vec4(col, 1.0);
+        }`
+    });
+    scene.add(new THREE.Mesh(new THREE.SphereGeometry(120, 32, 24), skyMat));
+
+    function makeCelMat(hexColor, rimHex = 0x7dd3fc, rimPower = 2.4, rimStrength = 0.55) {
+      return new THREE.ShaderMaterial({
+        uniforms: {
+          uColor: { value: new THREE.Color(hexColor) },
+          uRimColor: { value: new THREE.Color(rimHex) },
+          uRimPower: { value: rimPower },
+          uRimStrength: { value: rimStrength },
+          uSunDir: sharedUniforms.uSunDir,
+        },
+        vertexShader: `
+          varying vec3 vN, vV;
+          void main(){
+            vec4 wp = modelMatrix * vec4(position,1.0);
+            vN = normalize(mat3(modelMatrix)*normal);
+            vV = normalize(cameraPosition - wp.xyz);
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }`,
+        fragmentShader: `
+          uniform vec3 uColor, uRimColor, uSunDir; uniform float uRimPower, uRimStrength;
+          varying vec3 vN, vV;
+          void main(){
+            float ndl = dot(normalize(vN), normalize(uSunDir));
+            float band = ndl > 0.45 ? 1.08 : (ndl > 0.05 ? 0.82 : 0.54);
+            vec3 base = uColor * band + vec3(0.04, 0.08, 0.14) * (1.0 - band);
+            float rim = pow(1.0 - max(dot(normalize(vN), normalize(vV)), 0.0), uRimPower);
+            gl_FragColor = vec4(base + uRimColor * rim * uRimStrength, 1.0);
+          }`
+      });
+    }
+
+    // Sanctuary Island & Temple Rings
+    const island = new THREE.Mesh(new THREE.CylinderGeometry(13.5, 11.2, 2.2, 48), makeCelMat(0x2f6e52, 0x86efac, 2.8, 0.35));
+    island.position.y = -1.1; island.receiveShadow = true; scene.add(island);
+    const courtyard = new THREE.Mesh(new THREE.CylinderGeometry(9.2, 9.5, 0.28, 40), makeCelMat(0x94a3b8, 0xbae6fd, 2.6, 0.4));
+    courtyard.position.y = 0.02; courtyard.receiveShadow = true; scene.add(courtyard);
+
+    for (const r of [2.6, 5.4, 8.6]) {
+      const rg = new THREE.Mesh(
+        new THREE.RingGeometry(r - 0.07, r + 0.07, 48),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.4 })
+      );
+      rg.rotation.x = -Math.PI / 2; rg.position.y = 0.17; scene.add(rg);
+    }
+
+    // Surrounding Temple Pillars
+    const stoneCel = makeCelMat(0x64748b, 0xbae6fd, 2.4, 0.5);
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+      const h = i % 2 === 0 ? 4.8 : 3.4;
+      const p = new THREE.Group();
+      const s = new THREE.Mesh(new THREE.BoxGeometry(0.95, h, 0.95), stoneCel);
+      s.position.y = h / 2; s.castShadow = true;
+      const rune = new THREE.Mesh(new THREE.BoxGeometry(1.02, 0.22, 1.02), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+      rune.position.y = h - 0.5;
+      p.add(s, rune);
+      p.position.set(Math.cos(a) * 10.6, 0, Math.sin(a) * 10.6);
+      p.rotation.y = -a;
+      scene.add(p);
+    }
+
+    // Floating Golden Motes
+    const moteCount = 130, motePos = new Float32Array(moteCount * 3);
+    for (let i = 0; i < moteCount; i++) {
+      motePos[i*3] = (Math.random() - 0.5) * 26;
+      motePos[i*3+1] = 0.8 + Math.random() * 9;
+      motePos[i*3+2] = (Math.random() - 0.5) * 26;
+    }
+    const moteGeo = new THREE.BufferGeometry();
+    moteGeo.setAttribute("position", new THREE.BufferAttribute(motePos, 3));
+    const motes = new THREE.Points(moteGeo, new THREE.PointsMaterial({ color: 0xfef08a, size: 0.18, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending }));
+    scene.add(motes);
+
+    // Particle Bursts
+    const bursts = [];
+    function spawnBurst(pos, colA = 0x34d399, colB = 0xfbbf24) {
+      const g = new THREE.Group(); g.position.copy(pos);
+      for (let i = 0; i < 24; i++) {
+        const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.16, 0), new THREE.MeshBasicMaterial({ color: i % 2 ? colA : colB }));
+        const a = Math.random() * Math.PI * 2, sp = 2 + Math.random() * 4.5;
+        m.userData.vel = new THREE.Vector3(Math.cos(a) * sp, 2.5 + Math.random() * 4, Math.sin(a) * sp);
+        g.add(m);
+      }
+      scene.add(g); bursts.push({ grp: g, age: 0 });
+    }
+
+    function makeTextSprite(text, border = "#38bdf8", bg = "rgba(10,22,40,0.92)") {
+      const c = document.createElement("canvas"); c.width = 340; c.height = 128;
+      const g = c.getContext("2d");
+      g.fillStyle = bg; g.strokeStyle = border; g.lineWidth = 6;
+      g.beginPath(); g.roundRect(6, 6, 328, 116, 20); g.fill(); g.stroke();
+      g.fillStyle = "#ffffff";
+      g.font = "bold 40px 'PingFang TC','Microsoft YaHei',sans-serif";
+      g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText(text, 170, 66, 308);
+      const tex = new THREE.CanvasTexture(c);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
+      sp.scale.set(2.5, 0.94, 1);
+      return sp;
+    }
+
+    // =========================================================================
+    // 4. GAME STATE, 3D STONE TABLETS & FEEDBACK ENGINE
+    // =========================================================================
+    const tabletGroup = new THREE.Group();
+    scene.add(tabletGroup);
+
+    // Central Guardian Healing Orb
+    const guardianOrb = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.85, 1),
+      makeCelMat(0x38bdf8, 0xfef08a, 2.0, 0.8)
+    );
+    guardianOrb.position.set(0, 4.4, -1.5);
+    scene.add(guardianOrb);
+
+    let lvIdx = 0, score = 0, combo = 0, solved = false, selectedTool = null, activeTokenIdx = null;
+    let firstTryClean = true;
+    let tabletObjs = [];
+    let shakeAmt = 0;
+
+    function setMonologue(kind, text, hint = "") {
+      const box = $("monologue-box");
+      box.classList.remove("mono-positive", "mono-negative", "mono-neutral", "pop-in");
+      void box.offsetWidth;
+      box.classList.add(kind === "positive" ? "mono-positive" : kind === "negative" ? "mono-negative" : "mono-neutral", "pop-in");
+      $("spirit-avatar").textContent = kind === "positive" ? "🌟" : kind === "negative" ? "💡" : "🧚";
+      $("monologue-text").textContent = text;
+      if (hint) $("disease-hint").textContent = hint;
+
+      if (kind === "positive") {
+        reactionLight.color.setHex(0x34d399); reactionLight.intensity = 3.6;
+        guardianOrb.material = makeCelMat(0x10b981, 0xfef08a, 1.8, 0.95);
+      } else if (kind === "negative") {
+        reactionLight.color.setHex(0xf59e0b); reactionLight.intensity = 3.0;
+        guardianOrb.material = makeCelMat(0xf59e0b, 0xfef08a, 2.0, 0.8);
+        shakeAmt = 0.22;
+      } else {
+        reactionLight.color.setHex(0x38bdf8); reactionLight.intensity = 1.9;
+        guardianOrb.material = makeCelMat(0x38bdf8, 0xbae6fd, 2.2, 0.7);
+      }
+    }
+
+    function updateStats() {
+      $("stat-pill").textContent = `關卡 ${lvIdx + 1}/${LEVELS.length} ｜ 得分 ${score} ｜ 連擊 ${combo}`;
+    }
+
+    function buildLevel(idx) {
+      lvIdx = idx; solved = false; selectedTool = null; activeTokenIdx = null; firstTryClean = true;
+      $("win-banner").classList.add("hidden");
+      $("remedy-row").classList.add("hidden");
+      document.querySelectorAll(".tool-btn").forEach(b => b.className = "tool-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-sky-700 border border-slate-600 text-xs font-extrabold text-white");
+
+      while (tabletGroup.children.length) tabletGroup.remove(tabletGroup.children[0]);
+      tabletObjs = [];
+
+      const lv = LEVELS[lvIdx];
+      const n = lv.tokens.length;
+      const strip = $("token-strip");
+      strip.innerHTML = "";
+
+      lv.tokens.forEach((tok, i) => {
+        // 3D Curved Shrine Stone Tablet
+        const angle = ((i - (n - 1) / 2) / Math.max(n - 1, 1)) * 1.45;
+        const rad = 5.8;
+        const gx = Math.sin(angle) * rad;
+        const gz = -Math.cos(angle) * rad + 4.0;
+
+        const grp = new THREE.Group();
+        const isGap = tok.includes("空位");
+        const mesh = new THREE.Mesh(
+          new THREE.BoxGeometry(1.7, 2.1, 0.42),
+          makeCelMat(isGap ? 0xf59e0b : 0x334155, isGap ? 0xfef08a : 0x38bdf8, 2.2, 0.65)
+        );
+        mesh.position.y = 1.35; mesh.castShadow = true; mesh.receiveShadow = true;
+        const sp = makeTextSprite(tok, isGap ? "#fbbf24" : "#38bdf8");
+        sp.position.set(0, 2.95, 0);
+        grp.add(mesh, sp);
+        grp.position.set(gx, 0, gz);
+        grp.rotation.y = -angle;
+        grp.userData = { idx: i, baseY: 0, wobble: 0, mesh };
+        tabletGroup.add(grp);
+        tabletObjs.push(grp);
+
+        // HUD Token Chip
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.textContent = tok;
+        btn.className = "px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-sky-700 border border-sky-400/40 text-white font-bold text-xs sm:text-sm transition-transform active:scale-95";
+        btn.addEventListener("click", () => handleTokenClick(i));
+        strip.appendChild(btn);
+      });
+
+      updateStats();
+      setMonologue("neutral", `「石碑生病啦！請先挑一把手術器械，再點選你覺得不對勁的詞塊石碑吧！」`, `病因狀態：請先自主診斷`);
+    }
+
+    function selectTool(tool) {
+      if (solved) return;
+      sfxClick();
+      selectedTool = tool;
+      activeTokenIdx = null;
+      $("remedy-row").classList.add("hidden");
+      document.querySelectorAll(".tool-btn").forEach(b => {
+        const active = b.getAttribute("data-tool") === tool;
+        b.className = active
+          ? "tool-btn px-3 py-1.5 rounded-xl bg-sky-400 text-slate-950 border border-amber-200 text-xs font-extrabold shadow-lg"
+          : "tool-btn px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-sky-700 border border-slate-600 text-xs font-extrabold text-white";
+      });
+      const names = { delete: "✂️ 切除術（刪多餘）", insert: "💉 注入針（補缺漏）", swap: "🔄 調換符（移語序）", replace: "💊 替換晶石（換用詞）" };
+      const lv = LEVELS[lvIdx];
+      if (tool === lv.tool) {
+        setMonologue("positive", `好眼力！你選對了【${names[tool]}】！現在點擊句子裡生病的那塊 3D 石碑完成手術吧！`);
+        spawnBurst(guardianOrb.position, 0x38bdf8, 0xfef08a);
+      } else {
+        firstTryClean = false;
+        setMonologue("negative", lv.toolHints[tool] || "這把器械好像不太對症喔，換一把再試試看！", `病因線索：${lv.typeLabel}`);
+      }
+    }
+
+    function handleTokenClick(idx) {
+      if (solved) return;
+      const lv = LEVELS[lvIdx];
+      const obj = tabletObjs[idx];
+      if (!selectedTool) {
+        sfxWarn();
+        obj.userData.wobble = 1.0;
+        setMonologue("negative", "小醫師別急呀～請先在下方 ① 挑選一把【手術器械】，再來點擊石碑施治喔！");
+        return;
+      }
+      if (selectedTool !== lv.tool) {
+        sfxWarn();
+        firstTryClean = false;
+        obj.userData.wobble = 1.0;
+        setMonologue("negative", lv.toolHints[selectedTool]);
+        return;
+      }
+
+      if (lv.tool === "swap") {
+        const pair = lv.swapPair;
+        if (!pair.includes(idx)) {
+          sfxWarn(); combo = 0; firstTryClean = false; obj.userData.wobble = 1.0; updateStats();
+          setMonologue("negative", lv.wrongTokenMsg(lv.tokens[idx]));
+          return;
+        }
+        if (activeTokenIdx === null) {
+          sfxGood(); activeTokenIdx = idx;
+          obj.userData.mesh.material = makeCelMat(0x0ea5e9, 0xfef08a, 1.8, 0.9);
+          spawnBurst(obj.position.clone().add(new THREE.Vector3(0, 1.8, 0)), 0x38bdf8, 0xfef08a);
+          setMonologue("positive", `已選中第一塊「${lv.tokens[idx]}」！再點擊要跟它交換座位的另一塊石碑吧！`);
+        } else if (activeTokenIdx === idx) {
+          sfxClick(); activeTokenIdx = null;
+          obj.userData.mesh.material = makeCelMat(0x334155, 0x38bdf8, 2.2, 0.65);
+          setMonologue("neutral", "已取消選中，請重新挑選要調換順序的第一個詞塊！");
+        } else {
+          // Swap both 3D sprites and positions!
+          const objA = tabletObjs[activeTokenIdx], objB = tabletObjs[idx];
+          const posA = objA.position.clone(), posB = objB.position.clone();
+          objA.position.copy(posB); objB.position.copy(posA);
+          completeLevel(objB.position);
+        }
+        return;
+      }
+
+      const isCorrectTok = (idx === lv.targetIdx || idx === lv.altTargetIdx);
+      if (!isCorrectTok) {
+        sfxWarn();
+        combo = 0; firstTryClean = false;
+        obj.userData.wobble = 1.0;
+        updateStats();
+        setMonologue("negative", lv.wrongTokenMsg(lv.tokens[idx]));
+        return;
+      }
+
+      // Token matches! If delete -> win immediately; if insert/replace -> show remedy pool
+      if (lv.tool === "delete") {
+        obj.visible = false;
+        completeLevel(obj.position);
+      } else {
+        sfxGood();
+        activeTokenIdx = idx;
+        obj.userData.mesh.material = makeCelMat(0x10b981, 0xfef08a, 1.8, 0.9);
+        spawnBurst(obj.position.clone().add(new THREE.Vector3(0, 1.8, 0)), 0x38bdf8, 0x34d399);
+        setMonologue("positive", `太準了！就是「${lv.tokens[idx]}」這裡出了狀況！快從下方 ③ 挑一顆對症晶石鑲進去！`);
+        renderRemedies(lv);
+      }
+    }
+
+    function renderRemedies(lv) {
+      const row = $("remedy-row"), pool = $("remedy-pool");
+      row.classList.remove("hidden");
+      pool.innerHTML = "";
+      lv.remedies.slice().sort(() => Math.random() - 0.5).forEach(r => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = r;
+        b.className = "px-3.5 py-1.5 rounded-xl bg-emerald-900/70 hover:bg-emerald-600 border border-emerald-400/50 text-white font-extrabold text-xs sm:text-sm";
+        b.addEventListener("click", () => {
+          if (solved) return;
+          if (r === lv.answerRemedy) {
+            const obj = tabletObjs[activeTokenIdx];
+            obj.children[1].material.map.dispose();
+            obj.remove(obj.children[1]);
+            const newSp = makeTextSprite(r, "#34d399");
+            newSp.position.set(0, 2.95, 0);
+            obj.add(newSp);
+            completeLevel(obj.position);
+          } else {
+            sfxWarn();
+            combo = 0; firstTryClean = false;
+            tabletObjs[activeTokenIdx].userData.wobble = 1.0;
+            updateStats();
+            setMonologue("negative", lv.wrongRemedyMsg(r));
+          }
+        });
+        pool.appendChild(b);
+      });
+    }
+
+    function completeLevel(pos) {
+      solved = true;
+      combo++;
+      score += firstTryClean ? 20 : 10;
+      updateStats();
+      sfxWin();
+      const lv = LEVELS[lvIdx];
+      tabletObjs.forEach(o => {
+        if (o.visible) o.userData.mesh.material = makeCelMat(0x10b981, 0xfef08a, 1.8, 0.9);
+      });
+      spawnBurst(pos.clone().add(new THREE.Vector3(0, 2.0, 0)), 0x34d399, 0xfbbf24);
+      spawnBurst(guardianOrb.position, 0xfef08a, 0x38bdf8);
+      setMonologue("positive", lv.winMsg);
+      $("win-detail").textContent = `修復後正句：「${lv.healedText}」`;
+      $("win-banner").classList.remove("hidden");
+    }
+
+    // =========================================================================
+    // 5. CAMERA ORBIT + 3D RAYCASTING + LOOP
+    // =========================================================================
+    let camYaw = 0.0, camPitch = 0.44, camDist = 14.8, dragging = false, lx = 0, ly = 0, moved = false;
+    canvas.addEventListener("pointerdown", e => { dragging = true; moved = false; lx = e.clientX; ly = e.clientY; });
+    window.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      const dx = e.clientX - lx, dy = e.clientY - ly;
+      if (Math.abs(dx) + Math.abs(dy) > 5) moved = true;
+      camYaw -= dx * 0.006;
+      camPitch = Math.max(0.22, Math.min(1.15, camPitch + dy * 0.005));
+      lx = e.clientX; ly = e.clientY;
+    });
+    window.addEventListener("pointerup", e => {
+      if (dragging && !moved && e.target === canvas) {
+        const rect = canvas.getBoundingClientRect();
+        const mouse = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+        const rc = new THREE.Raycaster();
+        rc.setFromCamera(mouse, camera);
+        for (const obj of tabletObjs) {
+          if (obj.visible && rc.intersectObject(obj, true).length > 0) {
+            handleTokenClick(obj.userData.idx);
+            break;
+          }
+        }
+      }
+      dragging = false;
+    });
+
+    function resize() {
+      const w = canvas.clientWidth || window.innerWidth, h = canvas.clientHeight || window.innerHeight;
+      renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    }
+    window.addEventListener("resize", resize);
+
+    let lastTs = 0;
+    function animate(ts) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (ts - lastTs) * 0.001 || 0.016); lastTs = ts;
+      const t = ts * 0.001;
+      sharedUniforms.uTime.value = t;
+      motes.rotation.y = t * 0.04;
+      guardianOrb.rotation.y = t * (solved ? 2.8 : 1.0);
+      guardianOrb.position.y = 4.4 + Math.sin(t * 2.2) * 0.16;
+
+      tabletObjs.forEach((o, i) => {
+        o.position.y = Math.sin(t * 2 + i * 0.6) * 0.06;
+        if (o.userData.wobble > 0) {
+          o.userData.wobble = Math.max(0, o.userData.wobble - dt * 3.2);
+          o.rotation.z = Math.sin(t * 45) * 0.12 * o.userData.wobble;
+        } else {
+          o.rotation.z = 0;
+        }
+      });
+
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        const b = bursts[i]; b.age += dt;
+        b.grp.children.forEach(c => { c.position.addScaledVector(c.userData.vel, dt); c.userData.vel.y -= 9.5 * dt; c.scale.setScalar(Math.max(0.01, 1 - b.age * 1.1)); });
+        if (b.age > 0.95) { scene.remove(b.grp); bursts.splice(i, 1); }
+      }
+
+      reactionLight.intensity += (1.6 - reactionLight.intensity) * 0.06;
+      shakeAmt *= 0.86;
+      const sx = (Math.random() - 0.5) * shakeAmt, sy = (Math.random() - 0.5) * shakeAmt;
+      const cx = Math.sin(camYaw) * Math.cos(camPitch) * camDist + sx;
+      const cy = Math.sin(camPitch) * camDist + 1.4 + sy;
+      const cz = Math.cos(camYaw) * Math.cos(camPitch) * camDist;
+      camera.position.lerp(new THREE.Vector3(cx, cy, cz), 0.14);
+      camera.lookAt(0, 1.5, 0);
+      renderer.render(scene, camera);
+    }
+
+    document.querySelectorAll(".tool-btn").forEach(b => b.addEventListener("click", () => selectTool(b.getAttribute("data-tool"))));
+    $("btn-next").addEventListener("click", () => { sfxClick(); buildLevel((lvIdx + 1) % LEVELS.length); });
+    $("btn-mute").addEventListener("click", () => { muted = !muted; $("btn-mute").textContent = muted ? "🔇" : "🔊"; });
+
+    let isTwilight = false;
+    $("btn-time-of-day").addEventListener("click", () => {
+      isTwilight = !isTwilight;
+      if (isTwilight) {
+        sharedUniforms.uSkyTop.value.setHex(0x0b1120); sharedUniforms.uSkyMid.value.setHex(0x1e3a8a); sharedUniforms.uSkyHorizon.value.setHex(0xf97316);
+        sunLight.color.setHex(0xfdba74); sunLight.intensity = 1.1; scene.fog.color.setHex(0x1e3a5f); $("btn-time-of-day").textContent = "☀️ 日間";
+      } else {
+        sharedUniforms.uSkyTop.value.setHex(0x164e87); sharedUniforms.uSkyMid.value.setHex(0x52b6e8); sharedUniforms.uSkyHorizon.value.setHex(0xfde68a);
+        sunLight.color.setHex(0xfff1c1); sunLight.intensity = 1.55; scene.fog.color.setHex(0x6bb8d9); $("btn-time-of-day").textContent = "🌅 黃昏";
+      }
+      sfxClick();
+    });
+
+    window.addEventListener("load", () => { resize(); buildLevel(0); requestAnimationFrame(animate); });
+  })();
+  </script>
+</body>
+</html>

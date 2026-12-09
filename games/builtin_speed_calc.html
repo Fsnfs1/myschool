@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>极速心算能量塔</title>
+  <style>
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; min-height: 100vh; background: linear-gradient(135deg, #0f172a, #1e3a8a); color: #f8fafc; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .card { width: 100%; max-width: 480px; background: rgba(255,255,255,0.08); backdrop-filter: blur(12px); border: 1px solid rgba(255,255,255,0.16); border-radius: 20px; padding: 24px; text-align: center; }
+    h1 { margin: 0 0 8px; font-size: 22px; }
+    .hud { display: flex; justify-content: space-between; margin: 12px 0 20px; font-weight: 700; color: #93c5fd; }
+    .expr { font-size: 42px; font-weight: 800; letter-spacing: 2px; margin: 20px 0; color: #fde047; }
+    .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    button { border: none; border-radius: 14px; padding: 16px; font-size: 20px; font-weight: 700; cursor: pointer; background: #2563eb; color: #fff; transition: transform .1s, background .15s; }
+    button:hover { background: #3b82f6; transform: translateY(-1px); }
+    .feedback { min-height: 24px; margin-top: 14px; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>⚡ 极速心算能量塔</h1>
+    <div class="hud">
+      <span>得分：<strong id="score">0</strong></span>
+      <span>连击：<strong id="streak">0</strong></span>
+      <span>剩余：<strong id="timer">45</strong>s</span>
+    </div>
+    <div class="expr" id="expr">12 × 5 = ?</div>
+    <div class="opts" id="opts"></div>
+    <div class="feedback" id="feedback">答对积攒能量，挑战最高连击！</div>
+  </div>
+  <script>
+    let score = 0, streak = 0, timeLeft = 45, ans = 0, active = true;
+    const scoreEl = document.getElementById('score');
+    const streakEl = document.getElementById('streak');
+    const timerEl = document.getElementById('timer');
+    const exprEl = document.getElementById('expr');
+    const optsEl = document.getElementById('opts');
+    const fbEl = document.getElementById('feedback');
+
+    function nextQ() {
+      if (!active) return;
+      const op = Math.random();
+      let a, b, text;
+      if (op < 0.4) {
+        a = 12 + Math.floor(Math.random() * 88);
+        b = 11 + Math.floor(Math.random() * 79);
+        ans = a + b;
+        text = `${a} + ${b} = ?`;
+      } else if (op < 0.75) {
+        a = 12 + Math.floor(Math.random() * 28);
+        b = 3 + Math.floor(Math.random() * 9);
+        ans = a * b;
+        text = `${a} × ${b} = ?`;
+      } else {
+        b = 3 + Math.floor(Math.random() * 9);
+        ans = 10 + Math.floor(Math.random() * 30);
+        a = b * ans;
+        text = `${a} ÷ ${b} = ?`;
+      }
+      exprEl.textContent = text;
+      const choices = new Set([ans]);
+      while (choices.size < 4) {
+        const delta = (Math.floor(Math.random() * 5) + 1) * (Math.random() < 0.5 ? 1 : -1) * (Math.random() < 0.4 ? 10 : 1);
+        if (ans + delta > 0) choices.add(ans + delta);
+      }
+      const arr = Array.from(choices).sort(() => Math.random() - 0.5);
+      optsEl.innerHTML = '';
+      arr.forEach(val => {
+        const btn = document.createElement('button');
+        btn.textContent = val;
+        btn.onclick = () => {
+          if (!active) return;
+          if (val === ans) {
+            streak++;
+            score += 10 + streak * 2;
+            fbEl.textContent = '✓ 能量充能成功！';
+            fbEl.style.color = '#4ade80';
+          } else {
+            streak = 0;
+            fbEl.textContent = `✗ 正确答案是 ${ans}`;
+            fbEl.style.color = '#fca5a5';
+          }
+          scoreEl.textContent = score;
+          streakEl.textContent = streak;
+          nextQ();
+        };
+        optsEl.appendChild(btn);
+      });
+    }
+
+    nextQ();
+    const tid = setInterval(() => {
+      timeLeft--;
+      timerEl.textContent = timeLeft;
+      if (timeLeft <= 0) {
+        clearInterval(tid);
+        active = false;
+        exprEl.textContent = `挑战结束 · ${score} 分`;
+        optsEl.innerHTML = '<button style="grid-column:span 2" onclick="location.reload()">再来一局</button>';
+      }
+    }, 1000);
+  </script>
+</body>
+</html>

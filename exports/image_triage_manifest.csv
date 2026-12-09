@@ -1,0 +1,299 @@
+﻿question_id,bank_version,subject,grade,source_file,triage_tier,ref_image_count,ref_images,reason,geometry_mode
+P02-G4U-CN-0213,v3,语文,四年级上册,四年级上册生字书写测试卷100題.docx,text_converted,1,assets/images/P02-G4U-CN-0213_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0301,v3,语文,四年级上册,新人教版四年级上册语文基础知识试卷100題.docx,text_converted,4,assets/images/P02-G4U-CN-0301_img02.png;assets/images/P02-G4U-CN-0301_img03.png;assets/images/P02-G4U-CN-0301_img04.png;assets/images/P02-G4U-CN-0301_img05.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0202,v3,语文,四年级上册,四年级上册生字书写测试卷100題.docx,text_converted,1,assets/images/P02-G4U-CN-0202_img01.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0220,v3,语文,四年级上册,四年级上册生字书写测试卷100題.docx,text_converted,1,assets/images/P02-G4U-CN-0220_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0305,v3,语文,四年级上册,新人教版四年级上册语文基础知识试卷100題.docx,text_converted,1,assets/images/P02-G4U-CN-0305_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0169,v3,语文,四年级上册,四年级上册生字书写测试卷100題.docx,text_converted,2,assets/images/P02-G4U-CN-0169_img01.png;assets/images/P02-G4U-CN-0169_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0130,v3,语文,四年级上册,四年级上册错字音100题.docx,photo_or_self_eval,1,assets/images/P02-G4U-CN-0130_img07.png,强视觉/书写工整度题，保留通道2手写拍照上传或对照参考图自评,
+P02-G4U-CN-0135,v3,语文,四年级上册,四年级上册错字音100题.docx,photo_or_self_eval,2,assets/images/P02-G4U-CN-0135_img06.png;assets/images/P02-G4U-CN-0135_img07.png,强视觉/书写工整度题，保留通道2手写拍照上传或对照参考图自评,
+P02-G4U-CN-0091,v3,语文,四年级上册,四年级上册拼音基础知识100題.docx,text_converted,1,assets/images/P02-G4U-CN-0091_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0333,v3,语文,四年级上册,新人教版四年级上册语文基础知识试卷100題.docx,text_converted,1,assets/images/P02-G4U-CN-0333_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P06-G4U-CN-0226,v3,语文,四年级上册,四年级上册语言表达1、2、3、4单元测试卷100題.docx,photo_or_self_eval,1,assets/images/P06-G4U-CN-0226_img01.png,强视觉/书写工整度题，保留通道2手写拍照上传或对照参考图自评,
+P03-G4U-CN-0168,v3,语文,四年级上册,四年级上学期语文病句专项练习100題.docx,text_converted,1,assets/images/P03-G4U-CN-0168_img01.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P05-G4U-CN-0105,v3,语文,四年级上册,四年级上册课文阅读5、6、7、8單元测试卷100題.docx,text_converted,1,assets/images/P05-G4U-CN-0105_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0086,v3,语文,四年级上册,四年级上册拼音基础知识100題.docx,text_converted,2,assets/images/P02-G4U-CN-0086_img03.png;assets/images/P02-G4U-CN-0086_img04.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0195,v3,语文,四年级上册,四年级上册生字书写测试卷100題.docx,text_converted,2,assets/images/P02-G4U-CN-0195_img03.png;assets/images/P02-G4U-CN-0195_img04.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0198,v3,语文,四年级上册,四年级上册生字书写测试卷100題.docx,text_converted,1,assets/images/P02-G4U-CN-0198_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0199,v3,语文,四年级上册,四年级上册生字书写测试卷100題.docx,text_converted,2,assets/images/P02-G4U-CN-0199_img03.png;assets/images/P02-G4U-CN-0199_img04.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0203,v3,语文,四年级上册,四年级上册生字书写测试卷100題.docx,text_converted,3,assets/images/P02-G4U-CN-0203_img06.png;assets/images/P02-G4U-CN-0203_img07.png;assets/images/P02-G4U-CN-0203_img08.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0204,v3,语文,四年级上册,四年级上册生字书写测试卷100題.docx,text_converted,2,assets/images/P02-G4U-CN-0204_img03.png;assets/images/P02-G4U-CN-0204_img04.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0207,v3,语文,四年级上册,四年级上册生字书写测试卷100題.docx,text_converted,1,assets/images/P02-G4U-CN-0207_img04.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0208,v3,语文,四年级上册,四年级上册生字书写测试卷100題.docx,text_converted,2,assets/images/P02-G4U-CN-0208_img03.png;assets/images/P02-G4U-CN-0208_img04.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0211,v3,语文,四年级上册,四年级上册生字书写测试卷100題.docx,text_converted,1,assets/images/P02-G4U-CN-0211_img04.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0212,v3,语文,四年级上册,四年级上册生字书写测试卷100題.docx,text_converted,3,assets/images/P02-G4U-CN-0212_img04.png;assets/images/P02-G4U-CN-0212_img05.png;assets/images/P02-G4U-CN-0212_img06.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0215,v3,语文,四年级上册,四年级上册生字书写测试卷100題.docx,text_converted,4,assets/images/P02-G4U-CN-0215_img05.png;assets/images/P02-G4U-CN-0215_img06.png;assets/images/P02-G4U-CN-0215_img07.png;assets/images/P02-G4U-CN-0215_img08.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0217,v3,语文,四年级上册,四年级上册生字书写测试卷100題.docx,text_converted,1,assets/images/P02-G4U-CN-0217_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0221,v3,语文,四年级上册,四年级上册生字书写测试卷100題.docx,text_converted,2,assets/images/P02-G4U-CN-0221_img03.png;assets/images/P02-G4U-CN-0221_img04.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P06-G4U-CN-0258,v3,语文,四年级上册,四年级上册语言表达1、2、3、4单元测试卷100題.docx,text_converted,1,assets/images/P06-G4U-CN-0258_img01.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P03-G4U-CN-0157,v3,语文,四年级上册,四年级上学期语文病句专项练习100題.docx,text_converted,1,assets/images/P03-G4U-CN-0157_img01.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P03-G4U-CN-0159,v3,语文,四年级上册,四年级上学期语文病句专项练习100題.docx,text_converted,1,assets/images/P03-G4U-CN-0159_img01.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P03-G4U-CN-0161,v3,语文,四年级上册,四年级上学期语文病句专项练习100題.docx,text_converted,1,assets/images/P03-G4U-CN-0161_img01.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P03-G4U-CN-0163,v3,语文,四年级上册,四年级上学期语文病句专项练习100題.docx,text_converted,1,assets/images/P03-G4U-CN-0163_img01.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P03-G4U-CN-0167,v3,语文,四年级上册,四年级上学期语文病句专项练习100題.docx,text_converted,1,assets/images/P03-G4U-CN-0167_img01.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P03-G4U-CN-0169,v3,语文,四年级上册,四年级上学期语文病句专项练习100題.docx,text_converted,1,assets/images/P03-G4U-CN-0169_img01.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P03-G4U-CN-0170,v3,语文,四年级上册,四年级上学期语文病句专项练习100題.docx,text_converted,1,assets/images/P03-G4U-CN-0170_img01.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P04-G4U-CN-0022,v3,语文,四年级上册,四年级上学期语文文言文阅读试卷100題.docx,text_converted,6,assets/images/P04-G4U-CN-0022_img01.png;assets/images/P04-G4U-CN-0022_img02.png;assets/images/P04-G4U-CN-0022_img03.png;assets/images/P04-G4U-CN-0022_img04.png;assets/images/P04-G4U-CN-0022_img05.png;assets/images/P04-G4U-CN-0022_img06.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P06-G4U-CN-0353,v3,语文,四年级上册,四年级上册语文语言表达5、6、7、8单元测试100題.docx,text_converted,1,assets/images/P06-G4U-CN-0353_img01.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P06-G4U-CN-0354,v3,语文,四年级上册,四年级上册语文语言表达5、6、7、8单元测试100題.docx,text_converted,1,assets/images/P06-G4U-CN-0354_img01.jpg,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0047,v3,语文,四年级上册,四年级上册拼音基础知识100題.docx,text_converted,1,assets/images/P02-G4U-CN-0047_img28.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0048,v3,语文,四年级上册,四年级上册拼音基础知识100題.docx,text_converted,20,assets/images/P02-G4U-CN-0048_img21.png;assets/images/P02-G4U-CN-0048_img22.png;assets/images/P02-G4U-CN-0048_img23.png;assets/images/P02-G4U-CN-0048_img24.png;assets/images/P02-G4U-CN-0048_img25.png;assets/images/P02-G4U-CN-0048_img26.png;assets/images/P02-G4U-CN-0048_img27.png;assets/images/P02-G4U-CN-0048_img28.png;assets/images/P02-G4U-CN-0048_img29.png;assets/images/P02-G4U-CN-0048_img30.png;assets/images/P02-G4U-CN-0048_img31.png;assets/images/P02-G4U-CN-0048_img32.png;assets/images/P02-G4U-CN-0048_img33.png;assets/images/P02-G4U-CN-0048_img34.png;assets/images/P02-G4U-CN-0048_img35.png;assets/images/P02-G4U-CN-0048_img36.png;assets/images/P02-G4U-CN-0048_img37.png;assets/images/P02-G4U-CN-0048_img38.png;assets/images/P02-G4U-CN-0048_img39.png;assets/images/P02-G4U-CN-0048_img40.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0052,v3,语文,四年级上册,四年级上册拼音基础知识100題.docx,text_converted,4,assets/images/P02-G4U-CN-0052_img05.png;assets/images/P02-G4U-CN-0052_img06.png;assets/images/P02-G4U-CN-0052_img07.png;assets/images/P02-G4U-CN-0052_img08.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0054,v3,语文,四年级上册,四年级上册拼音基础知识100題.docx,text_converted,6,assets/images/P02-G4U-CN-0054_img07.png;assets/images/P02-G4U-CN-0054_img08.png;assets/images/P02-G4U-CN-0054_img09.png;assets/images/P02-G4U-CN-0054_img10.png;assets/images/P02-G4U-CN-0054_img11.png;assets/images/P02-G4U-CN-0054_img12.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0064,v3,语文,四年级上册,四年级上册拼音基础知识100題.docx,text_converted,8,assets/images/P02-G4U-CN-0064_img09.png;assets/images/P02-G4U-CN-0064_img10.png;assets/images/P02-G4U-CN-0064_img11.png;assets/images/P02-G4U-CN-0064_img12.png;assets/images/P02-G4U-CN-0064_img13.png;assets/images/P02-G4U-CN-0064_img14.png;assets/images/P02-G4U-CN-0064_img15.png;assets/images/P02-G4U-CN-0064_img16.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0067,v3,语文,四年级上册,四年级上册拼音基础知识100題.docx,text_converted,5,assets/images/P02-G4U-CN-0067_img06.png;assets/images/P02-G4U-CN-0067_img07.png;assets/images/P02-G4U-CN-0067_img08.png;assets/images/P02-G4U-CN-0067_img09.png;assets/images/P02-G4U-CN-0067_img10.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0068,v3,语文,四年级上册,四年级上册拼音基础知识100題.docx,text_converted,10,assets/images/P02-G4U-CN-0068_img11.png;assets/images/P02-G4U-CN-0068_img12.png;assets/images/P02-G4U-CN-0068_img13.png;assets/images/P02-G4U-CN-0068_img14.png;assets/images/P02-G4U-CN-0068_img15.png;assets/images/P02-G4U-CN-0068_img16.png;assets/images/P02-G4U-CN-0068_img17.png;assets/images/P02-G4U-CN-0068_img18.png;assets/images/P02-G4U-CN-0068_img19.png;assets/images/P02-G4U-CN-0068_img20.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0069,v3,语文,四年级上册,四年级上册拼音基础知识100題.docx,text_converted,1,assets/images/P02-G4U-CN-0069_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0071,v3,语文,四年级上册,四年级上册拼音基础知识100題.docx,text_converted,1,assets/images/P02-G4U-CN-0071_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0076,v3,语文,四年级上册,四年级上册拼音基础知识100題.docx,text_converted,1,assets/images/P02-G4U-CN-0076_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0077,v3,语文,四年级上册,四年级上册拼音基础知识100題.docx,text_converted,1,assets/images/P02-G4U-CN-0077_img12.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0078,v3,语文,四年级上册,四年级上册拼音基础知识100題.docx,text_converted,1,assets/images/P02-G4U-CN-0078_img09.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0079,v3,语文,四年级上册,四年级上册拼音基础知识100題.docx,text_converted,1,assets/images/P02-G4U-CN-0079_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0082,v3,语文,四年级上册,四年级上册拼音基础知识100題.docx,text_converted,8,assets/images/P02-G4U-CN-0082_img09.png;assets/images/P02-G4U-CN-0082_img10.png;assets/images/P02-G4U-CN-0082_img11.png;assets/images/P02-G4U-CN-0082_img12.png;assets/images/P02-G4U-CN-0082_img13.png;assets/images/P02-G4U-CN-0082_img14.png;assets/images/P02-G4U-CN-0082_img15.png;assets/images/P02-G4U-CN-0082_img16.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0085,v3,语文,四年级上册,四年级上册拼音基础知识100題.docx,text_converted,1,assets/images/P02-G4U-CN-0085_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0230,v3,语文,四年级上册,四年级上册生字书写测试卷100題.docx,text_converted,1,assets/images/P02-G4U-CN-0230_img05.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0298,v3,语文,四年级上册,新人教版四年级上册语文基础知识试卷100題.docx,text_converted,1,assets/images/P02-G4U-CN-0298_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0306,v3,语文,四年级上册,新人教版四年级上册语文基础知识试卷100題.docx,text_converted,8,assets/images/P02-G4U-CN-0306_img09.png;assets/images/P02-G4U-CN-0306_img10.png;assets/images/P02-G4U-CN-0306_img11.png;assets/images/P02-G4U-CN-0306_img12.png;assets/images/P02-G4U-CN-0306_img13.png;assets/images/P02-G4U-CN-0306_img14.png;assets/images/P02-G4U-CN-0306_img15.png;assets/images/P02-G4U-CN-0306_img16.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0307,v3,语文,四年级上册,新人教版四年级上册语文基础知识试卷100題.docx,text_converted,8,assets/images/P02-G4U-CN-0307_img09.png;assets/images/P02-G4U-CN-0307_img10.png;assets/images/P02-G4U-CN-0307_img11.png;assets/images/P02-G4U-CN-0307_img12.png;assets/images/P02-G4U-CN-0307_img13.png;assets/images/P02-G4U-CN-0307_img14.png;assets/images/P02-G4U-CN-0307_img15.png;assets/images/P02-G4U-CN-0307_img16.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0310,v3,语文,四年级上册,新人教版四年级上册语文基础知识试卷100題.docx,text_converted,1,assets/images/P02-G4U-CN-0310_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0312,v3,语文,四年级上册,新人教版四年级上册语文基础知识试卷100題.docx,text_converted,8,assets/images/P02-G4U-CN-0312_img09.png;assets/images/P02-G4U-CN-0312_img10.png;assets/images/P02-G4U-CN-0312_img11.png;assets/images/P02-G4U-CN-0312_img12.png;assets/images/P02-G4U-CN-0312_img13.png;assets/images/P02-G4U-CN-0312_img14.png;assets/images/P02-G4U-CN-0312_img15.png;assets/images/P02-G4U-CN-0312_img16.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0314,v3,语文,四年级上册,新人教版四年级上册语文基础知识试卷100題.docx,text_converted,3,assets/images/P02-G4U-CN-0314_img04.png;assets/images/P02-G4U-CN-0314_img05.png;assets/images/P02-G4U-CN-0314_img06.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P04-G4U-CN-0023,v3,语文,四年级上册,四年级上学期语文文言文阅读试卷100題.docx,text_converted,1,assets/images/P04-G4U-CN-0023_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P05-G4U-CN-0083,v3,语文,四年级上册,四年级上册课文阅读1、2、3、4單元测试卷100題.docx,text_converted,1,assets/images/P05-G4U-CN-0083_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P05-G4U-CN-0090,v3,语文,四年级上册,四年级上册课文阅读1、2、3、4單元测试卷100題.docx,text_converted,1,assets/images/P05-G4U-CN-0090_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P05-G4U-CN-0045,v3,语文,四年级上册,四年级上册课文阅读1、2、3、4單元测试卷100題.docx,text_converted,1,assets/images/P05-G4U-CN-0045_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0166,v3,语文,四年级上册,四年级上册生字书写测试卷100題.docx,text_converted,2,assets/images/P02-G4U-CN-0166_img01.png;assets/images/P02-G4U-CN-0166_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0196,v3,语文,四年级上册,四年级上册生字书写测试卷100題.docx,text_converted,1,assets/images/P02-G4U-CN-0196_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P02-G4U-CN-0218,v3,语文,四年级上册,四年级上册生字书写测试卷100題.docx,text_converted,1,assets/images/P02-G4U-CN-0218_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P03-G4U-CN-0118,v3,语文,四年级上册,四年级上学期语文句法实践试卷100題.docx,text_converted,1,assets/images/P03-G4U-CN-0118_img01.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P05-G4U-CN-0075,v3,语文,四年级上册,四年级上册课文阅读1、2、3、4單元测试卷100題.docx,text_converted,1,assets/images/P05-G4U-CN-0075_img01.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P05-G4U-CN-0175,v3,语文,四年级上册,四年级上册课文阅读5、6、7、8單元测试卷100題.docx,text_converted,1,assets/images/P05-G4U-CN-0175_img01.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P07-G6X-CN-0050,v3,语文,六年级/小升初,小升初基礎100題.docx,photo_or_self_eval,1,assets/images/P07-G6X-CN-0050_img03.png,强视觉/书写工整度题，保留通道2手写拍照上传或对照参考图自评,
+P07-G6X-CN-0122,v3,语文,六年级/小升初,小升初積纍運用100題.docx,photo_or_self_eval,1,assets/images/P07-G6X-CN-0122_img07.png,强视觉/书写工整度题，保留通道2手写拍照上传或对照参考图自评,
+P07-G6X-CN-0101,v3,语文,六年级/小升初,小升初積纍運用100題.docx,text_converted,1,assets/images/P07-G6X-CN-0101_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P07-G6X-CN-0106,v3,语文,六年级/小升初,小升初積纍運用100題.docx,text_converted,1,assets/images/P07-G6X-CN-0106_img35.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P07-G6X-CN-0108,v3,语文,六年级/小升初,小升初積纍運用100題.docx,text_converted,1,assets/images/P07-G6X-CN-0108_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P07-G6X-CN-0111,v3,语文,六年级/小升初,小升初積纍運用100題.docx,text_converted,1,assets/images/P07-G6X-CN-0111_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P07-G6X-CN-0133,v3,语文,六年级/小升初,小升初積纍運用100題.docx,text_converted,1,assets/images/P07-G6X-CN-0133_img17.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P07-G6X-CN-0138,v3,语文,六年级/小升初,小升初積纍運用100題.docx,text_converted,1,assets/images/P07-G6X-CN-0138_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P07-G6X-CN-0148,v3,语文,六年级/小升初,小升初積纍運用100題.docx,text_converted,1,assets/images/P07-G6X-CN-0148_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P07-G6X-CN-0154,v3,语文,六年级/小升初,小升初積纍運用100題.docx,text_converted,4,assets/images/P07-G6X-CN-0154_img05.png;assets/images/P07-G6X-CN-0154_img06.png;assets/images/P07-G6X-CN-0154_img07.png;assets/images/P07-G6X-CN-0154_img08.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P07-G6X-CN-0089,v3,语文,六年级/小升初,小升初基礎100題.docx,photo_or_self_eval,1,assets/images/P07-G6X-CN-0089_img03.png,强视觉/书写工整度题，保留通道2手写拍照上传或对照参考图自评,
+P10-G4U-MA-0251,v4,数学,四年级上册,四年級上作圖100題之2.docx,text_converted,2,assets/images/P10-G4U-MA-0251_img03.png;assets/images/P10-G4U-MA-0251_img04.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P10-G4U-MA-0083,v4,数学,四年级上册,四年級上解答100題.docx,text_converted,1,assets/images/P10-G4U-MA-0083_img03.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P10-G4U-MA-0132,v4,数学,四年级上册,四年級上作圖100題.docx,text_converted,1,assets/images/P10-G4U-MA-0132_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P10-G4U-MA-0139,v4,数学,四年级上册,四年級上作圖100題.docx,text_converted,1,assets/images/P10-G4U-MA-0139_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P10-G4U-MA-0150,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,segment_or_angle
+P10-G4U-MA-0171,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,segment_or_angle
+P10-G4U-MA-0219,v4,数学,四年级上册,四年級上作圖100題之2.docx,text_converted,5,assets/images/P10-G4U-MA-0219_img07.png;assets/images/P10-G4U-MA-0219_img08.png;assets/images/P10-G4U-MA-0219_img09.png;assets/images/P10-G4U-MA-0219_img10.png;assets/images/P10-G4U-MA-0219_img11.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P10-G4U-MA-0264,v4,数学,四年级上册,四年級上作圖100題之2.docx,text_converted,1,assets/images/P10-G4U-MA-0264_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P10-G4U-MA-0271,v4,数学,四年级上册,四年級上作圖100題之2.docx,text_converted,1,assets/images/P10-G4U-MA-0271_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P10-G4U-MA-0281,v4,数学,四年级上册,四年級上作圖100題之2.docx,text_converted,1,assets/images/P10-G4U-MA-0281_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P10-G4U-MA-0286,v4,数学,四年级上册,四年級上作圖100題之2.docx,text_converted,1,assets/images/P10-G4U-MA-0286_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P10-G4U-MA-0298,v4,数学,四年级上册,四年級上作圖100題之2.docx,text_converted,1,assets/images/P10-G4U-MA-0298_img03.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P09-G4U-MA-0117,v4,数学,四年级上册,四年級上填空30題.docx,photo_or_self_eval,1,assets/images/P09-G4U-MA-0117_img02.png,强视觉/书写工整度题，保留通道2手写拍照上传或对照参考图自评,
+P10-G4U-MA-0001,v4,数学,四年级上册,四年級上解答100題.docx,text_converted,1,assets/images/P10-G4U-MA-0001_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P10-G4U-MA-0003,v4,数学,四年级上册,四年級上解答100題.docx,photo_or_self_eval,2,assets/images/P10-G4U-MA-0003_img02.png;assets/images/P10-G4U-MA-0003_img03.png,强视觉/书写工整度题，保留通道2手写拍照上传或对照参考图自评,
+P10-G4U-MA-0008,v4,数学,四年级上册,四年級上解答100題.docx,text_converted,2,assets/images/P10-G4U-MA-0008_img03.png;assets/images/P10-G4U-MA-0008_img04.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P10-G4U-MA-0010,v4,数学,四年级上册,四年級上解答100題.docx,text_converted,1,assets/images/P10-G4U-MA-0010_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P10-G4U-MA-0011,v4,数学,四年级上册,四年級上解答100題.docx,text_converted,1,assets/images/P10-G4U-MA-0011_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P10-G4U-MA-0015,v4,数学,四年级上册,四年級上解答100題.docx,text_converted,1,assets/images/P10-G4U-MA-0015_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P10-G4U-MA-0057,v4,数学,四年级上册,四年級上解答100題.docx,text_converted,1,assets/images/P10-G4U-MA-0057_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P10-G4U-MA-0097,v4,数学,四年级上册,四年級上解答100題.docx,photo_or_self_eval,1,assets/images/P10-G4U-MA-0097_img02.png,强视觉/书写工整度题，保留通道2手写拍照上传或对照参考图自评,
+P10-G4U-MA-0116,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0116_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0163,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0163_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0222,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,angle
+P10-G4U-MA-0232,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0232_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0254,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0254_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0258,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0258_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0263,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0263_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0133,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0133_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0170,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0170_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P09-G4U-MA-0137,v4,数学,四年级上册,四年級上填空100題.docx,text_converted,1,assets/images/P09-G4U-MA-0137_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P09-G4U-MA-0147,v4,数学,四年级上册,四年級上填空100題.docx,text_converted,1,assets/images/P09-G4U-MA-0147_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P09-G4U-MA-0196,v4,数学,四年级上册,四年級上填空100題.docx,photo_or_self_eval,1,assets/images/P09-G4U-MA-0196_img03.png,强视觉/书写工整度题，保留通道2手写拍照上传或对照参考图自评,
+P10-G4U-MA-0005,v4,数学,四年级上册,四年級上解答100題.docx,text_converted,1,assets/images/P10-G4U-MA-0005_img03.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P10-G4U-MA-0009,v4,数学,四年级上册,四年級上解答100題.docx,text_converted,2,assets/images/P10-G4U-MA-0009_img02.png;assets/images/P10-G4U-MA-0009_img03.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P10-G4U-MA-0012,v4,数学,四年级上册,四年級上解答100題.docx,text_converted,1,assets/images/P10-G4U-MA-0012_img03.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P10-G4U-MA-0149,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,perpendicular
+P10-G4U-MA-0154,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,segment_or_angle
+P10-G4U-MA-0223,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0223_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0226,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0226_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0227,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0227_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0240,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0240_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0246,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,2,assets/images/P10-G4U-MA-0246_img02.png;assets/images/P10-G4U-MA-0246_img03.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0274,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,3,assets/images/P10-G4U-MA-0274_img02.png;assets/images/P10-G4U-MA-0274_img03.png;assets/images/P10-G4U-MA-0274_img04.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0285,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0285_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0290,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,segment_or_angle
+P10-G4U-MA-0210,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0210_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0299,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0299_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,ray_segment
+P10-G4U-MA-0105,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0105_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0253,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0253_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0183,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,segment_or_angle
+P10-G4U-MA-0185,v4,数学,四年级上册,四年級上作圖100題.docx,text_converted,1,assets/images/P10-G4U-MA-0185_img03.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P10-G4U-MA-0096,v4,数学,四年级上册,四年級上解答100題.docx,text_converted,1,assets/images/P10-G4U-MA-0096_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P10-G4U-MA-0162,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0162_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0119,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,3,assets/images/P10-G4U-MA-0119_img02.png;assets/images/P10-G4U-MA-0119_img03.png;assets/images/P10-G4U-MA-0119_img04.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0126,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0126_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0152,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,perpendicular
+P10-G4U-MA-0188,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,perpendicular
+P10-G4U-MA-0197,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,polygon
+P10-G4U-MA-0214,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,3,assets/images/P10-G4U-MA-0214_img02.png;assets/images/P10-G4U-MA-0214_img03.png;assets/images/P10-G4U-MA-0214_img04.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0217,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,segment_or_angle
+P10-G4U-MA-0291,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0291_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P09-G4U-MA-0194,v4,数学,四年级上册,四年級上填空100題.docx,text_converted,2,assets/images/P09-G4U-MA-0194_img02.png;assets/images/P09-G4U-MA-0194_img03.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P10-G4U-MA-0161,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,segment_or_angle
+P10-G4U-MA-0178,v4,数学,四年级上册,四年級上作圖100題.docx,text_converted,1,assets/images/P10-G4U-MA-0178_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P10-G4U-MA-0233,v4,数学,四年级上册,四年級上作圖100題之2.docx,text_converted,1,assets/images/P10-G4U-MA-0233_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P10-G4U-MA-0252,v4,数学,四年级上册,四年級上作圖100題之2.docx,text_converted,1,assets/images/P10-G4U-MA-0252_img03.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P10-G4U-MA-0287,v4,数学,四年级上册,四年級上作圖100題之2.docx,text_converted,1,assets/images/P10-G4U-MA-0287_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P10-G4U-MA-0164,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0164_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0203,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0203_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0110,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,segment_or_angle
+P10-G4U-MA-0206,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0206_img01.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0207,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,4,assets/images/P10-G4U-MA-0207_img05.png;assets/images/P10-G4U-MA-0207_img06.png;assets/images/P10-G4U-MA-0207_img07.png;assets/images/P10-G4U-MA-0207_img08.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0194,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0194_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0111,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0111_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0201,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,angle
+P10-G4U-MA-0238,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0238_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0272,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0272_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0279,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,2,assets/images/P10-G4U-MA-0279_img02.png;assets/images/P10-G4U-MA-0279_img03.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0284,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,2,assets/images/P10-G4U-MA-0284_img02.png;assets/images/P10-G4U-MA-0284_img03.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0168,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,angle
+P10-G4U-MA-0102,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,angle
+P10-G4U-MA-0134,v4,数学,四年级上册,四年級上作圖100題.docx,text_converted,1,assets/images/P10-G4U-MA-0134_img03.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P10-G4U-MA-0158,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,segment_or_angle
+P10-G4U-MA-0108,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,angle
+P10-G4U-MA-0182,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0182_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0237,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0237_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0129,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0129_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0140,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,2,assets/images/P10-G4U-MA-0140_img02.png;assets/images/P10-G4U-MA-0140_img03.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0146,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0146_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,perpendicular
+P10-G4U-MA-0180,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0180_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0248,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,perpendicular
+P10-G4U-MA-0215,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,2,assets/images/P10-G4U-MA-0215_img02.png;assets/images/P10-G4U-MA-0215_img03.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0231,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0231_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0295,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0295_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0218,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,segment_or_angle
+P10-G4U-MA-0137,v4,数学,四年级上册,四年級上作圖100題.docx,text_converted,1,assets/images/P10-G4U-MA-0137_img02.png,参考答案含截图但可由文本/解析/LaTeX承载，降级为纯文本或自核对评改,
+P10-G4U-MA-0239,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,3,assets/images/P10-G4U-MA-0239_img02.png;assets/images/P10-G4U-MA-0239_img03.png;assets/images/P10-G4U-MA-0239_img04.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0265,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0265_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,ray_segment
+P10-G4U-MA-0275,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0275_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0277,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0277_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0282,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0282_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0121,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0121_img03.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0141,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,polygon
+P10-G4U-MA-0156,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,angle
+P10-G4U-MA-0235,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,angle
+P10-G4U-MA-0211,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0211_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0107,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,2,assets/images/P10-G4U-MA-0107_img01.png;assets/images/P10-G4U-MA-0107_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0135,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0135_img03.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0145,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,2,assets/images/P10-G4U-MA-0145_img01.png;assets/images/P10-G4U-MA-0145_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0153,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0153_img01.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0157,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,angle
+P10-G4U-MA-0166,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0166_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0172,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,3,assets/images/P10-G4U-MA-0172_img01.png;assets/images/P10-G4U-MA-0172_img02.png;assets/images/P10-G4U-MA-0172_img03.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0173,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,angle
+P10-G4U-MA-0191,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0191_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0193,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0193_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0195,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0195_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0198,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0198_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0202,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,2,assets/images/P10-G4U-MA-0202_img02.png;assets/images/P10-G4U-MA-0202_img03.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0209,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0209_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0212,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0212_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0213,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,2,assets/images/P10-G4U-MA-0213_img03.png;assets/images/P10-G4U-MA-0213_img04.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0216,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,angle
+P10-G4U-MA-0220,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0220_img01.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0228,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0228_img01.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0230,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0230_img01.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0236,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,angle
+P10-G4U-MA-0241,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0241_img01.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0250,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,angle
+P10-G4U-MA-0257,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0257_img01.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0259,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0259_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0260,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,angle
+P10-G4U-MA-0266,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0266_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,perpendicular
+P10-G4U-MA-0268,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0268_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0288,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0288_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0293,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0293_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0256,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,polygon
+P10-G4U-MA-0059,v4,数学,四年级上册,四年級上解答100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0059_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0101,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,perpendicular
+P10-G4U-MA-0103,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,segment_or_angle
+P10-G4U-MA-0109,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0109_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,perpendicular
+P10-G4U-MA-0113,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,ray_segment
+P10-G4U-MA-0115,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,segment_or_angle
+P10-G4U-MA-0123,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0123_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,perpendicular
+P10-G4U-MA-0124,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0124_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,perpendicular
+P10-G4U-MA-0125,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,perpendicular
+P10-G4U-MA-0127,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0127_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,perpendicular
+P10-G4U-MA-0128,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0128_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,perpendicular
+P10-G4U-MA-0130,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0130_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,perpendicular
+P10-G4U-MA-0143,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0143_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0144,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0144_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,perpendicular
+P10-G4U-MA-0147,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,perpendicular
+P10-G4U-MA-0159,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0159_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0160,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0160_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,perpendicular
+P10-G4U-MA-0167,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0167_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0174,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0174_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,ray_segment
+P10-G4U-MA-0175,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0175_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0176,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0176_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,perpendicular
+P10-G4U-MA-0179,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0179_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,perpendicular
+P10-G4U-MA-0184,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0184_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,perpendicular
+P10-G4U-MA-0186,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,perpendicular
+P10-G4U-MA-0190,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0190_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,perpendicular
+P10-G4U-MA-0192,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,perpendicular
+P10-G4U-MA-0196,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0196_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0199,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,polygon
+P10-G4U-MA-0200,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,perpendicular
+P10-G4U-MA-0221,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0221_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,perpendicular
+P10-G4U-MA-0234,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0234_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,perpendicular
+P10-G4U-MA-0283,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0283_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0294,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0294_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,perpendicular
+P10-G4U-MA-0243,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0243_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0245,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,3,assets/images/P10-G4U-MA-0245_img02.png;assets/images/P10-G4U-MA-0245_img03.png;assets/images/P10-G4U-MA-0245_img04.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0273,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,3,assets/images/P10-G4U-MA-0273_img02.png;assets/images/P10-G4U-MA-0273_img03.png;assets/images/P10-G4U-MA-0273_img04.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,perpendicular
+P10-G4U-MA-0296,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0296_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0297,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,2,assets/images/P10-G4U-MA-0297_img02.png;assets/images/P10-G4U-MA-0297_img03.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0114,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0114_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0120,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0120_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,parallel
+P10-G4U-MA-0122,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0122_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,parallel
+P10-G4U-MA-0136,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,parallel
+P10-G4U-MA-0204,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0204_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0224,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0224_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,perpendicular
+P10-G4U-MA-0225,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0225_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0242,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0242_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,parallel
+P10-G4U-MA-0244,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,2,assets/images/P10-G4U-MA-0244_img02.png;assets/images/P10-G4U-MA-0244_img03.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,perpendicular
+P10-G4U-MA-0261,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0261_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,perpendicular
+P10-G4U-MA-0262,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,2,assets/images/P10-G4U-MA-0262_img02.png;assets/images/P10-G4U-MA-0262_img03.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,perpendicular
+P10-G4U-MA-0270,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0270_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0278,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0278_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,perpendicular
+P10-G4U-MA-0289,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,2,assets/images/P10-G4U-MA-0289_img02.png;assets/images/P10-G4U-MA-0289_img03.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,perpendicular
+P10-G4U-MA-0300,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0300_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,perpendicular
+P10-G4U-MA-0229,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0229_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0247,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0247_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0280,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,2,assets/images/P10-G4U-MA-0280_img02.png;assets/images/P10-G4U-MA-0280_img03.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0104,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0104_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0112,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0112_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,perpendicular
+P10-G4U-MA-0117,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0117_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0148,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0148_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,perpendicular
+P10-G4U-MA-0151,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0151_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0155,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0155_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0165,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0165_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0169,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0169_img01.jpg,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0187,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0187_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0255,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0255_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0118,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0118_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0142,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0142_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,perpendicular
+P10-G4U-MA-0181,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0181_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0276,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0276_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0267,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,2,assets/images/P10-G4U-MA-0267_img02.png;assets/images/P10-G4U-MA-0267_img03.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0177,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,polygon
+P10-G4U-MA-0189,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0189_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0269,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,0,,数学作图专题题，启用 JSXGraph 前端交互画板,angle
+P10-G4U-MA-0106,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0106_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0138,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0138_img01.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,angle
+P10-G4U-MA-0205,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0205_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,segment_or_angle
+P10-G4U-MA-0086,v4,数学,四年级上册,四年級上解答100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0086_img01.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0131,v4,数学,四年级上册,四年級上作圖100題.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0131_img02.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon
+P10-G4U-MA-0249,v4,数学,四年级上册,四年級上作圖100題之2.docx,jsxgraph_geometry,1,assets/images/P10-G4U-MA-0249_img01.png,数学几何作图题，转为 JSXGraph 交互画板坐标/角度 100% 前端机判,polygon

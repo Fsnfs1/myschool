@@ -1,0 +1,817 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>字數群島 3D — 塞爾達光影示範《希卡光束量角神廟》</title>
+  <script src="vendor/tailwind.js"></script>
+  <script src="vendor/three.min.js"></script>
+  <style>
+html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      font-family: 'Inter', 'PingFang TC', 'Noto Sans TC', 'Microsoft YaHei', sans-serif;
+      background: #091322; user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    #wrap { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+    #gl-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    .shrine-glass {
+      background: rgba(10, 22, 40, 0.76);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    .sheikah-glow {
+      text-shadow: 0 0 12px rgba(56, 189, 248, 0.85);
+    }
+    input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none;
+      width: 24px; height: 24px; border-radius: 50%;
+      background: #38bdf8; border: 3px solid #fef08a; cursor: pointer;
+      box-shadow: 0 0 14px rgba(56, 189, 248, 0.9);
+    }
+  </style>
+  <script src="lang_toggle.js"></script>
+</head>
+<body>
+  <div id="wrap">
+    <canvas id="gl-canvas"></canvas>
+
+    <!-- TOP HUD -->
+    <div class="fixed top-3 left-3 right-3 z-20 flex items-start justify-between gap-2 pointer-events-none flex-wrap">
+      <div class="pointer-events-auto shrine-glass rounded-2xl px-3.5 py-2 flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400 to-amber-300 flex items-center justify-center text-slate-950 font-extrabold text-base shadow-lg">光</div>
+        <div>
+          <div class="text-xs sm:text-sm font-extrabold text-white tracking-wide">希卡光束量角神廟 <span class="text-sky-300 text-[11px]">Zelda Cel-Shader 3D</span></div>
+          <div class="text-[11px] text-amber-200/90 font-semibold">零 N 選 1 外殼・四年級上冊《角的度量》物理折射專題</div>
+        </div>
+      </div>
+
+      <!-- Chamber Selector & Controls -->
+      <div class="pointer-events-auto shrine-glass rounded-2xl p-1.5 flex items-center gap-1.5">
+        <button data-lv="0" type="button" class="lv-btn px-2.5 py-1.5 rounded-xl bg-sky-400 text-slate-950 font-extrabold text-xs">試煉1：90°直角</button>
+        <button data-lv="1" type="button" class="lv-btn px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-bold text-xs">試煉2：120°鈍角</button>
+        <button data-lv="2" type="button" class="lv-btn px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-bold text-xs">試煉3：雙鏡連環</button>
+        <button id="btn-time-of-day" type="button" class="px-2.5 py-1.5 rounded-xl bg-amber-500/25 hover:bg-amber-500/40 border border-amber-300/40 text-amber-200 font-bold text-xs" title="切換日夜光影">🌅 黃昏</button>
+        <button id="btn-mute" type="button" class="px-2 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs">🔊</button>
+      </div>
+    </div>
+
+    <!-- QUEST OBJECTIVE BANNER -->
+    <div class="fixed top-20 sm:top-16 left-1/2 -translate-x-1/2 z-20 w-[92%] max-w-xl pointer-events-none">
+      <div class="shrine-glass rounded-2xl px-4 py-2 text-center border-amber-300/40">
+        <div id="quest-title" class="text-xs sm:text-sm font-extrabold text-amber-200 sheikah-glow"></div>
+        <div id="quest-hint" class="text-[11px] sm:text-xs text-sky-100/90 mt-0.5"></div>
+      </div>
+    </div>
+
+    <!-- VICTORY OVERLAY BANNER (Non-blocking, lets you admire the unlocked temple!) -->
+    <div id="win-banner" class="hidden fixed top-36 left-1/2 -translate-x-1/2 z-30 pointer-events-auto">
+      <div class="shrine-glass rounded-3xl px-6 py-3.5 border-emerald-400/70 bg-emerald-950/80 text-center space-y-2 shadow-2xl">
+        <div class="text-base sm:text-lg font-extrabold text-emerald-200">✨ 古代水晶共鳴解鎖！光路角度完全吻合！</div>
+        <div id="win-detail" class="text-xs text-emerald-100"></div>
+        <button id="btn-next-chamber" type="button" class="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-300 to-sky-400 hover:from-amber-200 hover:to-sky-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg">進入下一座神廟試煉 →</button>
+      </div>
+    </div>
+
+    <!-- BOTTOM CONTROL CONSOLE (Mirror Angle Wheel + Precision Buttons + Camera Hint) -->
+    <div class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-2xl pointer-events-auto">
+      <div class="shrine-glass rounded-3xl px-4 py-3 space-y-2.5">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2">
+            <span id="mirror-selector-wrap" class="flex items-center gap-1.5"></span>
+            <span id="angle-badge" class="px-3 py-1 rounded-xl bg-sky-500/20 border border-sky-400/50 text-sky-200 font-mono font-extrabold text-xs sm:text-sm">入射↔反射夾角：--°</span>
+          </div>
+          <span class="text-[11px] text-slate-300 font-semibold hidden sm:inline">鍵盤 A/D 或 ←/→ 轉鏡 ｜ 拖曳空白處環繞視角</span>
+        </div>
+
+        <div class="flex items-center gap-2.5">
+          <button id="btn-rot-left" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-sky-700 active:scale-95 border border-slate-600 text-white font-extrabold text-xs sm:text-sm shrink-0">⟲ -5°</button>
+          <input id="mirror-slider" type="range" min="-85" max="85" step="1" value="15" class="flex-1 h-2 bg-slate-700 rounded-lg appearance-none" />
+          <button id="btn-rot-right" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-sky-700 active:scale-95 border border-slate-600 text-white font-extrabold text-xs sm:text-sm shrink-0">+5° ⟳</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    "use strict";
+    const $ = id => document.getElementById(id);
+
+    // =========================================================================
+    // 1. WEB AUDIO SYNTH (Sheikah Ancient Shrine Resonant Harmonics)
+    // =========================================================================
+    let audioCtx = null, muted = false;
+    function getCtx() {
+      if (muted) return null;
+      if (!audioCtx) {
+        const C = window.AudioContext || window.webkitAudioContext;
+        if (C) audioCtx = new C();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+    function playChime(freq, dur = 0.16, type = "sine", vol = 0.1) {
+      const c = getCtx(); if (!c) return;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = type; o.frequency.setValueAtTime(freq, c.currentTime);
+      g.gain.setValueAtTime(vol, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0008, c.currentTime + dur);
+      o.connect(g); g.connect(c.destination);
+      o.start(); o.stop(c.currentTime + dur);
+    }
+    function sfxTick() { playChime(520, 0.04, "triangle", 0.05); }
+    function sfxShrineUnlock() {
+      // Classic Zelda-inspired ascending Lydian shrine fanfare
+      [440, 554.37, 659.25, 830.61, 880, 1108.73].forEach((f, i) => {
+        setTimeout(() => playChime(f, 0.35, "triangle", 0.12), i * 95);
+      });
+    }
+
+    // =========================================================================
+    // 2. THREE.JS RENDERER WITH AAA-STYLE TONE MAPPING & SOFT SHADOWS
+    // =========================================================================
+    const canvas = $("gl-canvas");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x6bb8d9, 0.014);
+
+    const camera = new THREE.PerspectiveCamera(48, 1, 0.2, 220);
+
+    // Lighting Setup (Golden Hour vs Twilight toggle)
+    const hemiLight = new THREE.HemisphereLight(0xdff6ff, 0x2d5a4c, 0.85);
+    scene.add(hemiLight);
+
+    const sunLight = new THREE.DirectionalLight(0xfff1c1, 1.55);
+    sunLight.position.set(18, 26, 16);
+    sunLight.castShadow = true;
+    sunLight.shadow.mapSize.width = 2048;
+    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.camera.near = 2;
+    sunLight.shadow.camera.far = 85;
+    sunLight.shadow.camera.left = -22; sunLight.shadow.camera.right = 22;
+    sunLight.shadow.camera.top = 22; sunLight.shadow.camera.bottom = -22;
+    sunLight.shadow.bias = -0.0005;
+    scene.add(sunLight);
+
+    // Cool Rim Fill Light from opposite side (signature BotW split-tone lighting!)
+    const rimFill = new THREE.DirectionalLight(0x38bdf8, 0.55);
+    rimFill.position.set(-18, 12, -14);
+    scene.add(rimFill);
+
+    // Dynamic PointLight that tracks the laser impact point!
+    const impactLight = new THREE.PointLight(0x38bdf8, 2.2, 12);
+    scene.add(impactLight);
+
+    // =========================================================================
+    // 3. CUSTOM GLSL SHADERS (Zelda Sky Dome, Stylized Water, Wind Grass, Cel Rim)
+    // =========================================================================
+    const sharedUniforms = {
+      uTime: { value: 0 },
+      uSunDir: { value: new THREE.Vector3(18, 26, 16).normalize() },
+      uSkyTop: { value: new THREE.Color(0x164e87) },
+      uSkyMid: { value: new THREE.Color(0x52b6e8) },
+      uSkyHorizon: { value: new THREE.Color(0xfde68a) },
+      uWaterDeep: { value: new THREE.Color(0x0369a1) },
+      uWaterShallow: { value: new THREE.Color(0x22d3ee) },
+    };
+
+    // 3A. Atmospheric Stylized Sky Dome Shader
+    const skyMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide,
+      depthWrite: false,
+      uniforms: sharedUniforms,
+      vertexShader: `
+        varying vec3 vWorldPos;
+        void main() {
+          vec4 wp = modelMatrix * vec4(position, 1.0);
+          vWorldPos = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uSunDir;
+        uniform vec3 uSkyTop;
+        uniform vec3 uSkyMid;
+        uniform vec3 uSkyHorizon;
+        varying vec3 vWorldPos;
+        void main() {
+          vec3 dir = normalize(vWorldPos);
+          float h = clamp(dir.y, 0.0, 1.0);
+          vec3 col = mix(uSkyHorizon, uSkyMid, smoothstep(0.0, 0.28, h));
+          col = mix(col, uSkyTop, smoothstep(0.25, 0.85, h));
+          // Stylized Sun Disc + Halo
+          float sunDot = max(dot(dir, normalize(uSunDir)), 0.0);
+          col += vec3(1.0, 0.92, 0.7) * pow(sunDot, 24.0) * 0.65;
+          col += vec3(1.0, 0.98, 0.88) * smoothstep(0.996, 0.9985, sunDot);
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    });
+    scene.add(new THREE.Mesh(new THREE.SphereGeometry(120, 32, 24), skyMat));
+
+    // 3B. Stylized Water Pool with Animated Ripples & Island Shoreline Foam
+    const waterMat = new THREE.ShaderMaterial({
+      transparent: true,
+      uniforms: sharedUniforms,
+      vertexShader: `
+        uniform float uTime;
+        varying vec3 vWorld;
+        void main() {
+          vec3 p = position;
+          p.z += sin(p.x * 0.5 + uTime * 1.6) * 0.08 + cos(p.y * 0.45 + uTime * 1.3) * 0.08;
+          vec4 wp = modelMatrix * vec4(p, 1.0);
+          vWorld = wp.xyz;
+          gl_Position = projectionMatrix * viewMatrix * wp;
+        }
+      `,
+      fragmentShader: `
+        uniform float uTime;
+        uniform vec3 uWaterDeep;
+        uniform vec3 uWaterShallow;
+        varying vec3 vWorld;
+        void main() {
+          float dist = length(vWorld.xz);
+          float wave = sin(vWorld.x * 0.9 + uTime * 2.1) * cos(vWorld.z * 0.85 - uTime * 1.7);
+          vec3 col = mix(uWaterShallow, uWaterDeep, smoothstep(13.5, 36.0, dist));
+          // Bright stylized specular shimmer
+          col += vec3(0.75, 0.95, 1.0) * smoothstep(0.65, 0.92, wave) * 0.25;
+          // Shoreline foam ring around central temple island (radius ~13.8)
+          float shore = abs(dist - 13.8 + sin(atan(vWorld.z, vWorld.x) * 10.0 + uTime * 2.0) * 0.28);
+          float foam = 1.0 - smoothstep(0.0, 0.65, shore);
+          col = mix(col, vec3(0.94, 0.99, 1.0), foam * 0.85);
+          gl_FragColor = vec4(col, 0.92);
+        }
+      `,
+    });
+    const waterMesh = new THREE.Mesh(new THREE.PlaneGeometry(160, 160, 64, 64), waterMat);
+    waterMesh.rotation.x = -Math.PI / 2;
+    waterMesh.position.y = -0.65;
+    scene.add(waterMesh);
+
+    // 3C. Zelda Cel-Shaded + Fresnel Rim Material Factory
+    function makeCelMat(hexColor, rimHex = 0x7dd3fc, rimPower = 2.6, rimStrength = 0.55) {
+      return new THREE.ShaderMaterial({
+        uniforms: {
+          uColor: { value: new THREE.Color(hexColor) },
+          uRimColor: { value: new THREE.Color(rimHex) },
+          uRimPower: { value: rimPower },
+          uRimStrength: { value: rimStrength },
+          uSunDir: sharedUniforms.uSunDir,
+        },
+        vertexShader: `
+          varying vec3 vNormalW;
+          varying vec3 vViewDir;
+          void main() {
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vNormalW = normalize(mat3(modelMatrix) * normal);
+            vViewDir = normalize(cameraPosition - wp.xyz);
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uColor;
+          uniform vec3 uRimColor;
+          uniform float uRimPower;
+          uniform float uRimStrength;
+          uniform vec3 uSunDir;
+          varying vec3 vNormalW;
+          varying vec3 vViewDir;
+          void main() {
+            float ndl = dot(normalize(vNormalW), normalize(uSunDir));
+            // 3-step stylized Zelda cel ramp
+            float band = ndl > 0.45 ? 1.08 : (ndl > 0.05 ? 0.82 : 0.54);
+            // Warm bounce in shadow
+            vec3 base = uColor * band + vec3(0.04, 0.08, 0.14) * (1.0 - band);
+            // Signature BotW Fresnel Rim Light
+            float rim = pow(1.0 - max(dot(normalize(vNormalW), normalize(vViewDir)), 0.0), uRimPower);
+            vec3 finalCol = base + uRimColor * rim * uRimStrength;
+            gl_FragColor = vec4(finalCol, 1.0);
+          }
+        `,
+      });
+    }
+
+    // 3D. Instanced Wind-Swaying Grass Field (1,600 blades with GPU vertex wind wave!)
+    const grassCount = 1600;
+    const bladeGeo = new THREE.ConeGeometry(0.11, 0.85, 3);
+    bladeGeo.translate(0, 0.425, 0);
+    const grassMat = new THREE.ShaderMaterial({
+      uniforms: {
+        uTime: sharedUniforms.uTime,
+        uTipColor: { value: new THREE.Color(0x86efac) },
+        uBaseColor: { value: new THREE.Color(0x15803d) },
+      },
+      vertexShader: `
+        uniform float uTime;
+        varying float vH;
+        void main() {
+          vH = clamp(position.y / 0.85, 0.0, 1.0);
+          vec4 instPos = instanceMatrix * vec4(position, 1.0);
+          float sway = sin(instPos.x * 0.45 + instPos.z * 0.35 + uTime * 2.4) * 0.24 * vH * vH;
+          instPos.x += sway;
+          instPos.z += sway * 0.6;
+          gl_Position = projectionMatrix * viewMatrix * instPos;
+        }
+      `,
+      fragmentShader: `
+        uniform vec3 uTipColor;
+        uniform vec3 uBaseColor;
+        varying float vH;
+        void main() {
+          vec3 col = mix(uBaseColor, uTipColor, smoothstep(0.1, 0.95, vH));
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    });
+    const grassInst = new THREE.InstancedMesh(bladeGeo, grassMat, grassCount);
+    const dummy = new THREE.Object3D();
+    for (let i = 0; i < grassCount; i++) {
+      // Place grass in ring outside central stone courtyard (radius 8.4 to 13.3)
+      const a = Math.random() * Math.PI * 2;
+      const r = 8.4 + Math.random() * 4.8;
+      dummy.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
+      dummy.rotation.set(0, Math.random() * Math.PI * 2, 0);
+      const sc = 0.75 + Math.random() * 0.75;
+      dummy.scale.set(sc, sc, sc);
+      dummy.updateMatrix();
+      grassInst.setMatrixAt(i, dummy.matrix);
+    }
+    scene.add(grassInst);
+
+    // =========================================================================
+    // 4. ANCIENT HYRULE TEMPLE ARCHITECTURE
+    // =========================================================================
+    // Grassy Island Base
+    const islandBase = new THREE.Mesh(
+      new THREE.CylinderGeometry(13.8, 11.2, 2.2, 48),
+      new THREE.MeshStandardMaterial({ color: 0x3b8c52, roughness: 0.9 })
+    );
+    islandBase.position.y = -1.1;
+    islandBase.receiveShadow = true;
+    scene.add(islandBase);
+
+    // Central Ancient Stone Courtyard
+    const courtyard = new THREE.Mesh(
+      new THREE.CylinderGeometry(8.5, 8.8, 0.26, 36),
+      new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.78, metalness: 0.08 })
+    );
+    courtyard.position.y = 0.02;
+    courtyard.receiveShadow = true;
+    scene.add(courtyard);
+
+    // Glowing Sheikah Floor Concentric Rune Rings
+    for (const r of [2.4, 5.2, 7.9]) {
+      const rg = new THREE.Mesh(
+        new THREE.RingGeometry(r - 0.06, r + 0.06, 48),
+        new THREE.MeshBasicMaterial({ color: 0x38bdf8, side: THREE.DoubleSide, transparent: true, opacity: 0.35 })
+      );
+      rg.rotation.x = -Math.PI / 2;
+      rg.position.y = 0.16;
+      scene.add(rg);
+    }
+
+    // Surrounding Ancient Cel-Shaded Stone Pillars & Distant Floating Ruins
+    const stoneCel = makeCelMat(0x94a3b8, 0xbae6fd, 2.4, 0.5);
+    const goldCel = makeCelMat(0xf59e0b, 0xfef08a, 2.2, 0.65);
+    for (let i = 0; i < 8; i++) {
+      const a = (i / 8) * Math.PI * 2 + Math.PI / 8;
+      const r = 10.2;
+      const h = (i % 2 === 0) ? 4.8 : 3.2;
+      const pillar = new THREE.Group();
+      const shaft = new THREE.Mesh(new THREE.BoxGeometry(1.0, h, 1.0), stoneCel);
+      shaft.position.y = h / 2; shaft.castShadow = true; shaft.receiveShadow = true;
+      const rune = new THREE.Mesh(new THREE.BoxGeometry(1.06, 0.22, 1.06), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+      rune.position.y = h - 0.55;
+      pillar.add(shaft, rune);
+      pillar.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
+      pillar.rotation.y = -a;
+      scene.add(pillar);
+    }
+
+    // Floating Golden Dust Motes in Air
+    const moteCount = 140;
+    const motePos = new Float32Array(moteCount * 3);
+    for (let i = 0; i < moteCount; i++) {
+      motePos[i * 3] = (Math.random() - 0.5) * 28;
+      motePos[i * 3 + 1] = 0.8 + Math.random() * 10;
+      motePos[i * 3 + 2] = (Math.random() - 0.5) * 28;
+    }
+    const moteGeo = new THREE.BufferGeometry();
+    moteGeo.setAttribute("position", new THREE.BufferAttribute(motePos, 3));
+    const moteMat = new THREE.PointsMaterial({ color: 0xfef08a, size: 0.18, transparent: true, opacity: 0.78, blending: THREE.AdditiveBlending });
+    const motes = new THREE.Points(moteGeo, moteMat);
+    scene.add(motes);
+
+    // =========================================================================
+    // 5. SHRINE PUZZLE OBJECTS (Emitter, Mirrors, Obstacles, Target Crystal, Laser)
+    // =========================================================================
+    const puzzleGroup = new THREE.Group();
+    scene.add(puzzleGroup);
+
+    // Helper: Create Glowing Laser Segment Mesh (Core + Outer Additive Halo)
+    const laserGroup = new THREE.Group();
+    scene.add(laserGroup);
+    const coreLaserMat = new THREE.MeshBasicMaterial({ color: 0xfef9c3 });
+    const haloLaserMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.45, blending: THREE.AdditiveBlending });
+
+    function drawBeamSegment(p1, p2) {
+      const dir = new THREE.Vector3().subVectors(p2, p1);
+      const len = dir.length();
+      if (len < 0.05) return;
+      const mid = new THREE.Vector3().addVectors(p1, p2).multiplyScalar(0.5);
+      const core = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, len, 8), coreLaserMat);
+      const halo = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.22, len, 8), haloLaserMat);
+      core.position.copy(mid); halo.position.copy(mid);
+      const quat = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.clone().normalize());
+      core.quaternion.copy(quat); halo.quaternion.copy(quat);
+      laserGroup.add(core, halo);
+    }
+
+    // Helper: 3D Floor Angle Sector Arc Mesh at mirror
+    let floorArcMesh = null;
+    function updateFloorAngleArc(center, inDir, outDir) {
+      if (floorArcMesh) { scene.remove(floorArcMesh); floorArcMesh = null; }
+      const a1 = Math.atan2(-inDir.z, -inDir.x); // vector pointing back to emitter
+      const a2 = Math.atan2(outDir.z, outDir.x);  // vector pointing along reflection
+      let diff = a2 - a1;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      const absDeg = Math.round(Math.abs(diff) * 180 / Math.PI);
+
+      const shape = new THREE.Shape();
+      shape.moveTo(0, 0);
+      const segs = 24;
+      for (let i = 0; i <= segs; i++) {
+        const ang = a1 + (diff * i) / segs;
+        shape.lineTo(Math.cos(ang) * 2.1, -Math.sin(ang) * 2.1);
+      }
+      shape.lineTo(0, 0);
+      const geo = new THREE.ShapeGeometry(shape);
+      const mat = new THREE.MeshBasicMaterial({
+        color: absDeg === 90 ? 0x34d399 : (absDeg > 90 ? 0xf59e0b : 0x38bdf8),
+        transparent: true, opacity: 0.34, side: THREE.DoubleSide
+      });
+      floorArcMesh = new THREE.Mesh(geo, mat);
+      floorArcMesh.rotation.x = -Math.PI / 2;
+      floorArcMesh.position.set(center.x, 0.19, center.z);
+      scene.add(floorArcMesh);
+      return absDeg;
+    }
+
+    // Three Progressive Zero-MCQ Shrine Levels!
+    // Coordinates in XZ plane, laser height y = 1.45
+    const LEVELS = [
+      {
+        title: "試煉 1：調整希卡反射鏡，讓光束形成 90° 直角擊中右側水晶！",
+        hint: "觀察地板上的青色夾角扇形，將入射光與反射光夾角精準調為 90°（直角）！",
+        emitter: { x: 0, z: 6.4, dir: new THREE.Vector3(0, 0, -1) },
+        mirrors: [{ id: "A", name: "鏡台 A", x: 0, z: 0, angleDeg: 20 }], // Target mirror normal yaw = 45° -> 90° right bounce!
+        target: { x: 6.0, z: 0 },
+        obstacles: [],
+      },
+      {
+        title: "試煉 2：繞過中央古代石柱，調出 120° 鈍角光路啟動水晶！",
+        hint: "鈍角大於 90° 且小於 180°！往左或右緩慢旋轉鏡台，讓光束折出 120° 鈍角！",
+        emitter: { x: 0, z: 6.4, dir: new THREE.Vector3(0, 0, -1) },
+        mirrors: [{ id: "A", name: "鏡台 A", x: 0, z: -0.6, angleDeg: 10 }],
+        // For 120 deg between (-inDir = +Z) and outDir: outDir at 60 deg from -Z -> (sin(60), cos(60)) = (0.866, 0.5)
+        target: { x: 5.2, z: 2.4 },
+        obstacles: [{ x: 2.8, z: -0.6, r: 0.9 }],
+      },
+      {
+        title: "試煉 3：雙鏡連環折射！依序調整鏡台 A 與鏡台 B 擊穿雙重石門！",
+        hint: "先讓「鏡台 A」形成 90° 直角把光射向「鏡台 B」，再切換「鏡台 B」向上反射直擊終極水晶！",
+        emitter: { x: -4.2, z: 5.8, dir: new THREE.Vector3(0, 0, -1) },
+        mirrors: [
+          { id: "A", name: "鏡台 A", x: -4.2, z: 0.4, angleDeg: 18 },
+          { id: "B", name: "鏡台 B", x: 3.6, z: 0.4, angleDeg: -15 },
+        ],
+        target: { x: 3.6, z: -5.4 },
+        obstacles: [{ x: -0.4, z: -2.6, r: 1.05 }],
+      },
+    ];
+
+    let curLevelIdx = 0;
+    let activeMirrorIdx = 0;
+    let mirrorObjs = [];
+    let targetCrystalObj = null;
+    let levelSolved = false;
+    const BEAM_Y = 1.45;
+
+    function buildLevel(lvIdx) {
+      curLevelIdx = lvIdx;
+      activeMirrorIdx = 0;
+      levelSolved = false;
+      $("win-banner").classList.add("hidden");
+      while (puzzleGroup.children.length) puzzleGroup.remove(puzzleGroup.children[0]);
+      mirrorObjs = [];
+
+      const lv = LEVELS[lvIdx];
+      $("quest-title").textContent = lv.title;
+      $("quest-hint").textContent = lv.hint;
+      document.querySelectorAll(".lv-btn").forEach((b, i) => {
+        b.className = i === lvIdx
+          ? "lv-btn px-2.5 py-1.5 rounded-xl bg-sky-400 text-slate-950 font-extrabold text-xs"
+          : "lv-btn px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-bold text-xs";
+      });
+
+      // 1. Laser Emitter Pedestal
+      const em = new THREE.Group();
+      const emBase = new THREE.Mesh(new THREE.CylinderGeometry(0.65, 0.85, 1.4, 8), stoneCel);
+      emBase.position.y = 0.7; emBase.castShadow = true;
+      const emOrb = new THREE.Mesh(new THREE.OctahedronGeometry(0.42, 0), goldCel);
+      emOrb.position.y = BEAM_Y;
+      em.add(emBase, emOrb);
+      em.position.set(lv.emitter.x, 0, lv.emitter.z);
+      puzzleGroup.add(em);
+
+      // 2. Rotatable Sheikah Mirror Pedestals
+      lv.mirrors.forEach((mSpec, idx) => {
+        const g = new THREE.Group();
+        const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.75, 0.95, 0.9, 12), stoneCel);
+        ped.position.y = 0.45; ped.castShadow = true;
+        const rotGroup = new THREE.Group();
+        rotGroup.position.y = BEAM_Y;
+        const frame = new THREE.Mesh(new THREE.BoxGeometry(1.9, 1.25, 0.16), goldCel);
+        frame.castShadow = true;
+        const glass = new THREE.Mesh(
+          new THREE.BoxGeometry(1.68, 1.05, 0.2),
+          new THREE.MeshStandardMaterial({ color: 0xe0f2fe, metalness: 0.92, roughness: 0.08, emissive: 0x0284c7, emissiveIntensity: 0.35 })
+        );
+        // Active selection halo ring on floor
+        const selRing = new THREE.Mesh(
+          new THREE.RingGeometry(1.05, 1.28, 32),
+          new THREE.MeshBasicMaterial({ color: 0xfde047, side: THREE.DoubleSide, transparent: true, opacity: idx === 0 ? 0.9 : 0.15 })
+        );
+        selRing.rotation.x = -Math.PI / 2; selRing.position.y = 0.2;
+        rotGroup.add(frame, glass);
+        g.add(ped, rotGroup, selRing);
+        g.position.set(mSpec.x, 0, mSpec.z);
+        puzzleGroup.add(g);
+        mirrorObjs.push({ spec: mSpec, group: g, rotGroup, selRing, angleDeg: mSpec.angleDeg });
+      });
+
+      // 3. Target Ancient Crystal Gate
+      const tgt = new THREE.Group();
+      const tBase = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 1.1, 0.9, 8), stoneCel);
+      tBase.position.y = 0.45; tBase.castShadow = true;
+      const tGem = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.78, 0),
+        makeCelMat(0xf43f5e, 0xfda4af, 2.0, 0.7)
+      );
+      tGem.position.y = BEAM_Y + 0.15; tGem.castShadow = true;
+      tgt.add(tBase, tGem);
+      tgt.position.set(lv.target.x, 0, lv.target.z);
+      puzzleGroup.add(tgt);
+      targetCrystalObj = { group: tgt, gem: tGem, pos: new THREE.Vector3(lv.target.x, BEAM_Y, lv.target.z) };
+
+      // 4. Ancient Stone Obstacles
+      lv.obstacles.forEach(ob => {
+        const rock = new THREE.Mesh(new THREE.CylinderGeometry(ob.r * 0.85, ob.r, 2.8, 7), stoneCel);
+        rock.position.set(ob.x, 1.4, ob.z);
+        rock.castShadow = true; rock.receiveShadow = true;
+        puzzleGroup.add(rock);
+      });
+
+      // Render mirror selector buttons
+      const wrap = $("mirror-selector-wrap");
+      wrap.innerHTML = mirrorObjs.map((m, i) => `
+        <button data-mi="${i}" type="button" class="m-sel-btn px-2.5 py-1 rounded-xl text-xs font-extrabold border ${i === 0 ? 'bg-amber-400 text-slate-950 border-amber-200' : 'bg-slate-800 text-slate-200 border-slate-600'}">${m.spec.name}</button>
+      `).join("");
+      wrap.querySelectorAll(".m-sel-btn").forEach(b => b.onclick = () => selectMirror(+b.getAttribute("data-mi")));
+
+      syncSliderToActiveMirror();
+      recomputeLaser();
+    }
+
+    function selectMirror(idx) {
+      activeMirrorIdx = idx;
+      mirrorObjs.forEach((m, i) => { m.selRing.material.opacity = i === idx ? 0.95 : 0.15; });
+      document.querySelectorAll(".m-sel-btn").forEach((b, i) => {
+        b.className = `m-sel-btn px-2.5 py-1 rounded-xl text-xs font-extrabold border ${i === idx ? 'bg-amber-400 text-slate-950 border-amber-200' : 'bg-slate-800 text-slate-200 border-slate-600'}`;
+      });
+      syncSliderToActiveMirror();
+      sfxTick();
+    }
+
+    function syncSliderToActiveMirror() {
+      const m = mirrorObjs[activeMirrorIdx];
+      if (m) $("mirror-slider").value = m.angleDeg;
+    }
+
+    function angleTypeLabel(deg) {
+      if (deg < 90) return "銳角";
+      if (deg === 90) return "直角";
+      if (deg < 180) return "鈍角";
+      return "平角";
+    }
+
+    // Ray-circle intersection in XZ plane
+    function rayHitCircle(orig, dir, cx, cz, radius) {
+      const ocx = orig.x - cx, ocz = orig.z - cz;
+      const b = 2 * (ocx * dir.x + ocz * dir.z);
+      const c = ocx * ocx + ocz * ocz - radius * radius;
+      const disc = b * b - 4 * c;
+      if (disc < 0) return null;
+      const t = (-b - Math.sqrt(disc)) / 2;
+      return t > 0.15 ? t : null;
+    }
+
+    function recomputeLaser() {
+      while (laserGroup.children.length) laserGroup.remove(laserGroup.children[0]);
+      const lv = LEVELS[curLevelIdx];
+      mirrorObjs.forEach(m => { m.rotGroup.rotation.y = (m.angleDeg * Math.PI) / 180; });
+
+      let orig = new THREE.Vector3(lv.emitter.x, BEAM_Y, lv.emitter.z);
+      let dir = lv.emitter.dir.clone().normalize();
+      let hitTarget = false;
+      let displayedAngle = null;
+      let lastEnd = orig.clone();
+
+      for (let bounce = 0; bounce < 4; bounce++) {
+        let bestT = 18.0;
+        let hitType = "wall";
+        let hitMirror = null;
+
+        // Check obstacles
+        for (const ob of lv.obstacles) {
+          const t = rayHitCircle(orig, dir, ob.x, ob.z, ob.r);
+          if (t !== null && t < bestT) { bestT = t; hitType = "obstacle"; }
+        }
+        // Check target crystal
+        const tTgt = rayHitCircle(orig, dir, lv.target.x, lv.target.z, 0.92);
+        if (tTgt !== null && tTgt < bestT) { bestT = tTgt; hitType = "target"; }
+
+        // Check mirrors
+        for (const m of mirrorObjs) {
+          const tM = rayHitCircle(orig, dir, m.spec.x, m.spec.z, 0.88);
+          if (tM !== null && tM < bestT) { bestT = tM; hitType = "mirror"; hitMirror = m; }
+        }
+
+        const endPt = orig.clone().addScaledVector(dir, bestT);
+        drawBeamSegment(orig, endPt);
+        lastEnd = endPt;
+
+        if (hitType === "target") {
+          hitTarget = true;
+          break;
+        } else if (hitType === "mirror" && hitMirror) {
+          // True 3D Law of Reflection: R = D - 2 (D·N) N
+          const yaw = (hitMirror.angleDeg * Math.PI) / 180;
+          const normal = new THREE.Vector3(Math.sin(yaw), 0, Math.cos(yaw)).normalize();
+          if (dir.dot(normal) > 0) normal.negate();
+          const outDir = dir.clone().sub(normal.clone().multiplyScalar(2 * dir.dot(normal))).normalize();
+
+          if (hitMirror === mirrorObjs[activeMirrorIdx]) {
+            displayedAngle = updateFloorAngleArc(new THREE.Vector3(hitMirror.spec.x, 0, hitMirror.spec.z), dir, outDir);
+          }
+          orig = new THREE.Vector3(hitMirror.spec.x, BEAM_Y, hitMirror.spec.z);
+          dir = outDir;
+        } else {
+          break;
+        }
+      }
+
+      impactLight.position.copy(lastEnd);
+      if (displayedAngle !== null) {
+        $("angle-badge").textContent = `${mirrorObjs[activeMirrorIdx].spec.name} 光路夾角：${displayedAngle}°（${angleTypeLabel(displayedAngle)}）`;
+      } else {
+        $("angle-badge").textContent = `${mirrorObjs[activeMirrorIdx].spec.name}：尚未接收到光束`;
+      }
+
+      if (hitTarget && !levelSolved) {
+        levelSolved = true;
+        targetCrystalObj.gem.material = makeCelMat(0x10b981, 0x6ee7b7, 1.8, 0.9);
+        impactLight.color.setHex(0x34d399);
+        sfxShrineUnlock();
+        $("win-detail").textContent = displayedAngle !== null
+          ? `你透過真實光路反射建構出了 ${displayedAngle}°（${angleTypeLabel(displayedAngle)}），成功激活古代水晶！`
+          : "雙鏡連環光路精準導通，古代神廟試煉通過！";
+        $("win-banner").classList.remove("hidden");
+      } else if (!hitTarget) {
+        impactLight.color.setHex(0x38bdf8);
+      }
+    }
+
+    // =========================================================================
+    // 6. SMOOTH ORBIT CAMERA & ANIMATION LOOP
+    // =========================================================================
+    let camYaw = 0.28, camPitch = 0.62, camDist = 17.5;
+    let isDraggingCam = false, lastPx = 0, lastPy = 0;
+
+    canvas.addEventListener("pointerdown", e => {
+      // First check if user clicked a 3D Mirror pedestal directly!
+      const rect = canvas.getBoundingClientRect();
+      const mouse = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+      const rc = new THREE.Raycaster();
+      rc.setFromCamera(mouse, camera);
+      for (let i = 0; i < mirrorObjs.length; i++) {
+        if (rc.intersectObject(mirrorObjs[i].group, true).length > 0) {
+          selectMirror(i);
+          return;
+        }
+      }
+      isDraggingCam = true; lastPx = e.clientX; lastPy = e.clientY;
+    });
+    window.addEventListener("pointermove", e => {
+      if (!isDraggingCam) return;
+      camYaw -= (e.clientX - lastPx) * 0.006;
+      camPitch = Math.max(0.28, Math.min(1.18, camPitch + (e.clientY - lastPy) * 0.005));
+      lastPx = e.clientX; lastPy = e.clientY;
+    });
+    window.addEventListener("pointerup", () => { isDraggingCam = false; });
+
+    function resize() {
+      const w = canvas.clientWidth || window.innerWidth;
+      const h = canvas.clientHeight || window.innerHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    window.addEventListener("resize", resize);
+
+    function animate(ts) {
+      requestAnimationFrame(animate);
+      const t = ts * 0.001;
+      sharedUniforms.uTime.value = t;
+
+      // Subtle floating dust motes & crystal spin
+      motes.rotation.y = t * 0.04;
+      if (targetCrystalObj) {
+        targetCrystalObj.gem.rotation.y = t * (levelSolved ? 3.2 : 1.1);
+        targetCrystalObj.gem.position.y = BEAM_Y + 0.15 + Math.sin(t * 2.5) * 0.12;
+      }
+
+      // Smooth orbit camera placement
+      const cx = Math.sin(camYaw) * Math.cos(camPitch) * camDist;
+      const cy = Math.sin(camPitch) * camDist + 1.2;
+      const cz = Math.cos(camYaw) * Math.cos(camPitch) * camDist;
+      camera.position.lerp(new THREE.Vector3(cx, cy, cz), 0.12);
+      camera.lookAt(0, 1.1, 0.2);
+
+      renderer.render(scene, camera);
+    }
+
+    // =========================================================================
+    // 7. CONTROLS WIRING (Slider, Buttons, Keyboard, Day/Twilight Toggle)
+    // =========================================================================
+    function setMirrorAngle(deg) {
+      const m = mirrorObjs[activeMirrorIdx];
+      if (!m) return;
+      m.angleDeg = Math.max(-85, Math.min(85, deg));
+      $("mirror-slider").value = m.angleDeg;
+      recomputeLaser();
+    }
+
+    $("mirror-slider").addEventListener("input", e => setMirrorAngle(+e.target.value));
+    $("btn-rot-left").addEventListener("click", () => { sfxTick(); setMirrorAngle(mirrorObjs[activeMirrorIdx].angleDeg - 5); });
+    $("btn-rot-right").addEventListener("click", () => { sfxTick(); setMirrorAngle(mirrorObjs[activeMirrorIdx].angleDeg + 5); });
+    $("btn-next-chamber").addEventListener("click", () => buildLevel((curLevelIdx + 1) % LEVELS.length));
+    document.querySelectorAll(".lv-btn").forEach(b => b.addEventListener("click", () => buildLevel(+b.getAttribute("data-lv"))));
+    $("btn-mute").addEventListener("click", () => { muted = !muted; $("btn-mute").textContent = muted ? "🔇" : "🔊"; });
+
+    let isTwilight = false;
+    $("btn-time-of-day").addEventListener("click", () => {
+      isTwilight = !isTwilight;
+      if (isTwilight) {
+        sharedUniforms.uSkyTop.value.setHex(0x0b1120);
+        sharedUniforms.uSkyMid.value.setHex(0x1e3a8a);
+        sharedUniforms.uSkyHorizon.value.setHex(0xf97316);
+        sunLight.color.setHex(0xfdba74); sunLight.intensity = 1.1;
+        scene.fog.color.setHex(0x1e3a5f);
+        $("btn-time-of-day").textContent = "☀️ 日間";
+      } else {
+        sharedUniforms.uSkyTop.value.setHex(0x164e87);
+        sharedUniforms.uSkyMid.value.setHex(0x52b6e8);
+        sharedUniforms.uSkyHorizon.value.setHex(0xfde68a);
+        sunLight.color.setHex(0xfff1c1); sunLight.intensity = 1.55;
+        scene.fog.color.setHex(0x6bb8d9);
+        $("btn-time-of-day").textContent = "🌅 黃昏";
+      }
+      sfxTick();
+    });
+
+    window.addEventListener("keydown", e => {
+      const k = e.key.toLowerCase();
+      if (k === "a" || e.key === "ArrowLeft") { setMirrorAngle(mirrorObjs[activeMirrorIdx].angleDeg - 2); }
+      if (k === "d" || e.key === "ArrowRight") { setMirrorAngle(mirrorObjs[activeMirrorIdx].angleDeg + 2); }
+      if (e.key === "Tab" && mirrorObjs.length > 1) { e.preventDefault(); selectMirror((activeMirrorIdx + 1) % mirrorObjs.length); }
+    });
+
+    window.addEventListener("load", () => {
+      resize();
+      buildLevel(0);
+      requestAnimationFrame(animate);
+    });
+  })();
+  </script>
+</body>
+</html>

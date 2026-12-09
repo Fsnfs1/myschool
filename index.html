@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>自适应学习系统 · 选题·推题·刷题·多维评估</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css" />
+  <link rel="stylesheet" href="styles/app.css" />
+</head>
+<body>
+  <!-- Single-Input Passkey Gate -->
+  <section id="auth-screen" class="auth-screen">
+    <div class="auth-card">
+      <div class="auth-badge">小学刷题系统 · 零服务器三通道版</div>
+      <h1>输入学习口令</h1>
+      <p>每台设备仅需输入一次口令即可永久解锁本地档案与云端同步</p>
+      <form id="auth-form">
+        <input id="passkey-input" type="password" class="auth-input" placeholder="请输入学习口令" autocomplete="off" />
+        <button type="submit" class="btn-primary" style="width:100%">验证并进入学习</button>
+      </form>
+      <div id="auth-error" class="auth-error"></div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <div id="app-shell" class="hidden">
+    <header class="topbar">
+      <div class="brand">
+        <span>🎯</span>
+        <span>自适应学习系统</span>
+        <span class="pill" id="user-badge">USER01</span>
+      </div>
+      <div class="status-pills">
+        <span class="pill online" id="net-pill">🟢 在线同步</span>
+        <span class="pill" id="outbox-pill">待同步 0 笔</span>
+        <span class="pill" id="gas-write-pill">GAS 写入: 0 次</span>
+        <button type="button" class="btn-secondary btn-sm" id="toggle-diag-btn">诊断 / 调试</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <nav class="tabs">
+        <button type="button" class="tab-btn active" data-tab="quiz">📝 刷题与游戏交替</button>
+        <button type="button" class="tab-btn" data-tab="dashboard">📊 多维度评估看板</button>
+        <button type="button" class="tab-btn" data-tab="games">🎮 小游戏神庙库</button>
+      </nav>
+
+      <!-- TAB 1: QUIZ & GAME ALTERNATION -->
+      <section id="tab-quiz">
+        <div class="card" id="round-setup-card">
+          <div class="filter-bar">
+            <div class="field">
+              <label>学科</label>
+              <select id="filter-subject">
+                <option value="ALL">全部学科（语文 + 数学）</option>
+                <option value="数学">数学</option>
+                <option value="语文">语文</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>年级分片</label>
+              <select id="filter-grade">
+                <option value="四年级上册">四年级上册（全量推荐）</option>
+                <option value="ALL">全部年级（4,045 题）</option>
+              </select>
+            </div>
+            <button type="button" class="btn-primary" id="start-round-btn">开始本轮智能推题</button>
+            <button type="button" class="btn-secondary" id="flush-now-btn">立即同步通道 1</button>
+          </div>
+          <div id="round-compose-info" style="margin-top:10px;font-size:13px;color:var(--muted);"></div>
+        </div>
+
+        <!-- Active Question Card -->
+        <div class="card hidden" id="quiz-stage-card">
+          <div class="quiz-progress-hdr">
+            <strong id="q-progress-text">第 1 / 10 题</strong>
+            <span class="pill" id="q-recommend-tag">动态推题</span>
+            <span class="pill" id="q-timer-pill">用时 0s</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="q-progress-fill" style="width:10%"></div>
+          </div>
+
+          <div id="q-render-mount"></div>
+
+          <div class="quiz-actions">
+            <div>
+              <button type="button" class="btn-secondary btn-sm" id="show-hint-btn">查看解析提示</button>
+            </div>
+            <div style="display:flex;gap:10px;">
+              <button type="button" class="btn-primary" id="submit-answer-btn">提交本题</button>
+              <button type="button" class="btn-success hidden" id="next-question-btn">下一题 →</button>
+            </div>
+          </div>
+
+          <div id="q-feedback-box" class="feedback-banner hidden"></div>
+        </div>
+
+        <!-- Round Complete -> Unlock Mini-Game -->
+        <div class="card hidden" id="round-complete-card">
+          <h2>🎉 本轮刷题完成！</h2>
+          <p id="round-summary-text"></p>
+          <div id="rushed-guess-gate" class="feedback-banner guess hidden">
+            <strong>⚠️ 检测到「赶场瞎猜」题目，请先完成看解析重答对后再解锁小游戏：</strong>
+            <div id="guess-retry-list" style="margin-top:10px;"></div>
+          </div>
+          <div id="game-unlock-area">
+            <h3>🎮 已解锁放松小游戏（游戏后自动同步 AI 主观批改得分并推送下一轮 10 题）</h3>
+            <div id="recommended-games-grid" class="games-grid"></div>
+          </div>
+        </div>
+
+        <!-- Active Embedded Mini-Game -->
+        <div class="card hidden" id="game-play-card">
+          <div class="quiz-progress-hdr">
+            <strong id="active-game-title">小游戏进行中</strong>
+            <button type="button" class="btn-success" id="finish-game-next-btn">结束游戏 · 同步主观题分并开下一轮</button>
+          </div>
+          <iframe id="game-iframe" class="game-iframe" title="小游戏"></iframe>
+        </div>
+      </section>
+
+      <!-- TAB 2: MULTI-DIMENSIONAL DASHBOARD -->
+      <section id="tab-dashboard" class="hidden">
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">综合能力阶梯 θ</div>
+            <div class="kpi-val" id="stat-theta">1.50</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">客观题正确率</div>
+            <div class="kpi-val" id="stat-accuracy">0%</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">累计作答题数</div>
+            <div class="kpi-val" id="stat-total">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">节拍自适应题量</div>
+            <div class="kpi-val" id="stat-round-size">10 题/轮</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>四象限熟练度状态徽章</h3>
+          <div id="quadrant-badges"></div>
+        </div>
+
+        <div class="charts-grid">
+          <div class="card">
+            <h3>Top 6 知识点掌握度雷达图</h3>
+            <div class="chart-box"><canvas id="chart-radar"></canvas></div>
+          </div>
+          <div class="card">
+            <h3>最近 5 轮正确率与耗时比趋势</h3>
+            <div class="chart-box"><canvas id="chart-trend"></canvas></div>
+          </div>
+          <div class="card">
+            <h3>四象限熟练度散点图</h3>
+            <div class="chart-box"><canvas id="chart-scatter"></canvas></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>主观题批改结果卡片（通道 3 低频拉取）</h3>
+          <div id="subjective-cards" class="subj-cards-grid"></div>
+        </div>
+      </section>
+
+      <!-- TAB 3: GAMES CATALOG -->
+      <section id="tab-games" class="hidden">
+        <div class="card">
+          <h2>🎮 精选学习小游戏库</h2>
+          <p style="color:var(--muted);font-size:14px;">每完成一轮刷题即可自由挑选或由系统按薄弱知识点推荐游玩。</p>
+          <div id="full-games-grid" class="games-grid"></div>
+        </div>
+      </section>
+
+      <!-- Diagnostics & E2E Acceptance Drawer -->
+      <section id="diag-drawer" class="diag-drawer hidden">
+        <strong>🛠️ 三通道监控与验收调试台</strong>
+        <div class="diag-grid">
+          <span class="pill" id="diag-form-batches">Form 通道1批量次数: 0</span>
+          <span class="pill" id="diag-gas-reads">GAS 低频读分次数: 0</span>
+          <span class="pill" id="diag-gas-writes">GAS 写调用次数: 0</span>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;">
+            <input type="checkbox" id="diag-offline-toggle" /> 模拟断网模式
+          </label>
+          <label style="display:flex;align-items:center;gap:6px;font-size:13px;">
+            <input type="checkbox" id="diag-mock-toggle" /> Mock 通道模式（不污染线上 Sheet）
+          </label>
+          <button type="button" class="btn-secondary btn-sm" id="diag-sim-done-btn">模拟 Sheet 回写 DONE 主观题成绩</button>
+          <button type="button" class="btn-secondary btn-sm" id="diag-reset-btn">清空本地测试档案</button>
+        </div>
+        <div id="diag-log" style="margin-top:10px;font-size:12px;color:#93c5fd;"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Third-party pure-frontend libraries (CDN) -->
+  <script src="https://cdn.jsdelivr.net/npm/dexie@4.0.8/dist/dexie.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mathjs@13.1.1/lib/browser/math.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraphcore.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/ts-fsrs@4.4.0/dist/index.umd.js"></script>
+
+  <!-- Reused mathplatform core -->
+  <script src="core/config.js"></script>
+  <script src="core/crypto.js"></script>
+  <script src="core/registry.js"></script>
+  <script src="core/storage.js"></script>
+  <script src="core/netwatch.js"></script>
+  <script src="core/api.js"></script>
+  <script src="core/sync.js"></script>
+  <script src="core/content.js"></script>
+  <script src="core/engine.js"></script>
+
+  <!-- Adaptive system modules & plugins -->
+  <script src="core/db.js"></script>
+  <script src="core/bank-loader.js"></script>
+  <script src="plugins/auth-gate.js"></script>
+  <script src="plugins/question-types.js"></script>
+  <script src="plugins/evaluator.js"></script>
+  <script src="plugins/recommender.js"></script>
+  <script src="plugins/dashboard.js"></script>
+  <script src="plugins/games-hub.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

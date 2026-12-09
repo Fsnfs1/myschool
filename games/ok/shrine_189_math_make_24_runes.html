@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>圣数廿四・巧算 24 点｜字数群岛 3D 神庙</title>
+<style>
+  :root {
+    --accent: #44e0ff;
+    --gold: #f5c542;
+    --panel: rgba(12, 24, 38, 0.82);
+    --border: rgba(68, 224, 255, 0.42);
+    --text: #eef7ff;
+    --muted: #9ec0d8;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+    background: linear-gradient(180deg, #16354d 0%, #7ec4cf 100%);
+    color: var(--text);
+    user-select: none;
+  }
+  #stage-wrap { position: fixed; inset: 0; z-index: 1; }
+  canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+  .hud-top {
+    position: fixed; top: 12px; left: 12px; right: 12px; z-index: 10;
+    display: flex; justify-content: space-between; align-items: flex-start; gap: 10px;
+    pointer-events: none;
+  }
+  .card {
+    pointer-events: auto;
+    background: var(--panel);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 10px 14px;
+    box-shadow: 0 10px 28px rgba(0,0,0,0.38), inset 0 0 14px rgba(68,224,255,0.08);
+  }
+  .title-card { max-width: min(460px, 68vw); }
+  .badge {
+    display: inline-block; font-size: 11px; font-weight: 700; letter-spacing: 0.6px;
+    color: #061724; background: linear-gradient(90deg, var(--accent), #9ef5ff);
+    padding: 2px 8px; border-radius: 999px; margin-bottom: 4px;
+  }
+  .title-card h1 { margin: 0; font-size: clamp(15px, 2.2vw, 20px); color: #fff; line-height: 1.25; }
+  .title-card .sub { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+  .status-bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+  .pill {
+    background: rgba(8, 18, 30, 0.85); border: 1px solid rgba(245,197,66,0.45);
+    color: var(--gold); border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700;
+    pointer-events: auto;
+  }
+  .icon-btn {
+    pointer-events: auto; cursor: pointer;
+    background: var(--panel); color: var(--text); border: 1px solid var(--border);
+    border-radius: 10px; padding: 7px 11px; font-size: 12px; font-weight: 600;
+    transition: transform .12s, background .15s, border-color .15s;
+  }
+  .icon-btn:hover { background: rgba(24, 48, 72, 0.95); border-color: var(--accent); }
+  .icon-btn:active { transform: scale(0.96); }
+  .objective-bar {
+    position: fixed; top: 88px; left: 50%; transform: translateX(-50%); z-index: 9;
+    max-width: min(680px, 92vw); width: max-content;
+    background: rgba(8, 20, 34, 0.84); border: 1px solid rgba(245, 197, 66, 0.5);
+    border-radius: 12px; padding: 8px 16px; font-size: clamp(12px, 1.6vw, 14px);
+    color: #fff6d6; text-align: center; box-shadow: 0 6px 20px rgba(0,0,0,0.35);
+    pointer-events: none;
+  }
+  .hud-bottom {
+    position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 10;
+    width: min(780px, calc(100vw - 24px));
+    display: flex; flex-direction: column; gap: 8px; pointer-events: none;
+  }
+  .ctrl-panel {
+    pointer-events: auto;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 12px;
+    padding: 10px 14px;
+  }
+  .btn {
+    cursor: pointer; border: 1px solid var(--border); border-radius: 10px;
+    padding: 8px 14px; font-size: 13px; font-weight: 700; color: #fff;
+    background: linear-gradient(180deg, rgba(28,66,96,0.92), rgba(14,38,58,0.95));
+    transition: all .15s ease;
+  }
+  .btn:hover { border-color: var(--accent); box-shadow: 0 0 12px rgba(68,224,255,0.35); }
+  .btn:active { transform: scale(0.96); }
+  .btn-gold {
+    color: #1c1302; border-color: #ffe38a;
+    background: linear-gradient(180deg, #ffe074, #e5a922);
+  }
+  .btn-gold:hover { box-shadow: 0 0 16px rgba(245,197,66,0.55); }
+  .btn-active {
+    border-color: var(--gold); color: #fff8dc;
+    background: linear-gradient(180deg, rgba(160,115,24,0.9), rgba(95,66,12,0.95));
+  }
+  .slider-group {
+    display: flex; align-items: center; gap: 8px; font-size: 12px; color: #d8eeff;
+    background: rgba(6, 16, 28, 0.65); padding: 6px 10px; border-radius: 10px;
+    border: 1px solid rgba(68,224,255,0.22);
+  }
+  .slider-group input[type=range] { width: 110px; accent-color: var(--accent); cursor: pointer; }
+  .val-chip {
+    min-width: 44px; text-align: center; font-weight: 800; color: var(--gold);
+    background: rgba(245,197,66,0.12); padding: 2px 6px; border-radius: 6px;
+  }
+  #toast {
+    position: fixed; top: 142px; left: 50%; transform: translateX(-50%) translateY(-8px);
+    z-index: 20; opacity: 0; pointer-events: none; transition: all .25s ease;
+    background: rgba(10, 26, 40, 0.94); border: 1px solid var(--accent);
+    color: #e9f9ff; padding: 9px 18px; border-radius: 999px; font-size: 13px; font-weight: 700;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.45); max-width: 90vw; text-align: center;
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast.ok { border-color: #4effa1; color: #caffdf; }
+  #toast.warn { border-color: #ff9d42; color: #ffe3c4; }
+  #hint-modal {
+    position: fixed; inset: 0; z-index: 30; display: none; align-items: center; justify-content: center;
+    background: rgba(4, 10, 18, 0.68); backdrop-filter: blur(5px);
+  }
+  #hint-modal.open { display: flex; }
+  .modal-box {
+    width: min(460px, 90vw); background: rgba(12, 26, 42, 0.96);
+    border: 1px solid var(--gold); border-radius: 16px; padding: 20px;
+    box-shadow: 0 18px 48px rgba(0,0,0,0.6);
+  }
+  .modal-box h2 { margin: 0 0 10px; font-size: 17px; color: var(--gold); }
+  .modal-box p { margin: 0 0 14px; font-size: 14px; line-height: 1.65; color: #dfeffc; }
+  @media (max-width: 640px) {
+    .objective-bar { top: 112px; font-size: 12px; padding: 6px 12px; }
+    .slider-group input[type=range] { width: 84px; }
+  }
+  
+</style>
+  <script src="lang_toggle.js"></script>
+</head>
+<body>
+<div id="stage-wrap"></div>
+
+<div class="hud-top">
+  <div class="card title-card">
+    <span class="badge">数学神庙 #189</span>
+    <h1>圣数廿四・巧算 24 点</h1>
+    <div class="sub">四年级四则运算巅峰｜3D符文石实时两两合成</div>
+  </div>
+  <div class="status-bar">
+    <div class="pill" id="stage-pill">试炼 1 / 3</div>
+    <button class="icon-btn" id="btn-hint" type="button">希卡提示</button>
+    <button class="icon-btn" id="btn-sound" type="button">音效: 开</button>
+    <button class="icon-btn" id="btn-reset" type="button">重置</button>
+  </div>
+</div>
+
+<div class="objective-bar" id="objective-text">将四枚符文石两两合成，最终算出 24！</div>
+<div id="toast"></div>
+
+<div class="hud-bottom">
+  <div class="card ctrl-panel" id="controls-panel">
+    
+    <div id="cards-row" style="display:flex;gap:6px;flex-wrap:wrap;justify-content:center;"></div>
+    <div style="display:flex;gap:6px;justify-content:center;">
+      <button class="btn" id="op-add">＋</button>
+      <button class="btn" id="op-sub">－</button>
+      <button class="btn" id="op-mul">×</button>
+      <button class="btn" id="op-div">÷</button>
+      <button class="btn" id="btn-re24">重排本关</button>
+    </div>
+    
+  </div>
+</div>
+
+<div id="hint-modal">
+  <div class="modal-box">
+    <h2>希卡石板・试炼指引</h2>
+    <p id="hint-body">先点 1 枚符文，再点运算符，再点第 2 枚符文即可合并（支持小数/分数中间结果）。</p>
+    <button class="btn btn-gold" id="btn-close-hint" type="button">明白了，继续探索</button>
+  </div>
+</div>
+
+<script src="vendor/three.min.js"></script>
+<script>
+(function() {
+  // --- Synthesized Web Audio SFX ---
+  const SFX = {
+    ctx: null,
+    enabled: true,
+    ensure() {
+      if (!this.enabled) return null;
+      if (!this.ctx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) this.ctx = new AC();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      return this.ctx;
+    },
+    tone(freq, dur, type='sine', vol=0.12, delay=0) {
+      const ctx = this.ensure();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.exponentialRampToValueAtTime(vol, now + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + dur);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now); osc.stop(now + dur + 0.02);
+    },
+    click() { this.tone(520, 0.09, 'triangle', 0.11); },
+    warn() { this.tone(210, 0.18, 'sawtooth', 0.08); this.tone(175, 0.22, 'sawtooth', 0.08, 0.12); },
+    chime() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.35, 'triangle', 0.13, i * 0.09));
+    },
+    victory() {
+      [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.5].forEach((f, i) => this.tone(f, 0.45, 'sine', 0.14, i * 0.08));
+    }
+  };
+
+  // --- Toast & UI helpers ---
+  let toastTimer = null;
+  function showToast(msg, kind='') {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.className = 'show' + (kind ? ' ' + kind : '');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { el.className = ''; }, 2600);
+  }
+  function setObjective(txt) {
+    document.getElementById('objective-text').textContent = txt;
+  }
+  function setStagePill(txt) {
+    document.getElementById('stage-pill').textContent = txt;
+  }
+  function setHintText(txt) {
+    document.getElementById('hint-body').textContent = txt;
+  }
+
+  document.getElementById('btn-sound').addEventListener('click', () => {
+    SFX.enabled = !SFX.enabled;
+    document.getElementById('btn-sound').textContent = '音效: ' + (SFX.enabled ? '开' : '关');
+    if (SFX.enabled) SFX.click();
+  });
+  document.getElementById('btn-hint').addEventListener('click', () => {
+    SFX.click();
+    document.getElementById('hint-modal').classList.add('open');
+  });
+  document.getElementById('btn-close-hint').addEventListener('click', () => {
+    SFX.click();
+    document.getElementById('hint-modal').classList.remove('open');
+  });
+
+  // --- Shared Zelda Three.js Scene ---
+  const wrap = document.getElementById('stage-wrap');
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0x1b374d, 0.014);
+
+  const camera = new THREE.PerspectiveCamera(46, window.innerWidth / window.innerHeight, 0.1, 240);
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.15;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  wrap.appendChild(renderer.domElement);
+
+  // Zelda-style lighting: sky hemi + warm sun + cyan shrine rim
+  const hemi = new THREE.HemisphereLight(0xbce8ff, 0x2c4a3e, 0.85);
+  scene.add(hemi);
+  const sun = new THREE.DirectionalLight(0xfff1d0, 1.35);
+  sun.position.set(14, 24, 16);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.camera.near = 1;
+  sun.shadow.camera.far = 80;
+  sun.shadow.camera.left = -22; sun.shadow.camera.right = 22;
+  sun.shadow.camera.top = 22; sun.shadow.camera.bottom = -22;
+  scene.add(sun);
+  const rim = new THREE.DirectionalLight(0x44e0ff, 0.55);
+  rim.position.set(-16, 10, -14);
+  scene.add(rim);
+
+  // Floating Sheikah firefly motes
+  const moteGeo = new THREE.BufferGeometry();
+  const moteCount = 90;
+  const motePos = new Float32Array(moteCount * 3);
+  for (let i = 0; i < moteCount; i++) {
+    motePos[i*3] = (Math.random() - 0.5) * 34;
+    motePos[i*3+1] = Math.random() * 14 + 0.5;
+    motePos[i*3+2] = (Math.random() - 0.5) * 34;
+  }
+  moteGeo.setAttribute('position', new THREE.BufferAttribute(motePos, 3));
+  const moteMat = new THREE.PointsMaterial({ color: 0x8ef5ff, size: 0.16, transparent: true, opacity: 0.72 });
+  const motes = new THREE.Points(moteGeo, moteMat);
+  scene.add(motes);
+
+  // Simple smooth orbit camera controller
+  const camCtrl = {
+    target: new THREE.Vector3(0, 1.8, 0),
+    radius: 17,
+    theta: 0.45,
+    phi: 1.08,
+    minR: 8, maxR: 32,
+    dragging: false, lx: 0, ly: 0, moved: false,
+    update() {
+      this.phi = Math.max(0.32, Math.min(1.46, this.phi));
+      this.radius = Math.max(this.minR, Math.min(this.maxR, this.radius));
+      camera.position.set(
+        this.target.x + this.radius * Math.sin(this.phi) * Math.sin(this.theta),
+        this.target.y + this.radius * Math.cos(this.phi),
+        this.target.z + this.radius * Math.sin(this.phi) * Math.cos(this.theta)
+      );
+      camera.lookAt(this.target);
+    }
+  };
+  camCtrl.update();
+
+  const dom = renderer.domElement;
+  dom.addEventListener('pointerdown', (e) => {
+    camCtrl.dragging = true; camCtrl.moved = false;
+    camCtrl.lx = e.clientX; camCtrl.ly = e.clientY;
+  });
+  window.addEventListener('pointermove', (e) => {
+    if (!camCtrl.dragging) return;
+    const dx = e.clientX - camCtrl.lx, dy = e.clientY - camCtrl.ly;
+    if (Math.abs(dx) + Math.abs(dy) > 4) camCtrl.moved = true;
+    camCtrl.lx = e.clientX; camCtrl.ly = e.clientY;
+    camCtrl.theta -= dx * 0.006;
+    camCtrl.phi -= dy * 0.005;
+    camCtrl.update();
+  });
+  window.addEventListener('pointerup', () => { camCtrl.dragging = false; });
+  dom.addEventListener('wheel', (e) => {
+    camCtrl.radius += e.deltaY * 0.012;
+    camCtrl.update();
+  }, { passive: true });
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // Helper: 3D canvas text sprite
+  function makeLabelSprite(text, bg='rgba(10,24,40,0.88)', fg='#ffffff', border='#44e0ff', w=256, h=96, fontSize=34) {
+    const c = document.createElement('canvas');
+    c.width = w; c.height = h;
+    const g = c.getContext('2d');
+    g.fillStyle = bg;
+    g.strokeStyle = border;
+    g.lineWidth = 4;
+    const r = 16;
+    g.beginPath();
+    g.moveTo(r, 4); g.lineTo(w-r, 4); g.quadraticCurveTo(w-4, 4, w-4, r);
+    g.lineTo(w-4, h-r); g.quadraticCurveTo(w-4, h-4, w-r, h-4);
+    g.lineTo(r, h-4); g.quadraticCurveTo(4, h-4, 4, h-r);
+    g.lineTo(4, r); g.quadraticCurveTo(4, 4, r, 4);
+    g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = fg;
+    g.font = 'bold ' + fontSize + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(text, w/2, h/2 + 2);
+    const tex = new THREE.CanvasTexture(c);
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true });
+    const sp = new THREE.Sprite(mat);
+    sp.scale.set(w / 95, h / 95, 1);
+    sp.userData.updateText = function(newText, newFg) {
+      g.clearRect(0, 0, w, h);
+      g.fillStyle = bg; g.strokeStyle = border; g.lineWidth = 4;
+      g.beginPath();
+      g.moveTo(r, 4); g.lineTo(w-r, 4); g.quadraticCurveTo(w-4, 4, w-4, r);
+      g.lineTo(w-4, h-r); g.quadraticCurveTo(w-4, h-4, w-r, h-4);
+      g.lineTo(r, h-4); g.quadraticCurveTo(4, h-4, 4, h-r);
+      g.lineTo(4, r); g.quadraticCurveTo(4, 4, r, 4);
+      g.closePath(); g.fill(); g.stroke();
+      g.fillStyle = newFg || fg;
+      g.font = 'bold ' + fontSize + 'px "PingFang SC","Microsoft YaHei",sans-serif';
+      g.fillText(newText, w/2, h/2 + 2);
+      tex.needsUpdate = true;
+    };
+    return sp;
+  }
+
+  // Helper: Shrine stone pedestal base
+  function addShrineBase(radius=11, color=0x2d404e) {
+    const base = new THREE.Mesh(
+      new THREE.CylinderGeometry(radius, radius + 1.2, 1.2, 32),
+      new THREE.MeshStandardMaterial({ color, roughness: 0.78, metalness: 0.15 })
+    );
+    base.position.y = -0.6;
+    base.receiveShadow = true;
+    scene.add(base);
+    const ring = new THREE.Mesh(
+      new THREE.TorusGeometry(radius - 0.4, 0.1, 12, 64),
+      new THREE.MeshBasicMaterial({ color: 0x44e0ff })
+    );
+    ring.rotation.x = Math.PI / 2;
+    ring.position.y = 0.03;
+    scene.add(ring);
+    return base;
+  }
+
+  // Celebration particle burst
+  const bursts = [];
+  function spawnBurst(pos) {
+    const grp = new THREE.Group();
+    grp.position.copy(pos);
+    for (let i = 0; i < 24; i++) {
+      const m = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.16, 0),
+        new THREE.MeshBasicMaterial({ color: i % 2 ? 0x44e0ff : 0xf5c542 })
+      );
+      const a = Math.random() * Math.PI * 2;
+      const sp = 2 + Math.random() * 4;
+      m.userData.vel = new THREE.Vector3(Math.cos(a)*sp, 3 + Math.random()*4, Math.sin(a)*sp);
+      grp.add(m);
+    }
+    scene.add(grp);
+    bursts.push({ grp, age: 0 });
+  }
+
+  // --- Game Specific Logic ---
+  let onTick = null;
+  let onReset = null;
+  const raycaster = new THREE.Raycaster();
+  const pointer = new THREE.Vector2();
+  function pickObjects(clientX, clientY, list) {
+    const rect = dom.getBoundingClientRect();
+    pointer.x = ((clientX - rect.left) / rect.width) * 2 - 1;
+    pointer.y = -((clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(pointer, camera);
+    return raycaster.intersectObjects(list, true);
+  }
+
+  
+  addShrineBase(12.0, 0x201d36);
+  camCtrl.radius = 18; camCtrl.phi = 0.96; camCtrl.theta = 0.0; camCtrl.update();
+
+  const stoneGrp = new THREE.Group();
+  scene.add(stoneGrp);
+
+  const banner = makeLabelSprite('目标合成：24', 'rgba(12,18,38,0.92)', '#ffe27a', '#f5c542', 360, 82, 34);
+  banner.position.set(0, 5.2, 0);
+  scene.add(banner);
+
+  const levels = [
+    { nums: [3, 4, 6, 2], hint: '提示：(6 - 2) × 4 + ... 或 6 × 4 × (3 - 2) = 24！' },
+    { nums: [3, 8, 2, 2], hint: '提示：3 × 8 = 24，或者 (3 + 2 - 2) × 8 = 24！' },
+    { nums: [5, 5, 5, 1], hint: '提示：经典巧算！1 ÷ 5 = 0.2，5 - 0.2 = 4.8，4.8 × 5 = 24！' },
+    { nums: [4, 4, 7, 7], hint: '提示：分数巧算！4 ÷ 7 = 4/7，4 - 4/7 = 24/7，再 × 7 = 24！' }
+  ];
+
+  let lvl = 0, pool = [], selA = -1, selOp = '';
+
+  function fmtNum(v) {
+    return Math.abs(v - Math.round(v)) < 1e-6 ? String(Math.round(v)) : Number(v.toFixed(3)).toString();
+  }
+
+  function renderPool() {
+    while (stoneGrp.children.length) stoneGrp.remove(stoneGrp.children[0]);
+    const box = document.getElementById('cards-row');
+    box.innerHTML = '';
+
+    pool.forEach((v, i) => {
+      const x = (i - (pool.length - 1) / 2) * 3.2;
+      const m = new THREE.Mesh(
+        new THREE.OctahedronGeometry(0.95, 0),
+        new THREE.MeshStandardMaterial({ color: selA === i ? 0xf5c542 : 0x44e0ff, emissive: selA === i ? 0x664400 : 0x0a3d5c })
+      );
+      m.position.set(x, 2.0, 0);
+      stoneGrp.add(m);
+      const sp = makeLabelSprite(fmtNum(v), 'rgba(10,20,36,0.92)', '#ffffff', '#44e0ff', 140, 76, 38);
+      sp.position.set(x, 3.6, 0);
+      stoneGrp.add(sp);
+
+      const b = document.createElement('button');
+      b.className = 'btn' + (selA === i ? ' btn-active' : '');
+      b.textContent = '符文 ' + fmtNum(v);
+      b.onclick = () => clickCard(i);
+      box.appendChild(b);
+    });
+
+    ['add','sub','mul','div'].forEach((k, idx) => {
+      const sym = ['+','-','*','/'][idx];
+      document.getElementById('op-' + k).className = 'btn' + (selOp === sym ? ' btn-active' : '');
+    });
+  }
+
+  function clickCard(i) {
+    if (selA === -1) {
+      selA = i; SFX.click(); renderPool(); return;
+    }
+    if (selA === i) {
+      selA = -1; selOp = ''; SFX.click(); renderPool(); return;
+    }
+    if (!selOp) {
+      selA = i; SFX.click(); renderPool(); return;
+    }
+    const a = pool[selA], b = pool[i];
+    if (selOp === '/' && Math.abs(b) < 1e-9) {
+      SFX.warn(); showToast('除数不能为 0！', 'err'); return;
+    }
+    const res = selOp === '+' ? a + b : (selOp === '-' ? a - b : (selOp === '*' ? a * b : a / b));
+    const next = [];
+    for (let k = 0; k < pool.length; k++) {
+      if (k !== selA && k !== i) next.push(pool[k]);
+    }
+    next.push(res);
+    pool = next; selA = -1; selOp = '';
+    spawnBurst(new THREE.Vector3(0, 2.4, 0));
+    renderPool();
+
+    if (pool.length === 1) {
+      if (Math.abs(pool[0] - 24) < 1e-4) {
+        banner.userData.updateText('合成成功：24！', '#7dffb3');
+        if (lvl < levels.length - 1) {
+          SFX.chime();
+          showToast('太棒了！成功合出圣数 24！进入下一关！', 'ok');
+          setTimeout(() => loadLevel(lvl + 1), 1300);
+        } else {
+          SFX.victory();
+          showToast('全部 4 关巧算 24 点通关！你是四则运算大师！', 'ok');
+        }
+      } else {
+        SFX.warn();
+        showToast('最终合成了 ' + fmtNum(pool[0]) + '，不是 24！点【重排本关】再试！', 'err');
+      }
+    } else {
+      SFX.click();
+    }
+  }
+
+  function loadLevel(i) {
+    lvl = i; pool = levels[lvl].nums.slice(); selA = -1; selOp = '';
+    banner.userData.updateText('目标合成：24', '#ffe27a');
+    setStagePill('关卡 ' + (lvl + 1) + ' / ' + levels.length);
+    setObjective('第 ' + (lvl + 1) + ' 关：依次点选【符文1 → 运算符 → 符文2】两两合成，最终算出 24！');
+    setHintText(levels[lvl].hint);
+    renderPool();
+  }
+
+  document.getElementById('op-add').onclick = () => { if (selA >= 0) { selOp = '+'; SFX.click(); renderPool(); } };
+  document.getElementById('op-sub').onclick = () => { if (selA >= 0) { selOp = '-'; SFX.click(); renderPool(); } };
+  document.getElementById('op-mul').onclick = () => { if (selA >= 0) { selOp = '*'; SFX.click(); renderPool(); } };
+  document.getElementById('op-div').onclick = () => { if (selA >= 0) { selOp = '/'; SFX.click(); renderPool(); } };
+  document.getElementById('btn-re24').onclick = () => { SFX.click(); loadLevel(lvl); };
+
+  onReset = () => loadLevel(lvl);
+  onTick = (dt, t) => { stoneGrp.children.forEach((c, i) => { if (c.isMesh) c.rotation.y = t * 1.3 + i; }); };
+  loadLevel(0);
+    
+
+  document.getElementById('btn-reset').addEventListener('click', () => {
+    SFX.click();
+    if (typeof onReset === 'function') onReset();
+  });
+
+  // Main render loop
+  const clock = new THREE.Clock();
+  function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+    const t = clock.elapsedTime;
+    motes.rotation.y = t * 0.04;
+    for (let i = bursts.length - 1; i >= 0; i--) {
+      const b = bursts[i];
+      b.age += dt;
+      b.grp.children.forEach(c => {
+        c.position.addScaledVector(c.userData.vel, dt);
+        c.userData.vel.y -= 9.5 * dt;
+        c.scale.setScalar(Math.max(0.01, 1 - b.age / 1.4));
+      });
+      if (b.age > 1.4) { scene.remove(b.grp); bursts.splice(i, 1); }
+    }
+    if (typeof onTick === 'function') onTick(dt, t);
+    renderer.render(scene, camera);
+  }
+  window.addEventListener('load', () => { animate(); });
+})();
+</script>
+</body>
+</html>

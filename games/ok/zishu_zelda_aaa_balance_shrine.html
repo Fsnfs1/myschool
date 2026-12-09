@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>字數群島 3D — 塞爾達光影示範《磁力符文・巨石天平神廟》</title>
+  <script src="vendor/tailwind.js"></script>
+  <script src="vendor/three.min.js"></script>
+  <style>
+html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      font-family: 'Inter', 'PingFang TC', 'Noto Sans TC', 'Microsoft YaHei', sans-serif;
+      background: #091322; user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    #wrap { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+    #gl-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    .shrine-glass {
+      background: rgba(12, 22, 42, 0.78);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    .magnesis-glow { text-shadow: 0 0 12px rgba(251, 191, 36, 0.85); }
+  </style>
+  <script src="lang_toggle.js"></script>
+</head>
+<body>
+  <div id="wrap">
+    <canvas id="gl-canvas"></canvas>
+
+    <!-- TOP HUD -->
+    <div class="fixed top-3 left-3 right-3 z-20 flex items-start justify-between gap-2 pointer-events-none flex-wrap">
+      <div class="pointer-events-auto shrine-glass rounded-2xl px-3.5 py-2 flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-rose-500 flex items-center justify-center text-slate-950 font-extrabold text-base shadow-lg">衡</div>
+        <div>
+          <div class="text-xs sm:text-sm font-extrabold text-white tracking-wide">磁力符文・巨石天平神廟 <span class="text-amber-300 text-[11px]">Zelda Magnesis 3D</span></div>
+          <div class="text-[11px] text-sky-200/90 font-semibold">零 N 選 1 外殼・四上《雞兔同籠》＆《乘法模型》物理等式守恆</div>
+        </div>
+      </div>
+
+      <!-- Chamber Selector -->
+      <div class="pointer-events-auto shrine-glass rounded-2xl p-1.5 flex items-center gap-1.5">
+        <button data-lv="0" type="button" class="lv-btn px-2.5 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs">試煉1：雞兔(8頭26腳)</button>
+        <button data-lv="1" type="button" class="lv-btn px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-bold text-xs">試煉2：雞兔(10頭32腳)</button>
+        <button data-lv="2" type="button" class="lv-btn px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-bold text-xs">試煉3：乘法模型(240元)</button>
+        <button id="btn-sky" type="button" class="px-2.5 py-1.5 rounded-xl bg-sky-500/25 hover:bg-sky-500/40 border border-sky-300/40 text-sky-200 font-bold text-xs">🌅 黃昏</button>
+        <button id="btn-mute" type="button" class="px-2 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs">🔊</button>
+      </div>
+    </div>
+
+    <!-- QUEST BANNER -->
+    <div class="fixed top-20 sm:top-16 left-1/2 -translate-x-1/2 z-20 w-[92%] max-w-2xl pointer-events-none">
+      <div class="shrine-glass rounded-2xl px-4 py-2 text-center">
+        <div id="quest-title" class="text-xs sm:text-sm font-extrabold text-amber-200 magnesis-glow"></div>
+        <div id="quest-sub" class="text-[11px] sm:text-xs text-slate-200 mt-0.5"></div>
+      </div>
+    </div>
+
+    <!-- HINT POPUP (H1 Assumption Method) -->
+    <div id="hint-banner" class="hidden fixed top-36 left-1/2 -translate-x-1/2 z-20 w-[88%] max-w-lg pointer-events-none">
+      <div class="rounded-2xl px-4 py-2.5 bg-sky-950/90 border border-sky-400/60 text-sky-100 text-xs sm:text-sm font-bold text-center shadow-2xl">
+        <span id="hint-text"></span>
+      </div>
+    </div>
+
+    <!-- VICTORY OVERLAY -->
+    <div id="win-banner" class="hidden fixed top-36 left-1/2 -translate-x-1/2 z-30 pointer-events-auto">
+      <div class="shrine-glass rounded-3xl px-6 py-3.5 border-emerald-400/70 bg-emerald-950/85 text-center space-y-2 shadow-2xl">
+        <div class="text-base sm:text-lg font-extrabold text-emerald-200">✨ 巨石天平完全水平！等式守恆解鎖！</div>
+        <div id="win-detail" class="text-xs text-emerald-100"></div>
+        <button id="btn-next-lv" type="button" class="px-5 py-2 rounded-xl bg-gradient-to-r from-amber-300 to-emerald-400 hover:from-amber-200 hover:to-emerald-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg">挑戰下一座天平神廟 →</button>
+      </div>
+    </div>
+
+    <!-- BOTTOM MAGNESIS CONTROL DECK -->
+    <div class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-2xl pointer-events-auto">
+      <div class="shrine-glass rounded-3xl px-4 py-3 space-y-2.5">
+        <!-- Live Balance Telemetry -->
+        <div class="grid grid-cols-3 gap-2 text-center">
+          <div class="rounded-xl bg-slate-900/75 border border-slate-700 py-1.5 px-2">
+            <div class="text-[10px] text-slate-400 font-bold" id="lbl-count">右盤總數</div>
+            <div class="text-sm sm:text-base font-extrabold text-white" id="val-count">8 隻</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/75 border border-amber-400/50 py-1.5 px-2">
+            <div class="text-[10px] text-slate-400 font-bold" id="lbl-metric">目前總腳數 / 目標</div>
+            <div class="text-sm sm:text-base font-extrabold text-amber-300" id="val-metric">16 / 26</div>
+          </div>
+          <div class="rounded-xl bg-slate-900/75 border border-slate-700 py-1.5 px-2">
+            <div class="text-[10px] text-slate-400 font-bold">天平力矩狀態</div>
+            <div class="text-xs sm:text-sm font-extrabold text-rose-300" id="val-diff">還輕 10 隻腳</div>
+          </div>
+        </div>
+
+        <!-- Tactile Swap Buttons + Hint -->
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <button id="btn-swap-a" type="button" class="flex-1 py-2.5 px-3 rounded-2xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 active:scale-95 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg"></button>
+          <div id="val-split" class="px-3 py-2 rounded-xl bg-slate-900/80 border border-slate-700 text-xs sm:text-sm font-extrabold text-white whitespace-nowrap"></div>
+          <button id="btn-swap-b" type="button" class="flex-1 py-2.5 px-3 rounded-2xl bg-gradient-to-r from-sky-400 to-indigo-500 hover:from-sky-300 hover:to-indigo-400 active:scale-95 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg"></button>
+          <button id="btn-hint" type="button" class="px-3 py-2.5 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-sky-400/40 text-sky-200 font-bold text-xs">🧚 假設法提示</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    "use strict";
+    const $ = id => document.getElementById(id);
+
+    // =========================================================================
+    // 1. WEB AUDIO SYNTH (Magnesis Hum, Stone Thud, Shrine Victory Chord)
+    // =========================================================================
+    let audioCtx = null, muted = false;
+    function getCtx() {
+      if (muted) return null;
+      if (!audioCtx) {
+        const C = window.AudioContext || window.webkitAudioContext;
+        if (C) audioCtx = new C();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+    function tone(f, d = 0.14, t = "triangle", v = 0.1) {
+      const c = getCtx(); if (!c) return;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = t; o.frequency.setValueAtTime(f, c.currentTime);
+      g.gain.setValueAtTime(v, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0008, c.currentTime + d);
+      o.connect(g); g.connect(c.destination);
+      o.start(); o.stop(c.currentTime + d);
+    }
+    function sfxMagnesis(up) {
+      tone(up ? 360 : 280, 0.08, "sine", 0.09);
+      setTimeout(() => tone(up ? 520 : 210, 0.11, "triangle", 0.09), 55);
+    }
+    function sfxBalanceWin() {
+      [440, 554.37, 659.25, 880, 1108.73].forEach((f, i) => setTimeout(() => tone(f, 0.34, "triangle", 0.12), i * 90));
+    }
+
+    // =========================================================================
+    // 2. THREE.JS AAA-STYLE CEL-SHADED WORLD
+    // =========================================================================
+    const canvas = $("gl-canvas");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x6bb8d9, 0.013);
+    const camera = new THREE.PerspectiveCamera(46, 1, 0.2, 220);
+
+    const hemi = new THREE.HemisphereLight(0xe0f2fe, 0x2c5e4f, 0.88);
+    scene.add(hemi);
+    const sun = new THREE.DirectionalLight(0xfff1c1, 1.55);
+    sun.position.set(16, 26, 18);
+    sun.castShadow = true;
+    sun.shadow.mapSize.width = 1024;
+    sun.shadow.mapSize.height = 1024;
+    sun.shadow.camera.left = -18; sun.shadow.camera.right = 18;
+    sun.shadow.camera.top = 18; sun.shadow.camera.bottom = -18;
+    scene.add(sun);
+
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.55);
+    rimLight.position.set(-16, 10, -14);
+    scene.add(rimLight);
+
+    const runeGlowLight = new THREE.PointLight(0xf59e0b, 2.0, 14);
+    runeGlowLight.position.set(0, 3.8, 2);
+    scene.add(runeGlowLight);
+
+    // Shared Shader Uniforms
+    const shared = {
+      uTime: { value: 0 },
+      uSunDir: { value: new THREE.Vector3(16, 26, 18).normalize() },
+      uSkyTop: { value: new THREE.Color(0x164e87) },
+      uSkyMid: { value: new THREE.Color(0x52b6e8) },
+      uSkyHorizon: { value: new THREE.Color(0xfde68a) },
+    };
+
+    // Sky Dome Shader
+    const skyMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, uniforms: shared,
+      vertexShader: `varying vec3 vW; void main(){ vec4 w = modelMatrix * vec4(position,1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }`,
+      fragmentShader: `
+        uniform vec3 uSunDir, uSkyTop, uSkyMid, uSkyHorizon; varying vec3 vW;
+        void main(){
+          vec3 d = normalize(vW); float h = clamp(d.y, 0.0, 1.0);
+          vec3 col = mix(uSkyHorizon, uSkyMid, smoothstep(0.0, 0.28, h));
+          col = mix(col, uSkyTop, smoothstep(0.25, 0.85, h));
+          float sd = max(dot(d, normalize(uSunDir)), 0.0);
+          col += vec3(1.0, 0.92, 0.7) * pow(sd, 22.0) * 0.65;
+          col += vec3(1.0, 0.98, 0.88) * smoothstep(0.996, 0.9985, sd);
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    });
+    scene.add(new THREE.Mesh(new THREE.SphereGeometry(120, 28, 20), skyMat));
+
+    // Animated Stylized Water Shader
+    const waterMat = new THREE.ShaderMaterial({
+      transparent: true, uniforms: shared,
+      vertexShader: `uniform float uTime; varying vec3 vW; void main(){ vec3 p = position; p.z += sin(p.x*0.45+uTime*1.6)*0.08; vec4 w = modelMatrix*vec4(p,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+      fragmentShader: `
+        uniform float uTime; varying vec3 vW;
+        void main(){
+          float dist = length(vW.xz);
+          float wv = sin(vW.x*0.9 + uTime*2.0) * cos(vW.z*0.85 - uTime*1.6);
+          vec3 col = mix(vec3(0.13, 0.82, 0.93), vec3(0.01, 0.41, 0.63), smoothstep(13.0, 35.0, dist));
+          col += vec3(0.75, 0.95, 1.0) * smoothstep(0.65, 0.92, wv) * 0.22;
+          float shore = abs(dist - 13.4 + sin(atan(vW.z, vW.x)*10.0 + uTime*2.0)*0.25);
+          col = mix(col, vec3(0.95, 0.99, 1.0), (1.0 - smoothstep(0.0, 0.6, shore)) * 0.85);
+          gl_FragColor = vec4(col, 0.92);
+        }
+      `,
+    });
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(160, 160, 48, 48), waterMat);
+    water.rotation.x = -Math.PI / 2; water.position.y = -0.7;
+    scene.add(water);
+
+    // Zelda Cel-Shaded + Fresnel Rim Material Factory
+    function makeCel(hex, rimHex = 0x7dd3fc, rimStr = 0.52) {
+      return new THREE.ShaderMaterial({
+        uniforms: {
+          uColor: { value: new THREE.Color(hex) },
+          uRim: { value: new THREE.Color(rimHex) },
+          uRimStr: { value: rimStr },
+          uSunDir: shared.uSunDir,
+        },
+        vertexShader: `varying vec3 vN, vV; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vN=normalize(mat3(modelMatrix)*normal); vV=normalize(cameraPosition-w.xyz); gl_Position=projectionMatrix*viewMatrix*w; }`,
+        fragmentShader: `
+          uniform vec3 uColor, uRim, uSunDir; uniform float uRimStr; varying vec3 vN, vV;
+          void main(){
+            float ndl = dot(normalize(vN), normalize(uSunDir));
+            float band = ndl > 0.42 ? 1.08 : (ndl > 0.05 ? 0.82 : 0.54);
+            vec3 base = uColor * band + vec3(0.04, 0.07, 0.13) * (1.0 - band);
+            float rim = pow(1.0 - max(dot(normalize(vN), normalize(vV)), 0.0), 2.5);
+            gl_FragColor = vec4(base + uRim * rim * uRimStr, 1.0);
+          }
+        `,
+      });
+    }
+
+    // Instanced GPU Wind Grass (800 blades)
+    const grassCount = 800;
+    const bGeo = new THREE.ConeGeometry(0.12, 0.85, 3); bGeo.translate(0, 0.425, 0);
+    const gMat = new THREE.ShaderMaterial({
+      uniforms: { uTime: shared.uTime },
+      vertexShader: `uniform float uTime; varying float vH; void main(){ vH=clamp(position.y/0.85,0.0,1.0); vec4 ip=instanceMatrix*vec4(position,1.0); ip.x+=sin(ip.x*0.45+ip.z*0.35+uTime*2.3)*0.22*vH*vH; gl_Position=projectionMatrix*viewMatrix*ip; }`,
+      fragmentShader: `varying float vH; void main(){ gl_FragColor=vec4(mix(vec3(0.08,0.5,0.24), vec3(0.53,0.94,0.67), smoothstep(0.1,0.95,vH)), 1.0); }`,
+    });
+    const grassInst = new THREE.InstancedMesh(bGeo, gMat, grassCount);
+    const dmy = new THREE.Object3D();
+    for (let i = 0; i < grassCount; i++) {
+      const a = Math.random() * Math.PI * 2, r = 8.4 + Math.random() * 4.5;
+      dmy.position.set(Math.cos(a) * r, 0, Math.sin(a) * r);
+      dmy.rotation.set(0, Math.random() * Math.PI * 2, 0);
+      const s = 0.75 + Math.random() * 0.7; dmy.scale.set(s, s, s); dmy.updateMatrix();
+      grassInst.setMatrixAt(i, dmy.matrix);
+    }
+    scene.add(grassInst);
+
+    // Island Base & Stone Sanctuary
+    const island = new THREE.Mesh(new THREE.CylinderGeometry(13.4, 11.0, 2.2, 42), new THREE.MeshStandardMaterial({ color: 0x3b8c52, roughness: 0.9 }));
+    island.position.y = -1.1; island.receiveShadow = true; scene.add(island);
+    const floor = new THREE.Mesh(new THREE.CylinderGeometry(8.3, 8.6, 0.25, 36), new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.8 }));
+    floor.position.y = 0.02; floor.receiveShadow = true; scene.add(floor);
+
+    // =========================================================================
+    // 3. GIANT 3D ANCIENT STONE BALANCE SCALE (True Spring-Damper Torque!)
+    // =========================================================================
+    const stoneCel = makeCel(0x94a3b8, 0xbae6fd, 0.48);
+    const goldCel = makeCel(0xf59e0b, 0xfef08a, 0.65);
+    const chickCel = makeCel(0xfbbf24, 0xfef9c3, 0.6);
+    const rabbitCel = makeCel(0x38bdf8, 0xe0f2fe, 0.65);
+
+    const scaleRoot = new THREE.Group();
+    scene.add(scaleRoot);
+
+    // Central Fulcrum Pillar
+    const basePed = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.85, 0.9, 10), stoneCel);
+    basePed.position.y = 0.45; basePed.castShadow = true; basePed.receiveShadow = true;
+    const col = new THREE.Mesh(new THREE.BoxGeometry(1.1, 4.4, 1.1), stoneCel);
+    col.position.y = 2.9; col.castShadow = true;
+    const pivotCrystal = new THREE.Mesh(new THREE.OctahedronGeometry(0.62, 0), goldCel);
+    pivotCrystal.position.y = 5.3;
+    scaleRoot.add(basePed, col, pivotCrystal);
+
+    // Swinging Beam Pivot
+    const beamPivot = new THREE.Group();
+    beamPivot.position.set(0, 5.1, 0);
+    scaleRoot.add(beamPivot);
+
+    const beamMesh = new THREE.Mesh(new THREE.BoxGeometry(11.4, 0.42, 0.72), stoneCel);
+    beamMesh.castShadow = true;
+    const beamRune = new THREE.Mesh(new THREE.BoxGeometry(10.8, 0.12, 0.78), new THREE.MeshBasicMaterial({ color: 0xf59e0b }));
+    beamPivot.add(beamMesh, beamRune);
+
+    // Left & Right Hanging Pans (stay level via counter-rotation!)
+    function createPan(xOffset, ringColor) {
+      const holder = new THREE.Group();
+      holder.position.set(xOffset, 0, 0);
+      const chainL = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.3, 6), goldCel);
+      chainL.position.set(-0.9, -1.15, 0);
+      const chainR = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.3, 6), goldCel);
+      chainR.position.set(0.9, -1.15, 0);
+      const plate = new THREE.Mesh(new THREE.CylinderGeometry(2.35, 2.0, 0.32, 24), stoneCel);
+      plate.position.y = -2.35; plate.castShadow = true; plate.receiveShadow = true;
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(2.35, 0.08, 8, 32), new THREE.MeshBasicMaterial({ color: ringColor }));
+      rim.rotation.x = Math.PI / 2; rim.position.y = -2.2;
+      const cargo = new THREE.Group();
+      cargo.position.y = -2.18;
+      holder.add(chainL, chainR, plate, rim, cargo);
+      beamPivot.add(holder);
+      return { holder, cargo, rim };
+    }
+    const leftPan = createPan(-5.0, 0xf59e0b);
+    const rightPan = createPan(5.0, 0x38bdf8);
+
+    // Magnesis Energy Beam Effect (flashes when swapping!)
+    const magBeamMat = new THREE.MeshBasicMaterial({ color: 0xf43f5e, transparent: true, opacity: 0, blending: THREE.AdditiveBlending });
+    const magBeam = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.45, 5.5, 10), magBeamMat);
+    magBeam.position.set(5.0, 4.8, 0);
+    scene.add(magBeam);
+    let magFlash = 0;
+
+    // 3D Stylized Models for Cargo: Mechanical Chicken (2 legs), Mechanical Rabbit (4 legs), Crates
+    function makeChickenMesh() {
+      const g = new THREE.Group();
+      const b = new THREE.Mesh(new THREE.SphereGeometry(0.36, 10, 10), chickCel); b.position.y = 0.42; b.castShadow = true;
+      const beak = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.25, 5), makeCel(0xf97316, 0xfed7aa, 0.5));
+      beak.rotation.x = Math.PI / 2; beak.position.set(0, 0.48, 0.36);
+      const comb = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.16, 0.22), makeCel(0xef4444, 0xfca5a5, 0.5));
+      comb.position.set(0, 0.78, 0.05);
+      g.add(b, beak, comb);
+      return g;
+    }
+    function makeRabbitMesh() {
+      const g = new THREE.Group();
+      const b = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.52, 0.68), rabbitCel); b.position.y = 0.36; b.castShadow = true;
+      const eL = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.48, 0.12), rabbitCel); eL.position.set(-0.15, 0.82, 0.12);
+      const eR = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.48, 0.12), rabbitCel); eR.position.set(0.15, 0.82, 0.12);
+      g.add(b, eL, eR);
+      return g;
+    }
+    function makeCrateMesh(isBig) {
+      const s = isBig ? 0.68 : 0.46;
+      const m = new THREE.Mesh(new THREE.BoxGeometry(s, s, s), isBig ? rabbitCel : chickCel);
+      m.position.y = s / 2; m.castShadow = true;
+      return m;
+    }
+
+    // Floating Sprite Label Helper
+    function makeSprite(txt, bg, border) {
+      const c = document.createElement("canvas"); c.width = 340; c.height = 104;
+      const g = c.getContext("2d");
+      g.fillStyle = bg; g.strokeStyle = border; g.lineWidth = 7;
+      g.beginPath(); g.roundRect(8, 8, 324, 88, 20); g.fill(); g.stroke();
+      g.fillStyle = "#fff"; g.font = "800 38px Inter, 'PingFang TC', sans-serif";
+      g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText(txt, 170, 54);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
+      sp.scale.set(3.2, 0.98, 1);
+      return sp;
+    }
+
+    // =========================================================================
+    // 4. THREE PROGRESSIVE ZERO-MCQ LEVELS
+    // =========================================================================
+    const LEVELS = [
+      {
+        title: "試煉 1：雞兔同籠（共有 8 個頭，左盤壓著 26 隻腳的巨石！）",
+        sub: "用磁力符文在右盤自由「換雞／換兔」，讓巨石天平完全水平！",
+        totalCount: 8, targetVal: 26,
+        unitA: { name: "雞", val: 2, icon: "🐔", kind: "chicken" },
+        unitB: { name: "兔", val: 4, icon: "🐰", kind: "rabbit" },
+        metricUnit: "隻腳", countUnit: "隻",
+        hint: "假設法提示：如果 8 隻全是雞，只有 8×2 = 16 隻腳，比 26 隻少了 10 隻腳。每換 1 隻兔多 2 隻腳，要換幾隻兔呢？",
+      },
+      {
+        title: "試煉 2：進階雞兔同籠（共有 10 個頭，目標 32 隻腳！）",
+        sub: "保持總數 10 隻不變，透過天平傾斜方向找出精確的雞兔組合！",
+        totalCount: 10, targetVal: 32,
+        unitA: { name: "雞", val: 2, icon: "🐔", kind: "chicken" },
+        unitB: { name: "兔", val: 4, icon: "🐰", kind: "rabbit" },
+        metricUnit: "隻腳", countUnit: "隻",
+        hint: "假設法提示：10 隻全是雞共 20 隻腳，差 32 - 20 = 12 隻腳；12 ÷ (4 - 2) = 6 隻兔！",
+      },
+      {
+        title: "試煉 3：星際乘法模型（買 6 箱補給，總價剛好 240 元！）",
+        sub: "小箱 30 元、大箱 60 元，調整兩種箱子的數量讓總價等於 240 元！",
+        totalCount: 6, targetVal: 240,
+        unitA: { name: "30元小箱", val: 30, icon: "📦", kind: "crateS" },
+        unitB: { name: "60元大箱", val: 60, icon: "🧊", kind: "crateB" },
+        metricUnit: "元", countUnit: "箱",
+        hint: "乘法模型提示：若 6 箱全是 30 元小箱，總價 30×6 = 180 元，還差 60 元；每換 1 個大箱多 30 元！",
+      },
+    ];
+
+    let curLv = 0, countB = 0, solved = false;
+    let beamAngle = 0, beamVel = 0;
+
+    function rebuildCargo() {
+      const lv = LEVELS[curLv];
+      const countA = lv.totalCount - countB;
+      while (rightPan.cargo.children.length) rightPan.cargo.remove(rightPan.cargo.children[0]);
+
+      const total = lv.totalCount;
+      for (let i = 0; i < total; i++) {
+        const isB = i >= countA;
+        const kind = isB ? lv.unitB.kind : lv.unitA.kind;
+        const mesh = kind === "chicken" ? makeChickenMesh() : (kind === "rabbit" ? makeRabbitMesh() : makeCrateMesh(kind === "crateB"));
+        const ang = (i / total) * Math.PI * 2;
+        const rad = total <= 6 ? 1.1 : 1.35;
+        mesh.position.set(Math.cos(ang) * rad, 0, Math.sin(ang) * rad);
+        mesh.rotation.y = -ang;
+        rightPan.cargo.add(mesh);
+      }
+
+      const curVal = countA * lv.unitA.val + countB * lv.unitB.val;
+      const diff = curVal - lv.targetVal;
+      $("lbl-count").textContent = `右盤總數（固定 ${lv.totalCount}${lv.countUnit}）`;
+      $("val-count").textContent = `${lv.totalCount} ${lv.countUnit}`;
+      $("lbl-metric").textContent = `目前總量 / 目標（${lv.metricUnit}）`;
+      $("val-metric").textContent = `${curVal} / ${lv.targetVal} ${lv.metricUnit}`;
+      $("val-split").textContent = `${lv.unitA.icon} ${countA} ｜ ${lv.unitB.icon} ${countB}`;
+      $("btn-swap-a").textContent = `◀ 換 1 個${lv.unitA.name}（-${lv.unitB.val - lv.unitA.val}）`;
+      $("btn-swap-b").textContent = `換 1 個${lv.unitB.name}（+${lv.unitB.val - lv.unitA.val}） ▶`;
+
+      if (diff === 0) {
+        $("val-diff").textContent = "⚖️ 完全平衡！";
+        $("val-diff").className = "text-xs sm:text-sm font-extrabold text-emerald-300";
+        beamRune.material.color.setHex(0x10b981);
+        runeGlowLight.color.setHex(0x10b981);
+        if (!solved) {
+          solved = true;
+          sfxBalanceWin();
+          $("win-detail").textContent = `精準解鎖！${countA} 個${lv.unitA.name}（${countA * lv.unitA.val}${lv.metricUnit}）＋ ${countB} 個${lv.unitB.name}（${countB * lv.unitB.val}${lv.metricUnit}）＝ ${lv.targetVal}${lv.metricUnit}！`;
+          $("win-banner").classList.remove("hidden");
+        }
+      } else {
+        $("val-diff").textContent = diff < 0 ? `右盤偏輕（少 ${-diff}${lv.metricUnit}）` : `右盤偏重（多 ${diff}${lv.metricUnit}）`;
+        $("val-diff").className = "text-xs sm:text-sm font-extrabold text-rose-300";
+        beamRune.material.color.setHex(0xf59e0b);
+        runeGlowLight.color.setHex(0xf59e0b);
+      }
+    }
+
+    function loadLevel(idx) {
+      curLv = idx; countB = 0; solved = false;
+      $("win-banner").classList.add("hidden");
+      $("hint-banner").classList.add("hidden");
+      const lv = LEVELS[idx];
+      $("quest-title").textContent = lv.title;
+      $("quest-sub").textContent = lv.sub;
+      document.querySelectorAll(".lv-btn").forEach((b, i) => {
+        b.className = i === idx
+          ? "lv-btn px-2.5 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs"
+          : "lv-btn px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-bold text-xs";
+      });
+
+      // Left Pan: Giant Target Weight Stone + Sprite Label
+      while (leftPan.cargo.children.length) leftPan.cargo.remove(leftPan.cargo.children[0]);
+      const weightStone = new THREE.Mesh(new THREE.DodecahedronGeometry(1.15, 0), goldCel);
+      weightStone.position.y = 1.05; weightStone.castShadow = true;
+      const lbl = makeSprite(`目標：${lv.targetVal}${lv.metricUnit}`, "#0f172a", "#fbbf24");
+      lbl.position.y = 2.65;
+      leftPan.cargo.add(weightStone, lbl);
+
+      rebuildCargo();
+    }
+
+    function swap(delta) {
+      const lv = LEVELS[curLv];
+      const next = Math.max(0, Math.min(lv.totalCount, countB + delta));
+      if (next === countB) return;
+      countB = next;
+      magFlash = 1.0;
+      sfxMagnesis(delta > 0);
+      rebuildCargo();
+    }
+
+    // =========================================================================
+    // 5. CAMERA ORBIT & SPRING-DAMPER TORQUE PHYSICS LOOP
+    // =========================================================================
+    let camYaw = 0.0, camPitch = 0.34, camDist = 18.2;
+    let dragging = false, lx = 0, ly = 0;
+    canvas.addEventListener("pointerdown", e => { dragging = true; lx = e.clientX; ly = e.clientY; });
+    window.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      camYaw -= (e.clientX - lx) * 0.006;
+      camPitch = Math.max(0.18, Math.min(1.05, camPitch + (e.clientY - ly) * 0.005));
+      lx = e.clientX; ly = e.clientY;
+    });
+    window.addEventListener("pointerup", () => { dragging = false; });
+
+    function resize() {
+      const w = canvas.clientWidth || window.innerWidth;
+      const h = canvas.clientHeight || window.innerHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+    }
+    window.addEventListener("resize", resize);
+
+    let lastTs = 0;
+    function animate(ts) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+      lastTs = ts;
+      const t = ts * 0.001;
+      shared.uTime.value = t;
+
+      // Compute physical target tilt angle from weight difference!
+      const lv = LEVELS[curLv];
+      const curVal = (lv.totalCount - countB) * lv.unitA.val + countB * lv.unitB.val;
+      const normDiff = Math.max(-1, Math.min(1, (curVal - lv.targetVal) / (lv.targetVal * 0.45)));
+      // Positive diff = right heavier -> tilt clockwise (negative Z rotation)
+      const targetAngle = -normDiff * 0.34;
+      // Spring-damper physical oscillation
+      const acc = (targetAngle - beamAngle) * 24.0 - beamVel * 4.8;
+      beamVel += acc * dt;
+      beamAngle += beamVel * dt;
+      beamPivot.rotation.z = beamAngle;
+      // Counter-rotate pans so cargo stays upright!
+      leftPan.holder.rotation.z = -beamAngle;
+      rightPan.holder.rotation.z = -beamAngle;
+
+      pivotCrystal.rotation.y = t * 1.4;
+      if (magFlash > 0) {
+        magFlash = Math.max(0, magFlash - dt * 3.2);
+        magBeamMat.opacity = magFlash * 0.65;
+      } else {
+        magBeamMat.opacity = 0;
+      }
+
+      const cx = Math.sin(camYaw) * Math.cos(camPitch) * camDist;
+      const cy = Math.sin(camPitch) * camDist + 2.4;
+      const cz = Math.cos(camYaw) * Math.cos(camPitch) * camDist;
+      camera.position.lerp(new THREE.Vector3(cx, cy, cz), 0.12);
+      camera.lookAt(0, 2.7, 0);
+
+      renderer.render(scene, camera);
+    }
+
+    // Wire UI & Keyboard
+    $("btn-swap-a").addEventListener("click", () => swap(-1));
+    $("btn-swap-b").addEventListener("click", () => swap(1));
+    $("btn-next-lv").addEventListener("click", () => loadLevel((curLv + 1) % LEVELS.length));
+    document.querySelectorAll(".lv-btn").forEach(b => b.addEventListener("click", () => loadLevel(+b.getAttribute("data-lv"))));
+    $("btn-mute").addEventListener("click", () => { muted = !muted; $("btn-mute").textContent = muted ? "🔇" : "🔊"; });
+    $("btn-hint").addEventListener("click", () => {
+      $("hint-text").textContent = "🧚 " + LEVELS[curLv].hint;
+      $("hint-banner").classList.remove("hidden");
+      clearTimeout($("hint-banner")._tid);
+      $("hint-banner")._tid = setTimeout(() => $("hint-banner").classList.add("hidden"), 5500);
+    });
+
+    let twilight = false;
+    $("btn-sky").addEventListener("click", () => {
+      twilight = !twilight;
+      if (twilight) {
+        shared.uSkyTop.value.setHex(0x0b1120); shared.uSkyMid.value.setHex(0x1e3a8a); shared.uSkyHorizon.value.setHex(0xf97316);
+        sun.color.setHex(0xfdba74); sun.intensity = 1.15; scene.fog.color.setHex(0x1e3a5f);
+        $("btn-sky").textContent = "☀️ 日間";
+      } else {
+        shared.uSkyTop.value.setHex(0x164e87); shared.uSkyMid.value.setHex(0x52b6e8); shared.uSkyHorizon.value.setHex(0xfde68a);
+        sun.color.setHex(0xfff1c1); sun.intensity = 1.55; scene.fog.color.setHex(0x6bb8d9);
+        $("btn-sky").textContent = "🌅 黃昏";
+      }
+    });
+
+    window.addEventListener("keydown", e => {
+      const k = e.key.toLowerCase();
+      if (k === "a" || e.key === "ArrowLeft") swap(-1);
+      if (k === "d" || e.key === "ArrowRight") swap(1);
+    });
+
+    window.addEventListener("load", () => {
+      resize();
+      loadLevel(0);
+      requestAnimationFrame(animate);
+    });
+  })();
+  </script>
+</body>
+</html>

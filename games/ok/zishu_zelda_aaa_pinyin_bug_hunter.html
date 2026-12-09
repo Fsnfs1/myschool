@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>字數群島 3D — 塞爾達光影示範《音韻煉金爐 & 錯字捉蟲衛士》</title>
+  <script src="vendor/tailwind.js"></script>
+  <script src="vendor/three.min.js"></script>
+  <style>
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      font-family: 'PingFang TC', 'Noto Sans TC', 'Microsoft YaHei', sans-serif;
+      background: #091322; user-select: none;
+    }
+    #wrap { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+    #gl-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    .shrine-glass {
+      background: rgba(10, 22, 40, 0.82);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+    }
+    .mono-positive { border-color: rgba(52, 211, 153, 0.85) !important; box-shadow: 0 0 24px rgba(16, 185, 129, 0.35) !important; }
+    .mono-negative { border-color: rgba(251, 191, 36, 0.85) !important; box-shadow: 0 0 24px rgba(245, 158, 11, 0.32) !important; }
+    .mono-neutral  { border-color: rgba(56, 189, 248, 0.55) !important; }
+  </style>
+  <script src="lang_toggle.js"></script>
+</head>
+<body>
+  <div id="wrap">
+    <canvas id="gl-canvas"></canvas>
+
+    <!-- TOP HUD -->
+    <div class="fixed top-3 left-3 right-3 z-20 flex items-start justify-between gap-2 pointer-events-none flex-wrap">
+      <div class="pointer-events-auto shrine-glass rounded-2xl px-3.5 py-2 flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-300 to-rose-400 flex items-center justify-center text-slate-950 font-extrabold text-base shadow-lg">音</div>
+        <div>
+          <div class="text-xs sm:text-sm font-extrabold text-white tracking-wide">音韻煉金爐 & 錯字捉蟲衛士 <span class="text-sky-300 text-[11px]">Zelda AAA</span></div>
+          <div class="text-[11px] text-amber-200/90 font-semibold">四年級語文專題・三輪盤拼音拼裝 × 火眼金睛抓錯別字</div>
+        </div>
+      </div>
+
+      <div class="pointer-events-auto shrine-glass rounded-2xl p-1.5 flex items-center gap-1.5 flex-wrap">
+        <button id="tab-pinyin" type="button" class="px-3 py-1 rounded-xl bg-sky-400 text-slate-950 font-extrabold text-xs">🔮 音韻三輪盤</button>
+        <button id="tab-bug"    type="button" class="px-3 py-1 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs">🐛 錯字捉蟲</button>
+        <span id="stat-pill" class="px-2.5 py-1 rounded-xl bg-sky-500/20 text-sky-200 font-bold text-xs">得分 0 ｜ 連擊 0</span>
+        <button id="btn-time-of-day" type="button" class="px-2.5 py-1 rounded-xl bg-amber-500/25 border border-amber-300/40 text-amber-200 font-bold text-xs">🌅 黃昏</button>
+        <button id="btn-mute" type="button" class="px-2 py-1 rounded-xl bg-slate-800/90 text-xs">🔊</button>
+      </div>
+    </div>
+
+    <!-- MONOLOGUE HUD -->
+    <div class="fixed top-16 left-1/2 -translate-x-1/2 z-20 w-[94%] max-w-2xl pointer-events-none">
+      <div id="monologue-box" class="shrine-glass mono-neutral rounded-2xl px-4 py-2 flex items-start gap-3 transition-all">
+        <div id="spirit-avatar" class="w-8 h-8 shrink-0 rounded-full bg-gradient-to-br from-amber-300 to-rose-400 flex items-center justify-center text-base">🦉</div>
+        <div class="flex-1 min-w-0">
+          <div id="mode-subtitle" class="text-[11px] font-extrabold text-amber-300">音韻鍛造師・小梟</div>
+          <div id="monologue-text" class="text-xs sm:text-sm text-white font-semibold leading-snug mt-0.5"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM PANEL: MODE 1 PINYIN ASTROLABE -->
+    <div id="panel-pinyin" class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 w-[95%] max-w-3xl pointer-events-auto">
+      <div class="shrine-glass rounded-3xl px-4 py-3 space-y-2.5">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <span id="py-badge" class="px-2 py-0.5 rounded-lg bg-amber-500/20 text-amber-200 font-bold text-[11px]"></span>
+            <div id="py-prompt" class="text-sm sm:text-base font-extrabold text-white mt-0.5"></div>
+          </div>
+          <div id="py-preview" class="px-3.5 py-1.5 rounded-xl bg-sky-500/20 border border-sky-400/50 text-sky-200 font-mono font-extrabold text-base">zh + ao + 1聲</div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div class="bg-slate-900/70 rounded-2xl p-2 border border-slate-700">
+            <div class="text-[11px] text-sky-300 font-bold mb-1">① 撥動聲母環</div>
+            <div id="onset-pool" class="flex flex-wrap gap-1"></div>
+          </div>
+          <div class="bg-slate-900/70 rounded-2xl p-2 border border-slate-700">
+            <div class="text-[11px] text-emerald-300 font-bold mb-1">② 撥動韻母環</div>
+            <div id="rime-pool" class="flex flex-wrap gap-1"></div>
+          </div>
+          <div class="bg-slate-900/70 rounded-2xl p-2 border border-slate-700">
+            <div class="text-[11px] text-amber-300 font-bold mb-1">③ 選擇四聲滑軌</div>
+            <div id="tone-pool" class="flex flex-wrap gap-1"></div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2">
+          <button id="btn-py-fire" type="button" class="px-5 py-2 rounded-xl bg-gradient-to-r from-sky-400 to-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg">⚡ 激發音律光束驗真</button>
+          <button id="btn-py-next" type="button" class="hidden px-5 py-2 rounded-xl bg-gradient-to-r from-amber-300 to-rose-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg">下一道音韻謎題 →</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- BOTTOM PANEL: MODE 2 TYPO BUG HUNTER -->
+    <div id="panel-bug" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 z-20 w-[95%] max-w-3xl pointer-events-auto">
+      <div class="shrine-glass rounded-3xl px-4 py-3 space-y-2.5">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div id="bug-prompt" class="text-xs sm:text-sm font-extrabold text-white"></div>
+          <span id="bug-progress" class="text-xs font-bold text-amber-300"></span>
+        </div>
+        <div id="bug-tiles" class="flex flex-wrap gap-1.5"></div>
+        <div id="bug-fix-row" class="hidden pt-1.5 border-t border-slate-700 flex items-center gap-2 flex-wrap">
+          <span class="text-xs font-bold text-emerald-300">揪出錯字怪了！請換上正確漢字：</span>
+          <div id="bug-fix-pool" class="flex gap-1.5 flex-wrap"></div>
+        </div>
+        <div class="text-right">
+          <button id="btn-bug-next" type="button" class="hidden px-5 py-2 rounded-xl bg-gradient-to-r from-amber-300 to-emerald-400 text-slate-950 font-extrabold text-xs">淨化下一段碑文 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    "use strict";
+    const $ = id => document.getElementById(id);
+
+    // =========================================================================
+    // 1. QUESTION BANK DATA (Pinyin Polyphones + Grade 4 Typo Traps)
+    // =========================================================================
+    const PINYIN_TRIALS = [
+      {
+        id: "P01-G4U-CN-0025",
+        word: "朝霞", targetChar: "朝", context: "清晨東方滿天「朝霞」，紅彤彤的像火燒雲！",
+        onsets: ["z", "zh", "ch"], rimes: ["ao", "iao", "ou"],
+        ans: { o: "zh", r: "ao", t: 1 },
+        clue: "想想「朝霞」指早晨的雲霞，還是面向某個方向？分辨一下平舌與翹舌，以及平緩還是上揚喔！"
+      },
+      {
+        id: "G4U-PY-02",
+        word: "薄霧", targetChar: "薄", context: "江面上籠罩著一層「薄霧」，過一會兒才散開。",
+        onsets: ["b", "p", "m"], rimes: ["o", "ao", "uo"],
+        ans: { o: "b", r: "o", t: 2 },
+        clue: "「薄霧、單薄」屬於書面雅詞，讀音和口語「紙很薄」不一樣喔！注意單韻母和上揚聲調！"
+      },
+      {
+        id: "G4U-PY-03",
+        word: "繫鞋帶", targetChar: "繫", context: "出發尋寶前，先把鬆開的鞋帶「繫」緊！",
+        onsets: ["x", "j", "q"], rimes: ["i", "ie", "u"],
+        ans: { o: "j", r: "i", t: 4 },
+        clue: "表示「打結、扣住」（如繫鞋帶、繫扣子）時，注意分辨聲母與乾脆利落的去聲喔！"
+      },
+      {
+        id: "G4U-PY-04",
+        word: "寧可", targetChar: "寧", context: "梅蘭芳「寧可」賣房度日，也絕不為侵略者登台！",
+        onsets: ["n", "l", "r"], rimes: ["in", "ing", "eng"],
+        ans: { o: "n", r: "ing", t: 4 },
+        clue: "注意前鼻音與後鼻音的區別，再感受「寧願、寧可」語氣是平穩還是堅決向下！"
+      },
+      {
+        id: "G4U-PY-05",
+        word: "歸還", targetChar: "還", context: "普羅米修斯決心不把火種「歸還」給宙斯！",
+        onsets: ["h", "f", "g"], rimes: ["uan", "ai", "an"],
+        ans: { o: "h", r: "uan", t: 2 },
+        clue: "把借來的東西送回去時，「還」的讀音和「還有、還是」完全不同喔！"
+      }
+    ];
+
+    const BUG_TRIALS = [
+      {
+        id: "P02-G4U-CN-0035",
+        prompt: "《爬山虎的腳》碑文混進了 1 隻「錯字蟲」，快點擊找出來並換上正字！",
+        chars: ["它", "的", "葉", "子", "鋪", "得", "很", "均", "允", "，", "沒", "留", "痕", "跡", "。"],
+        bugIdx: 8, bugChar: "允", rightChar: "勻", pool: ["勻", "允", "勺", "勾"],
+        winMsg: "抓住啦！「均勻」的「勻」裡頭有兩點（像均分的水滴），「允」是允許的意思喔！"
+      },
+      {
+        id: "P02-G4U-CN-0055",
+        prompt: "《西門豹治鄴》碑文裡藏著 1 隻搗蛋錯字蟲，揪出它！",
+        chars: ["巫", "婆", "嚇", "得", "提", "心", "掉", "膽", "，", "連", "忙", "求", "饒", "。"],
+        bugIdx: 6, bugChar: "掉", rightChar: "吊", pool: ["吊", "掉", "釣", "調"],
+        winMsg: "漂亮捕獲！「提心吊膽」像是把心和膽高高「吊」在半空中懸著，不是「掉」在地上喔！"
+      },
+      {
+        id: "G4U-BUG-03",
+        prompt: "神話課文碑文裡有 1 個錯別字，請用放大鏡找出來！",
+        chars: ["精", "衛", "每", "天", "銜", "來", "木", "石", "，", "決", "心", "填", "平", "東", "海", "。"],
+        // Let's inject a crisp typo in char 4: 銜 -> 街 or 填 -> 鎮
+        charsOverride: ["精", "衛", "每", "天", "街", "來", "木", "石", "，", "決", "心", "填", "平", "東", "海", "。"],
+        bugIdx: 4, bugChar: "街", rightChar: "銜", pool: ["銜", "街", "衝", "行"],
+        winMsg: "神眼識破！「銜」中間是一個金字旁（用嘴巴含著），「街」中間是兩個土（馬路街道）喔！"
+      },
+      {
+        id: "P02-G4U-CN-0043",
+        prompt: "最後一關！《麻雀》課文石碑裡藏了 1 隻錯字蟲，快清除它！",
+        chars: ["老", "麻", "雀", "像", "一", "塊", "石", "頭", "似", "的", "猛", "烈", "飛", "下", "來", "。"],
+        charsOverride: ["老", "麻", "雀", "像", "一", "塊", "石", "頭", "似", "的", "猛", "列", "飛", "下", "來", "。"],
+        bugIdx: 11, bugChar: "列", rightChar: "烈", pool: ["烈", "列", "裂", "例"],
+        winMsg: "四字金碑全數淨化！下面多了四點底火光的「烈」，才配得上老麻雀如火般猛烈的勇氣！"
+      }
+    ];
+
+    // =========================================================================
+    // 2. WEB AUDIO
+    // =========================================================================
+    let audioCtx = null, muted = false;
+    function playTone(f, d = 0.16, t = "sine", v = 0.09, dl = 0) {
+      if (muted) return;
+      if (!audioCtx) { const C = window.AudioContext || window.webkitAudioContext; if (C) audioCtx = new C(); }
+      if (!audioCtx) return;
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime + dl, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = t; o.frequency.setValueAtTime(f, now);
+      g.gain.setValueAtTime(0.001, now); g.gain.exponentialRampToValueAtTime(v, now + 0.015); g.gain.exponentialRampToValueAtTime(0.0008, now + d);
+      o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + d + 0.02);
+    }
+    function playToneContour(toneNum) {
+      if (muted) return;
+      if (!audioCtx) { const C = window.AudioContext || window.webkitAudioContext; if (C) audioCtx = new C(); }
+      if (!audioCtx) return;
+      if (audioCtx.state === "suspended") audioCtx.resume();
+      const now = audioCtx.currentTime, o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.type = "triangle";
+      if (toneNum === 1) { o.frequency.setValueAtTime(620, now); }
+      else if (toneNum === 2) { o.frequency.setValueAtTime(420, now); o.frequency.linearRampToValueAtTime(660, now + 0.24); }
+      else if (toneNum === 3) { o.frequency.setValueAtTime(440, now); o.frequency.linearRampToValueAtTime(310, now + 0.13); o.frequency.linearRampToValueAtTime(520, now + 0.28); }
+      else { o.frequency.setValueAtTime(680, now); o.frequency.linearRampToValueAtTime(320, now + 0.2); }
+      g.gain.setValueAtTime(0.001, now); g.gain.exponentialRampToValueAtTime(0.1, now + 0.02); g.gain.exponentialRampToValueAtTime(0.0008, now + 0.3);
+      o.connect(g); g.connect(audioCtx.destination); o.start(now); o.stop(now + 0.32);
+    }
+    const sfxClick = () => playTone(560, 0.06, "triangle", 0.07);
+    const sfxGood = () => [523.25, 659.25, 783.99].forEach((f, i) => playTone(f, 0.22, "triangle", 0.1, i * 0.06));
+    const sfxWarn = () => { playTone(250, 0.14, "sine", 0.08, 0); playTone(205, 0.2, "triangle", 0.07, 0.09); };
+    const sfxWin = () => [440, 554.37, 659.25, 880, 1108.73].forEach((f, i) => playTone(f, 0.34, "triangle", 0.11, i * 0.08));
+
+    // =========================================================================
+    // 3. THREE.JS AAA ASTROLABE FORGE & WORD TILES
+    // =========================================================================
+    const canvas = $("gl-canvas");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.15;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+
+    const scene = new THREE.Scene(); scene.fog = new THREE.FogExp2(0x6bb8d9, 0.014);
+    const camera = new THREE.PerspectiveCamera(46, 1, 0.2, 220);
+
+    scene.add(new THREE.HemisphereLight(0xdff6ff, 0x2d5a4c, 0.85));
+    const sunLight = new THREE.DirectionalLight(0xfff1c1, 1.5);
+    sunLight.position.set(16, 26, 16); sunLight.castShadow = true; sunLight.shadow.mapSize.set(2048, 2048); scene.add(sunLight);
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 0.6); rimLight.position.set(-16, 12, -14); scene.add(rimLight);
+    const reactionLight = new THREE.PointLight(0x38bdf8, 2.0, 20); reactionLight.position.set(0, 4.2, 2); scene.add(reactionLight);
+
+    const sharedUniforms = {
+      uTime: { value: 0 }, uSunDir: { value: new THREE.Vector3(16, 26, 16).normalize() },
+      uSkyTop: { value: new THREE.Color(0x164e87) }, uSkyMid: { value: new THREE.Color(0x52b6e8) }, uSkyHorizon: { value: new THREE.Color(0xfde68a) },
+    };
+    scene.add(new THREE.Mesh(new THREE.SphereGeometry(120, 32, 24), new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, uniforms: sharedUniforms,
+      vertexShader: `varying vec3 vW; void main(){ vec4 wp=modelMatrix*vec4(position,1.0); vW=wp.xyz; gl_Position=projectionMatrix*viewMatrix*wp; }`,
+      fragmentShader: `uniform vec3 uSunDir,uSkyTop,uSkyMid,uSkyHorizon; varying vec3 vW; void main(){ vec3 d=normalize(vW); float h=clamp(d.y,0.,1.); vec3 c=mix(uSkyHorizon,uSkyMid,smoothstep(0.,.28,h)); c=mix(c,uSkyTop,smoothstep(.25,.85,h)); float sd=max(dot(d,normalize(uSunDir)),0.); c+=vec3(1.,.92,.7)*pow(sd,24.)*.65; gl_FragColor=vec4(c,1.); }`
+    })));
+
+    function makeCelMat(hexColor, rimHex = 0x7dd3fc, rimPower = 2.4, rimStrength = 0.55) {
+      return new THREE.ShaderMaterial({
+        uniforms: { uColor: { value: new THREE.Color(hexColor) }, uRimColor: { value: new THREE.Color(rimHex) }, uRimPower: { value: rimPower }, uRimStrength: { value: rimStrength }, uSunDir: sharedUniforms.uSunDir },
+        vertexShader: `varying vec3 vN,vV; void main(){ vec4 wp=modelMatrix*vec4(position,1.0); vN=normalize(mat3(modelMatrix)*normal); vV=normalize(cameraPosition-wp.xyz); gl_Position=projectionMatrix*viewMatrix*wp; }`,
+        fragmentShader: `uniform vec3 uColor,uRimColor,uSunDir; uniform float uRimPower,uRimStrength; varying vec3 vN,vV; void main(){ float ndl=dot(normalize(vN),normalize(uSunDir)); float b=ndl>.45?1.08:(ndl>.05?.82:.54); vec3 base=uColor*b+vec3(.04,.08,.14)*(1.-b); float r=pow(1.-max(dot(normalize(vN),normalize(vV)),0.),uRimPower); gl_FragColor=vec4(base+uRimColor*r*uRimStrength,1.); }`
+      });
+    }
+
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(11, 12, 1.4, 48), makeCelMat(0x28384e, 0x38bdf8, 2.5, 0.45));
+    base.position.y = -0.7; base.receiveShadow = true; scene.add(base);
+
+    // 3 Concentric Astrolabe Rings (Mode 1)
+    const astroGroup = new THREE.Group(); astroGroup.position.set(0, 3.3, -0.5); scene.add(astroGroup);
+    const ringOuter = new THREE.Mesh(new THREE.TorusGeometry(3.1, 0.14, 16, 64), makeCelMat(0x0284c7, 0x7dd3fc, 2.0, 0.8));
+    const ringMid   = new THREE.Mesh(new THREE.TorusGeometry(2.2, 0.14, 16, 64), makeCelMat(0x10b981, 0x6ee7b7, 2.0, 0.8));
+    const ringInner = new THREE.Mesh(new THREE.TorusGeometry(1.3, 0.14, 16, 64), makeCelMat(0xf59e0b, 0xfef08a, 2.0, 0.85));
+    const coreGem   = new THREE.Mesh(new THREE.OctahedronGeometry(0.65, 0), makeCelMat(0x38bdf8, 0xfef08a, 1.8, 0.9));
+    astroGroup.add(ringOuter, ringMid, ringInner, coreGem);
+
+    // 3D Bug Tiles Group (Mode 2)
+    const bugGroup3D = new THREE.Group(); bugGroup3D.visible = false; scene.add(bugGroup3D);
+
+    // Motes & Bursts
+    const moteCount = 120, mp = new Float32Array(moteCount * 3);
+    for (let i = 0; i < moteCount; i++) { mp[i*3]=(Math.random()-.5)*24; mp[i*3+1]=1+Math.random()*9; mp[i*3+2]=(Math.random()-.5)*24; }
+    const mGeo = new THREE.BufferGeometry(); mGeo.setAttribute("position", new THREE.BufferAttribute(mp, 3));
+    const motes = new THREE.Points(mGeo, new THREE.PointsMaterial({ color: 0xfef08a, size: 0.17, transparent: true, opacity: 0.8, blending: THREE.AdditiveBlending }));
+    scene.add(motes);
+
+    const bursts = [];
+    function spawnBurst(pos, colA = 0x34d399, colB = 0xfbbf24) {
+      const g = new THREE.Group(); g.position.copy(pos);
+      for (let i = 0; i < 22; i++) {
+        const m = new THREE.Mesh(new THREE.OctahedronGeometry(0.15, 0), new THREE.MeshBasicMaterial({ color: i % 2 ? colA : colB }));
+        const a = Math.random() * Math.PI * 2, sp = 2 + Math.random() * 4;
+        m.userData.vel = new THREE.Vector3(Math.cos(a)*sp, 2.5+Math.random()*3.5, Math.sin(a)*sp);
+        g.add(m);
+      }
+      scene.add(g); bursts.push({ grp: g, age: 0 });
+    }
+
+    function makeCharSprite(ch) {
+      const c = document.createElement("canvas"); c.width = 128; c.height = 128;
+      const g = c.getContext("2d");
+      g.fillStyle = "rgba(10,22,40,0.9)"; g.strokeStyle = "#38bdf8"; g.lineWidth = 5;
+      g.beginPath(); g.roundRect(8, 8, 112, 112, 18); g.fill(); g.stroke();
+      g.fillStyle = "#ffffff"; g.font = "bold 62px 'PingFang TC','Microsoft YaHei',sans-serif";
+      g.textAlign = "center"; g.textBaseline = "middle"; g.fillText(ch, 64, 66);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
+      sp.scale.set(1.1, 1.1, 1);
+      return sp;
+    }
+
+    // =========================================================================
+    // 4. GAMEPLAY STATE & MONOLOGUE FEEDBACK
+    // =========================================================================
+    let mode = "pinyin", pyIdx = 0, bugIdx = 0, score = 0, combo = 0, shakeAmt = 0;
+    let curO = "", curR = "", curT = 1, pySolved = false, bugFound = false, bugSolved = false;
+    let targetRingRot = [0, 0, 0], bugMeshes = [];
+
+    function setMonologue(kind, text) {
+      const b = $("monologue-box");
+      b.classList.remove("mono-positive", "mono-negative", "mono-neutral");
+      b.classList.add(kind === "positive" ? "mono-positive" : kind === "negative" ? "mono-negative" : "mono-neutral");
+      $("spirit-avatar").textContent = kind === "positive" ? "🌟" : kind === "negative" ? "💡" : "🦉";
+      $("monologue-text").textContent = text;
+      if (kind === "positive") { reactionLight.color.setHex(0x34d399); reactionLight.intensity = 3.5; }
+      else if (kind === "negative") { reactionLight.color.setHex(0xf59e0b); reactionLight.intensity = 2.8; shakeAmt = 0.18; }
+      else { reactionLight.color.setHex(0x38bdf8); reactionLight.intensity = 1.9; }
+    }
+
+    function updateStats() { $("stat-pill").textContent = `得分 ${score} ｜ 連擊 ${combo}`; }
+
+    function loadPinyin(idx) {
+      pyIdx = idx; pySolved = false;
+      const tr = PINYIN_TRIALS[pyIdx];
+      curO = null; curR = null; curT = null;
+      const shuffledOnsets = tr.onsets.slice().sort(() => Math.random() - 0.5);
+      const shuffledRimes  = tr.rimes.slice().sort(() => Math.random() - 0.5);
+      $("py-badge").textContent = `音韻謎題 ${pyIdx + 1}/${PINYIN_TRIALS.length} ｜ 多音字「${tr.targetChar}」`;
+      $("py-prompt").textContent = tr.context;
+      $("btn-py-fire").classList.remove("hidden");
+      $("btn-py-next").classList.add("hidden");
+
+      const previewText = () => `${curO || "?"} + ${curR || "?"} + ${curT ? curT + "聲" : "?聲"}`;
+
+      const renderPool = (elId, items, getter, setter, ringIdx, labels) => {
+        const el = $(elId); el.innerHTML = "";
+        items.forEach((val, k) => {
+          const b = document.createElement("button");
+          b.type = "button";
+          b.textContent = labels ? labels[k] : val;
+          b.className = (getter() === val ? "bg-sky-400 text-slate-950 font-extrabold" : "bg-slate-800 text-slate-200 font-bold") + " px-2.5 py-1 rounded-lg text-xs border border-slate-600 transition";
+          b.addEventListener("click", () => {
+            if (pySolved) return;
+            setter(val);
+            targetRingRot[ringIdx] += 1.05;
+            if (ringIdx === 2) playToneContour(val); else sfxClick();
+            $("py-preview").textContent = previewText();
+            renderAllPools();
+            const dialMsg = ringIdx === 0 ? `聲母外環「咔噠」轉向【${val}】！輕唸一遍感受舌尖或嘴唇的位置喔！`
+                          : ringIdx === 1 ? `韻母中環亮起綠光，鎖定【-${val}】！注意聽前後鼻音或開口大小！`
+                          : `聲調內環劃出第 ${val} 聲旋律線！三環齊備後按下右方按鈕發射光束吧！`;
+            setMonologue("neutral", dialMsg);
+          });
+          el.appendChild(b);
+        });
+      };
+
+      function renderAllPools() {
+        renderPool("onset-pool", shuffledOnsets, () => curO, v => curO = v, 0);
+        renderPool("rime-pool", shuffledRimes, () => curR, v => curR = v, 1);
+        renderPool("tone-pool", [1, 2, 3, 4], () => curT, v => curT = v, 2, ["1聲 ˉ", "2聲 ˊ", "3聲 ˇ", "4聲 ˋ"]);
+        $("py-preview").textContent = previewText();
+      }
+      renderAllPools();
+      setMonologue("neutral", `煉金爐已就緒！先分別挑選【聲母、韻母、聲調】三個 3D 齒輪環，拼出「${tr.word}」中「${tr.targetChar}」的正確讀音！`);
+    }
+
+    $("btn-py-fire").addEventListener("click", () => {
+      if (pySolved) return;
+      if (!curO || !curR || !curT) {
+        sfxWarn();
+        setMonologue("neutral", "三個齒輪環還沒選齊喔！請先在下方依序點選【聲母】、【韻母】和【聲調】，再激發音律光束！");
+        return;
+      }
+      const tr = PINYIN_TRIALS[pyIdx];
+      const okO = curO === tr.ans.o, okR = curR === tr.ans.r, okT = curT === tr.ans.t;
+      if (okO && okR && okT) {
+        pySolved = true; combo++; score += 20; updateStats(); sfxWin();
+        spawnBurst(astroGroup.position, 0x34d399, 0xfbbf24);
+        $("btn-py-fire").classList.add("hidden"); $("btn-py-next").classList.remove("hidden");
+        setMonologue("positive", `音韻光束三環共鳴！「${tr.word}」的「${tr.targetChar}」正是 ${curO}${curR}(${curT}聲)！金色音波直衝雲霄！`);
+      } else {
+        sfxWarn(); combo = 0; updateStats();
+        const wrongParts = [];
+        if (!okO) wrongParts.push("聲母環");
+        if (!okR) wrongParts.push("韻母環");
+        if (!okT) wrongParts.push("聲調滑軌");
+        setMonologue("negative", `光束彈回爐心囉～好消息是你已經有 ${3 - wrongParts.length} 個環對準啦！請再微調【${wrongParts.join("、")}】。提示：${tr.clue}`);
+      }
+    });
+    $("btn-py-next").addEventListener("click", () => { sfxClick(); loadPinyin((pyIdx + 1) % PINYIN_TRIALS.length); });
+
+    // Mode 2: Bug Hunter
+    function loadBug(idx) {
+      bugIdx = idx; bugFound = false; bugSolved = false;
+      $("bug-fix-row").classList.add("hidden");
+      $("btn-bug-next").classList.add("hidden");
+      while (bugGroup3D.children.length) bugGroup3D.remove(bugGroup3D.children[0]);
+      bugMeshes = [];
+
+      const tr = BUG_TRIALS[bugIdx];
+      const arr = tr.charsOverride || tr.chars;
+      $("bug-prompt").textContent = tr.prompt;
+      $("bug-progress").textContent = `碑文 ${bugIdx + 1}/${BUG_TRIALS.length}`;
+      const tiles = $("bug-tiles"); tiles.innerHTML = "";
+
+      arr.forEach((ch, i) => {
+        // 3D Stone tile in arc
+        const col = (i % 8) - 3.5, row = Math.floor(i / 8);
+        const grp = new THREE.Group();
+        const box = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.1, 0.3), makeCelMat(0x334155, 0x38bdf8, 2.2, 0.5));
+        const sp = makeCharSprite(ch); sp.position.z = 0.25;
+        grp.add(box, sp);
+        grp.position.set(col * 1.35, 3.6 - row * 1.5, 0);
+        grp.userData = { idx: i, wobble: 0, box };
+        bugGroup3D.add(grp); bugMeshes.push(grp);
+
+        const b = document.createElement("button");
+        b.type = "button"; b.textContent = ch;
+        b.className = "w-9 h-9 rounded-xl bg-slate-800/90 hover:bg-sky-700 border border-sky-400/40 text-white font-extrabold text-sm transition";
+        b.addEventListener("click", () => pickBugChar(i, b));
+        tiles.appendChild(b);
+      });
+      setMonologue("neutral", "放大鏡掃描碑文中…仔細讀每個詞的意思，點出混進來的那 1 隻「錯字怪」吧！");
+    }
+
+    function pickBugChar(i, btn) {
+      if (bugSolved || bugFound) return;
+      const tr = BUG_TRIALS[bugIdx];
+      if (i === tr.bugIdx) {
+        bugFound = true; sfxGood();
+        bugMeshes[i].userData.box.material = makeCelMat(0xf59e0b, 0xfef08a, 1.8, 0.9);
+        spawnBurst(bugMeshes[i].position, 0xfbbf24, 0x38bdf8);
+        btn.className = "w-9 h-9 rounded-xl bg-amber-500 text-slate-950 font-extrabold text-sm ring-2 ring-amber-200";
+        setMonologue("positive", `鷹眼抓住了！「${tr.bugChar}」字正在發抖呢！快在下方挑一顆真正的漢字晶石替換它！`);
+
+        const row = $("bug-fix-row"), pool = $("bug-fix-pool");
+        row.classList.remove("hidden"); pool.innerHTML = "";
+        tr.pool.slice().sort(() => Math.random() - 0.5).forEach(p => {
+          const fb = document.createElement("button");
+          fb.type = "button"; fb.textContent = p;
+          fb.className = "w-10 h-10 rounded-xl bg-emerald-900/70 hover:bg-emerald-600 border border-emerald-400/50 text-white font-extrabold text-base";
+          fb.addEventListener("click", () => {
+            if (bugSolved) return;
+            if (p === tr.rightChar) {
+              bugSolved = true; combo++; score += 20; updateStats(); sfxWin();
+              btn.textContent = p;
+              btn.className = "w-9 h-9 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm";
+              bugMeshes[i].userData.box.material = makeCelMat(0x10b981, 0xfef08a, 1.8, 0.95);
+              spawnBurst(bugMeshes[i].position, 0x34d399, 0xfbbf24);
+              $("btn-bug-next").classList.remove("hidden");
+              setMonologue("positive", tr.winMsg);
+            } else {
+              sfxWarn(); combo = 0; updateStats();
+              bugMeshes[i].userData.wobble = 1.0;
+              setMonologue("negative", `哎呀，「${p}」裝上去還是覺得哪裡怪怪的！仔細比對筆畫和偏旁部首再試一次！`);
+            }
+          });
+          pool.appendChild(fb);
+        });
+      } else {
+        sfxWarn(); combo = 0; updateStats();
+        bugMeshes[i].userData.wobble = 1.0;
+        const ch = (tr.charsOverride || tr.chars)[i];
+        setMonologue("negative", `「${ch}」字亮起了藍光保護罩——它是乖乖站崗的好字喔！再把整句唸順一遍，找出讀起來怪怪的詞！`);
+      }
+    }
+    $("btn-bug-next").addEventListener("click", () => { sfxClick(); loadBug((bugIdx + 1) % BUG_TRIALS.length); });
+
+    function switchMode(nextMode) {
+      mode = nextMode; sfxClick();
+      astroGroup.visible = (mode === "pinyin");
+      bugGroup3D.visible = (mode === "bug");
+      $("panel-pinyin").classList.toggle("hidden", mode !== "pinyin");
+      $("panel-bug").classList.toggle("hidden", mode !== "bug");
+      $("tab-pinyin").className = mode === "pinyin" ? "px-3 py-1 rounded-xl bg-sky-400 text-slate-950 font-extrabold text-xs" : "px-3 py-1 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs";
+      $("tab-bug").className = mode === "bug" ? "px-3 py-1 rounded-xl bg-sky-400 text-slate-950 font-extrabold text-xs" : "px-3 py-1 rounded-xl bg-slate-800 text-slate-200 font-bold text-xs";
+      if (mode === "pinyin") loadPinyin(pyIdx); else loadBug(bugIdx);
+    }
+    $("tab-pinyin").addEventListener("click", () => switchMode("pinyin"));
+    $("tab-bug").addEventListener("click", () => switchMode("bug"));
+
+    // Camera + Loop
+    let camYaw = 0.0, camPitch = 0.35, camDist = 13.5, dragging = false, lx = 0, ly = 0, moved = false;
+    canvas.addEventListener("pointerdown", e => { dragging = true; moved = false; lx = e.clientX; ly = e.clientY; });
+    window.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      const dx = e.clientX - lx, dy = e.clientY - ly;
+      if (Math.abs(dx) + Math.abs(dy) > 5) moved = true;
+      camYaw -= dx * 0.006; camPitch = Math.max(0.18, Math.min(1.05, camPitch + dy * 0.005));
+      lx = e.clientX; ly = e.clientY;
+    });
+    window.addEventListener("pointerup", () => { dragging = false; });
+
+    function resize() {
+      const w = canvas.clientWidth || window.innerWidth, h = canvas.clientHeight || window.innerHeight;
+      renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    }
+    window.addEventListener("resize", resize);
+
+    let lastTs = 0;
+    function animate(ts) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (ts - lastTs) * 0.001 || 0.016); lastTs = ts;
+      const t = ts * 0.001;
+      sharedUniforms.uTime.value = t;
+      motes.rotation.y = t * 0.04;
+      ringOuter.rotation.z += (targetRingRot[0] - ringOuter.rotation.z) * 0.12;
+      ringOuter.rotation.x = Math.sin(t * 0.6) * 0.25;
+      ringMid.rotation.y += (targetRingRot[1] - ringMid.rotation.y) * 0.12;
+      ringInner.rotation.x += (targetRingRot[2] - ringInner.rotation.x) * 0.12;
+      coreGem.rotation.y = t * 1.4;
+      bugMeshes.forEach(m => {
+        if (m.userData.wobble > 0) { m.userData.wobble = Math.max(0, m.userData.wobble - dt * 3); m.rotation.z = Math.sin(t * 42) * 0.18 * m.userData.wobble; }
+        else m.rotation.z = 0;
+      });
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        const b = bursts[i]; b.age += dt;
+        b.grp.children.forEach(c => { c.position.addScaledVector(c.userData.vel, dt); c.userData.vel.y -= 9.5 * dt; c.scale.setScalar(Math.max(0.01, 1 - b.age * 1.1)); });
+        if (b.age > 0.95) { scene.remove(b.grp); bursts.splice(i, 1); }
+      }
+      reactionLight.intensity += (1.8 - reactionLight.intensity) * 0.06;
+      shakeAmt *= 0.85;
+      camera.position.lerp(new THREE.Vector3(Math.sin(camYaw)*Math.cos(camPitch)*camDist + (Math.random()-.5)*shakeAmt, Math.sin(camPitch)*camDist + 1.8 + (Math.random()-.5)*shakeAmt, Math.cos(camYaw)*Math.cos(camPitch)*camDist), 0.14);
+      camera.lookAt(0, 2.5, 0);
+      renderer.render(scene, camera);
+    }
+
+    $("btn-mute").addEventListener("click", () => { muted = !muted; $("btn-mute").textContent = muted ? "🔇" : "🔊"; });
+    let isTwilight = false;
+    $("btn-time-of-day").addEventListener("click", () => {
+      isTwilight = !isTwilight;
+      if (isTwilight) {
+        sharedUniforms.uSkyTop.value.setHex(0x0b1120); sharedUniforms.uSkyMid.value.setHex(0x1e3a8a); sharedUniforms.uSkyHorizon.value.setHex(0xf97316);
+        sunLight.color.setHex(0xfdba74); sunLight.intensity = 1.1; scene.fog.color.setHex(0x1e3a5f); $("btn-time-of-day").textContent = "☀️ 日間";
+      } else {
+        sharedUniforms.uSkyTop.value.setHex(0x164e87); sharedUniforms.uSkyMid.value.setHex(0x52b6e8); sharedUniforms.uSkyHorizon.value.setHex(0xfde68a);
+        sunLight.color.setHex(0xfff1c1); sunLight.intensity = 1.5; scene.fog.color.setHex(0x6bb8d9); $("btn-time-of-day").textContent = "🌅 黃昏";
+      }
+      sfxClick();
+    });
+
+    window.addEventListener("load", () => { resize(); loadPinyin(0); requestAnimationFrame(animate); });
+  })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+{
+  "totalQuestions": 4045,
+  "v3Count": 3540,
+  "v4Count": 505,
+  "rubricBankCount": 613,
+  "shardsCount": 15,
+  "missingImagesCount": 0,
+  "missingImagesSample": [],
+  "triageTotalWithRefImages": 255,
+  "triageCountsAll": {
+    "text_converted": 104,
+    "photo_or_self_eval": 10,
+    "jsxgraph_geometry": 184
+  },
+  "triageCountsWithRefImages": {
+    "text_converted": 104,
+    "photo_or_self_eval": 10,
+    "jsxgraph_geometry": 141
+  }
+}

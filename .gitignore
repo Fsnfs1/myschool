@@ -1,0 +1,10 @@
+# Python / Node / OS artifacts
+__pycache__/
+*.py[cod]
+node_modules/
+.DS_Store
+Thumbs.db
+
+# Local E2E test scripts & raw markdown sources (kept locally, not exposed on public Pages)
+tests/
+raw_data/

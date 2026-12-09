@@ -1,0 +1,477 @@
+{
+  "version": "1.0.0",
+  "totalQuestions": 4045,
+  "v3Count": 3540,
+  "v4Count": 505,
+  "shardCount": 15,
+  "missingImagesCount": 0,
+  "shards": [
+    {
+      "id": "g1d_cn",
+      "file": "banks/g1d_cn.json",
+      "subject": "语文",
+      "grade": "一年级下册",
+      "count": 152,
+      "sizeBytes": 207353,
+      "types": {
+        "single_choice": 109,
+        "multi_choice_cloze": 43
+      },
+      "difficulties": {
+        "L1-基础": 76,
+        "L2-进阶": 76
+      },
+      "topKnowledgePoints": [
+        "口语交际：一起做游戏",
+        "口语交际：听故事，讲故事",
+        "口语交际：打电话",
+        "口语交际：请你帮个忙",
+        "古诗《小池》",
+        "古诗《池上》",
+        "古诗《静夜思》",
+        "快乐读书吧：读读童谣和儿歌",
+        "识字：《人之初》",
+        "识字：动物儿歌",
+        "识字：古对今",
+        "识字：姓氏歌"
+      ]
+    },
+    {
+      "id": "g1d_math",
+      "file": "banks/g1d_math.json",
+      "subject": "数学",
+      "grade": "一年级下册",
+      "count": 108,
+      "sizeBytes": 144306,
+      "types": {
+        "multi_choice_cloze": 86,
+        "single_choice": 22
+      },
+      "difficulties": {
+        "L1-基础": 54,
+        "L2-进阶": 27,
+        "L3-挑战": 27
+      },
+      "topKnowledgePoints": [
+        "100 以内加、减法综合运用",
+        "100的认识",
+        "七巧板",
+        "买卖我做主",
+        "十几减5、4、3、2",
+        "十几减8、7、6",
+        "十几减9",
+        "口算减法",
+        "口算加法",
+        "图形的拼组",
+        "数墙",
+        "数数、数的组成"
+      ]
+    },
+    {
+      "id": "g1u_cn",
+      "file": "banks/g1u_cn.json",
+      "subject": "语文",
+      "grade": "一年级上册",
+      "count": 164,
+      "sizeBytes": 217517,
+      "types": {
+        "single_choice": 129,
+        "multi_choice_cloze": 35
+      },
+      "difficulties": {
+        "L1-基础": 82,
+        "L2-进阶": 82
+      },
+      "topKnowledgePoints": [
+        "入学教育：我上学了",
+        "单韵母 a、o、e 和四声",
+        "单韵母 i、u、ü",
+        "声母 b、p、m、f",
+        "声母 d、t、n、l",
+        "声母 g、k、h",
+        "声母 j、q、x",
+        "声母 y、w",
+        "复韵母 ai、ei、ui、ao、ou、iu",
+        "平舌声母 z、c、s",
+        "快乐读书吧：读书真快乐",
+        "拼读音节"
+      ]
+    },
+    {
+      "id": "g1u_math",
+      "file": "banks/g1u_math.json",
+      "subject": "数学",
+      "grade": "一年级上册",
+      "count": 116,
+      "sizeBytes": 153898,
+      "types": {
+        "single_choice": 23,
+        "multi_choice_cloze": 93
+      },
+      "difficulties": {
+        "L1-基础": 58,
+        "L2-进阶": 29,
+        "L3-挑战": 29
+      },
+      "topKnowledgePoints": [
+        "0的认识",
+        "10以内加减混合",
+        "10以内数的比较",
+        "10以内的减法",
+        "10以内的加法",
+        "11～20各数的认识",
+        "1到5各数的认识",
+        "20 以内进位加法综合运用",
+        "20以内不进位加法",
+        "20以内加减法表的整理",
+        "20以内数的顺序",
+        "5、4、3、2加几"
+      ]
+    },
+    {
+      "id": "g2d_cn",
+      "file": "banks/g2d_cn.json",
+      "subject": "语文",
+      "grade": "二年级下册",
+      "count": 160,
+      "sizeBytes": 218329,
+      "types": {
+        "single_choice": 138,
+        "multi_choice_cloze": 22
+      },
+      "difficulties": {
+        "L1-基础": 80,
+        "L2-进阶": 80
+      },
+      "topKnowledgePoints": [
+        "古诗《咏柳》",
+        "古诗《晓出净慈寺送林子方》",
+        "古诗《村居》",
+        "古诗《绝句》：两个黄鹂",
+        "识字：《「贝」的故事》",
+        "识字：《中国美食》",
+        "识字：《传统节日》",
+        "识字：《神州谣》",
+        "语文园地一·日积月累《赋得古原草送别》",
+        "语文园地一·注意说话的语气",
+        "语文园地七·大扫除",
+        "语文园地三·形旁和十二生肖"
+      ]
+    },
+    {
+      "id": "g2d_math",
+      "file": "banks/g2d_math.json",
+      "subject": "数学",
+      "grade": "二年级下册",
+      "count": 92,
+      "sizeBytes": 123075,
+      "types": {
+        "multi_choice_cloze": 79,
+        "single_choice": 13
+      },
+      "difficulties": {
+        "L1-基础": 46,
+        "L2-进阶": 23,
+        "L3-挑战": 23
+      },
+      "topKnowledgePoints": [
+        "10000以内数的认识",
+        "1000以内数的认识",
+        "万以内数的大小比较",
+        "万以内数的组成",
+        "减法",
+        "几百几十的口算减法",
+        "几百几十的口算加法",
+        "加减法各部分间的关系",
+        "加法",
+        "加法的估算",
+        "我与时间的故事",
+        "我的时间小书"
+      ]
+    },
+    {
+      "id": "g2u_cn",
+      "file": "banks/g2u_cn.json",
+      "subject": "语文",
+      "grade": "二年级上册",
+      "count": 156,
+      "sizeBytes": 214902,
+      "types": {
+        "single_choice": 128,
+        "multi_choice_cloze": 28
+      },
+      "difficulties": {
+        "L1-基础": 78,
+        "L2-进阶": 78
+      },
+      "topKnowledgePoints": [
+        "古诗《敕勒歌》",
+        "古诗《望庐山瀑布》",
+        "古诗《江雪》",
+        "古诗《登鹳雀楼》",
+        "快乐读书吧：读读童话故事",
+        "识字：《场景歌》",
+        "识字：《拍手歌》",
+        "识字：《树之歌》",
+        "识字：《田家四季歌》",
+        "语文园地一·有趣的动物",
+        "语文园地七·《夜宿山寺》",
+        "语文园地三·把句子补充完整"
+      ]
+    },
+    {
+      "id": "g2u_math",
+      "file": "banks/g2u_math.json",
+      "subject": "数学",
+      "grade": "二年级上册",
+      "count": 96,
+      "sizeBytes": 128985,
+      "types": {
+        "multi_choice_cloze": 63,
+        "single_choice": 33
+      },
+      "difficulties": {
+        "L1-基础": 48,
+        "L2-进阶": 24,
+        "L3-挑战": 24
+      },
+      "topKnowledgePoints": [
+        "平均分",
+        "2～6的乘法口诀",
+        "7～9的乘法口诀",
+        "乘加、乘减",
+        "乘法的初步认识",
+        "分类与整理",
+        "寻找、测量、运用身体尺",
+        "幻方",
+        "用2～6的乘法口诀求商",
+        "用7～9的乘法口诀求商",
+        "用乘法解决购物问题",
+        "用估量解决问题"
+      ]
+    },
+    {
+      "id": "g3d_cn",
+      "file": "banks/g3d_cn.json",
+      "subject": "语文",
+      "grade": "三年级下册",
+      "count": 160,
+      "sizeBytes": 226344,
+      "types": {
+        "single_choice": 144,
+        "multi_choice_cloze": 16
+      },
+      "difficulties": {
+        "L1-基础": 80,
+        "L2-进阶": 80
+      },
+      "topKnowledgePoints": [
+        "习作：奇妙的想象",
+        "古诗《三衢道中》",
+        "古诗《九月九日忆山东兄弟》",
+        "古诗《元日》",
+        "古诗《惠崇春江晚景》",
+        "古诗《清明》",
+        "古诗《绝句》：迟日江山丽",
+        "快乐读书吧：小故事大道理",
+        "语文园地一·比喻和拟人",
+        "语文园地七·国宝大熊猫",
+        "语文园地三·我做了一项小实验",
+        "语文园地二·守株待兔与亡羊补牢"
+      ]
+    },
+    {
+      "id": "g3d_math",
+      "file": "banks/g3d_math.json",
+      "subject": "数学",
+      "grade": "三年级下册",
+      "count": 80,
+      "sizeBytes": 106327,
+      "types": {
+        "single_choice": 24,
+        "multi_choice_cloze": 56
+      },
+      "difficulties": {
+        "L1-基础": 40,
+        "L2-进阶": 20,
+        "L3-挑战": 20
+      },
+      "topKnowledgePoints": [
+        "东北、东南、西北、西南",
+        "作息时间表中的秘密",
+        "剪纸",
+        "口算除法",
+        "周长",
+        "多边形",
+        "小数的大小比较",
+        "年历中的秘密",
+        "年历设计师",
+        "拼图游戏",
+        "数据的收集与整理",
+        "生活中的运动现象"
+      ]
+    },
+    {
+      "id": "g3u_cn",
+      "file": "banks/g3u_cn.json",
+      "subject": "语文",
+      "grade": "三年级上册",
+      "count": 168,
+      "sizeBytes": 237239,
+      "types": {
+        "single_choice": 140,
+        "multi_choice_cloze": 28
+      },
+      "difficulties": {
+        "L1-基础": 84,
+        "L2-进阶": 84
+      },
+      "topKnowledgePoints": [
+        "习作：写日记",
+        "习作：我们眼中的缤纷世界",
+        "习作：我们眼中的缤纷世界·的、地、得",
+        "古诗《夜书所见》",
+        "古诗《山行》",
+        "古诗《望天门山》",
+        "古诗《望洞庭》",
+        "古诗《饮湖上初晴后雨》",
+        "古诗《鹿柴》",
+        "快乐读书吧：在那奇妙的王国里",
+        "文言文《司马光》",
+        "语文园地一·部首查字典"
+      ]
+    },
+    {
+      "id": "g3u_math",
+      "file": "banks/g3u_math.json",
+      "subject": "数学",
+      "grade": "三年级上册",
+      "count": 124,
+      "sizeBytes": 167198,
+      "types": {
+        "multi_choice_cloze": 94,
+        "single_choice": 30
+      },
+      "difficulties": {
+        "L1-基础": 62,
+        "L2-进阶": 31,
+        "L3-挑战": 31
+      },
+      "topKnowledgePoints": [
+        "乘法估算",
+        "估测距离",
+        "倍的认识",
+        "分米的认识及单位换算",
+        "千米的认识及单位换算",
+        "口算乘法",
+        "同分母分数的加减法",
+        "同级运算与两级运算",
+        "吨的认识",
+        "含有小括号的两级运算",
+        "因数中间或末尾有0的乘法",
+        "搭配问题"
+      ]
+    },
+    {
+      "id": "g4u_cn",
+      "file": "banks/g4u_cn.json",
+      "subject": "语文",
+      "grade": "四年级上册",
+      "count": 1596,
+      "sizeBytes": 4606673,
+      "types": {
+        "single_choice": 697,
+        "matching_pool": 422,
+        "llm_subjective": 360,
+        "multi_choice_cloze": 117
+      },
+      "difficulties": {
+        "L2-进阶": 899,
+        "L1-基础": 444,
+        "L3-挑战": 252,
+        "L4-拓展": 1
+      },
+      "topKnowledgePoints": [
+        "看拼音写汉字",
+        "病句辨析",
+        "说明文",
+        "课内文章理解",
+        "神话故事",
+        "口语交际",
+        "散文",
+        "字音",
+        "汉字书写",
+        "字形易错字",
+        "音节",
+        "古诗"
+      ]
+    },
+    {
+      "id": "g4u_math",
+      "file": "banks/g4u_math.json",
+      "subject": "数学",
+      "grade": "四年级上册",
+      "count": 689,
+      "sizeBytes": 1794129,
+      "types": {
+        "multi_choice_cloze": 223,
+        "single_choice": 163,
+        "llm_subjective": 236,
+        "matching_pool": 67
+      },
+      "difficulties": {
+        "L1-基础": 96,
+        "L2-进阶": 272,
+        "L3-挑战": 221,
+        "L4-拓展": 100
+      },
+      "topKnowledgePoints": [
+        "画垂线",
+        "用量角器画角",
+        "假设法解鸡兔同笼",
+        "三位数与两位数的乘法",
+        "复式条形统计图",
+        "平行四边形的概念及特点",
+        "画平行线",
+        "经济问题",
+        "角的度量",
+        "两位数乘两位数的进位乘法",
+        "亿以内数的组成",
+        "东"
+      ]
+    },
+    {
+      "id": "g6_cn",
+      "file": "banks/g6_cn.json",
+      "subject": "语文",
+      "grade": "六年级/小升初",
+      "count": 184,
+      "sizeBytes": 465959,
+      "types": {
+        "matching_pool": 94,
+        "multi_choice_cloze": 7,
+        "single_choice": 66,
+        "llm_subjective": 17
+      },
+      "difficulties": {
+        "L2-进阶": 159,
+        "L3-挑战": 3,
+        "L1-基础": 22
+      },
+      "topKnowledgePoints": [
+        "字音",
+        "看拼音写汉字",
+        "选字",
+        "词语搭配",
+        "字形易错字",
+        "多音字",
+        "词语排列归类",
+        "近义词",
+        "查字典",
+        "汉字造字法及演变",
+        "补全词语",
+        "关联词"
+      ]
+    }
+  ]
+}

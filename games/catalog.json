@@ -1,0 +1,82 @@
+[
+  {
+    "id": "builtin-speed-calc",
+    "title": "极速心算能量塔",
+    "subject": "数学",
+    "tags": ["运算", "心算", "热身"],
+    "path": "games/builtin_speed_calc.html",
+    "builtin": true
+  },
+  {
+    "id": "builtin-idiom-match",
+    "title": "汉字成语闪电配对",
+    "subject": "语文",
+    "tags": ["成语", "词语", "识记"],
+    "path": "games/builtin_idiom_match.html",
+    "builtin": true
+  },
+  {
+    "id": "ok-laser-shrine",
+    "title": "希卡光束量角神庙",
+    "subject": "数学",
+    "tags": ["角", "量角", "几何"],
+    "path": "games/ok/zishu_zelda_aaa_laser_shrine.html",
+    "builtin": false
+  },
+  {
+    "id": "ok-place-value-tower",
+    "title": "十进制能量塔",
+    "subject": "数学",
+    "tags": ["大数", "数位", "进率"],
+    "path": "games/ok/zishu_zelda_aaa_place_value_tower.html",
+    "builtin": false
+  },
+  {
+    "id": "ok-area-matrix",
+    "title": "公顷矩阵与面积神庙",
+    "subject": "数学",
+    "tags": ["面积", "公顷", "平方千米"],
+    "path": "games/ok/zishu_zelda_aaa_area_matrix.html",
+    "builtin": false
+  },
+  {
+    "id": "ok-division-catapult",
+    "title": "除法投石机试炼",
+    "subject": "数学",
+    "tags": ["除法", "估算", "计算"],
+    "path": "games/ok/zishu_zelda_aaa_division_catapult.html",
+    "builtin": false
+  },
+  {
+    "id": "ok-make-24",
+    "title": "24 点符文神庙",
+    "subject": "数学",
+    "tags": ["四则运算", "推理"],
+    "path": "games/ok/shrine_189_math_make_24_runes.html",
+    "builtin": false
+  },
+  {
+    "id": "ok-radical-forge",
+    "title": "字根锻造炉",
+    "subject": "语文",
+    "tags": ["识字", "偏旁部首", "汉字"],
+    "path": "games/ok/zishu_zelda_aaa_radical_forge.html",
+    "builtin": false
+  },
+  {
+    "id": "ok-pinyin-bug-hunter",
+    "title": "拼音错别字猎手",
+    "subject": "语文",
+    "tags": ["拼音", "错别字", "基础"],
+    "path": "games/ok/zishu_zelda_aaa_pinyin_bug_hunter.html",
+    "builtin": false
+  },
+  {
+    "id": "ok-sentence-clinic",
+    "title": "病句诊疗神庙",
+    "subject": "语文",
+    "tags": ["病句", "语法", "表达"],
+    "path": "games/ok/zishu_zelda_aaa_sentence_clinic.html",
+    "builtin": false
+  }
+]

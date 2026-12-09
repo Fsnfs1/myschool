@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>字数群岛 3D — 塞尔达光影示范《十进制能量塔・万以上数满十进一》</title>
+  <script src="vendor/tailwind.js"></script>
+  <script src="vendor/three.min.js"></script>
+  <style>
+html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+      font-family: 'Inter', 'PingFang SC', 'Noto Sans SC', 'Microsoft YaHei', sans-serif;
+      background: #081224; user-select: none; -webkit-tap-highlight-color: transparent;
+    }
+    #wrap { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+    #gl-canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+    .shrine-glass {
+      background: rgba(10, 20, 40, 0.8);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(56, 189, 248, 0.36);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+    }
+    .gold-glow { text-shadow: 0 0 12px rgba(251, 191, 36, 0.85); }
+  </style>
+  <script src="lang_toggle.js"></script>
+</head>
+<body>
+  <div id="wrap">
+    <canvas id="gl-canvas"></canvas>
+
+    <!-- TOP HUD -->
+    <div class="fixed top-3 left-3 right-3 z-20 flex items-start justify-between gap-2 pointer-events-none flex-wrap">
+      <div class="pointer-events-auto shrine-glass rounded-2xl px-3.5 py-2 flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-sky-500 flex items-center justify-center text-slate-950 font-extrabold text-base shadow-lg">万</div>
+        <div>
+          <div class="text-xs sm:text-sm font-extrabold text-white tracking-wide">十进制能量塔・万以上数神庙 <span class="text-amber-300 text-[11px]">Base-10 Carry 3D</span></div>
+          <div class="text-[11px] text-sky-200/90 font-semibold">零 N 选 1 外壳・四上第一单元《万以上数的认识》分级与满十进一</div>
+        </div>
+      </div>
+
+      <!-- Trial Selector -->
+      <div class="pointer-events-auto shrine-glass rounded-2xl p-1.5 flex items-center gap-1.5">
+        <button data-lv="0" type="button" class="lv-btn px-2.5 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs">试炼1：读数造塔</button>
+        <button data-lv="1" type="button" class="lv-btn px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-bold text-xs">试炼2：连锁进位</button>
+        <button data-lv="2" type="button" class="lv-btn px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-bold text-xs">试炼3：数的组成</button>
+        <button data-lv="3" type="button" class="lv-btn px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-bold text-xs">试炼4：四舍五入</button>
+        <button id="btn-mute" type="button" class="px-2 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-xs">🔊</button>
+      </div>
+    </div>
+
+    <!-- QUEST BANNER -->
+    <div class="fixed top-20 sm:top-16 left-1/2 -translate-x-1/2 z-20 w-[92%] max-w-2xl pointer-events-none">
+      <div class="shrine-glass rounded-2xl px-4 py-2 text-center border-amber-400/40">
+        <div id="quest-title" class="text-xs sm:text-base font-extrabold text-amber-200 gold-glow"></div>
+        <div id="quest-sub" class="text-[11px] sm:text-xs text-sky-100/90 mt-0.5"></div>
+      </div>
+    </div>
+
+    <!-- CARRY-10 / HINT / VICTORY BANNER -->
+    <div id="status-banner" class="hidden fixed top-36 left-1/2 -translate-x-1/2 z-30 w-[90%] max-w-xl pointer-events-auto">
+      <div id="status-card" class="shrine-glass rounded-3xl px-5 py-3 text-center space-y-2 shadow-2xl">
+        <div id="status-title" class="text-sm sm:text-base font-extrabold"></div>
+        <div id="status-desc" class="text-xs sm:text-sm"></div>
+        <button id="btn-next-lv" type="button" class="hidden px-5 py-2 rounded-xl bg-gradient-to-r from-amber-300 to-sky-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-lg">进入下一座大数试炼 →</button>
+      </div>
+    </div>
+
+    <!-- BOTTOM 6-COLUMN PLACE VALUE CONTROL CONSOLE -->
+    <div class="fixed bottom-3 left-1/2 -translate-x-1/2 z-20 w-[95%] max-w-4xl pointer-events-auto">
+      <div class="shrine-glass rounded-3xl px-4 py-3 space-y-2.5">
+        <!-- Live Grouped Number Readout (万级 | 个级) -->
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="text-xs text-slate-400 font-bold">当前能量塔数值（先分级）：</span>
+            <span id="live-number" class="px-3 py-1 rounded-xl bg-slate-900 border border-sky-400/50 font-mono text-base sm:text-lg font-extrabold tracking-widest text-white"></span>
+            <span id="live-chinese" class="text-xs sm:text-sm font-bold text-amber-200"></span>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-hint" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-sky-400/40 text-sky-200 text-xs font-bold">🧚 H1 分级提示</button>
+            <button id="btn-clear" type="button" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">归零 ↻</button>
+          </div>
+        </div>
+
+        <!-- 6 Place-Value Controls (十万 万 | 千 百 十 个) -->
+        <div id="col-controls" class="grid grid-cols-3 sm:grid-cols-6 gap-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    "use strict";
+    const $ = id => document.getElementById(id);
+
+    // =========================================================================
+    // 1. WEB AUDIO SYNTH (Orb Drop, Carry-10 Cascade Arpeggio, Shrine Unlock)
+    // =========================================================================
+    let audioCtx = null, muted = false;
+    function getCtx() {
+      if (muted) return null;
+      if (!audioCtx) {
+        const C = window.AudioContext || window.webkitAudioContext;
+        if (C) audioCtx = new C();
+      }
+      if (audioCtx && audioCtx.state === "suspended") audioCtx.resume();
+      return audioCtx;
+    }
+    function tone(f, d = 0.12, t = "triangle", v = 0.1) {
+      const c = getCtx(); if (!c) return;
+      const o = c.createOscillator(), g = c.createGain();
+      o.type = t; o.frequency.setValueAtTime(f, c.currentTime);
+      g.gain.setValueAtTime(v, c.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0008, c.currentTime + d);
+      o.connect(g); g.connect(c.destination);
+      o.start(); o.stop(c.currentTime + d);
+    }
+    const sfxAdd = col => tone(330 + (5 - col) * 55, 0.08, "sine", 0.09);
+    const sfxSub = () => tone(240, 0.07, "sine", 0.06);
+    function sfxCarry() { tone(587.33, 0.12, "triangle", 0.13); setTimeout(() => tone(880, 0.18, "triangle", 0.13), 75); }
+    function sfxWin() { [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => setTimeout(() => tone(f, 0.34, "triangle", 0.12), i * 85)); }
+
+    // =========================================================================
+    // 2. THREE.JS AAA-STYLE CEL-SHADED OBSERVATORY
+    // =========================================================================
+    const canvas = $("gl-canvas");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.14;
+    renderer.outputEncoding = THREE.sRGBEncoding;
+
+    const scene = new THREE.Scene();
+    scene.fog = new THREE.FogExp2(0x1e3a5f, 0.014);
+    const camera = new THREE.PerspectiveCamera(46, 1, 0.2, 220);
+
+    scene.add(new THREE.HemisphereLight(0xdff6ff, 0x1e3a5f, 0.85));
+    const sun = new THREE.DirectionalLight(0xfff1c1, 1.5);
+    sun.position.set(16, 26, 18); sun.castShadow = true;
+    sun.shadow.mapSize.width = 1024; sun.shadow.mapSize.height = 1024;
+    scene.add(sun);
+
+    const shared = {
+      uTime: { value: 0 },
+      uSunDir: { value: new THREE.Vector3(16, 26, 18).normalize() },
+    };
+
+    // Sky Dome Shader (Zelda Dusk-Gold Observatory)
+    const skyMat = new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false,
+      vertexShader: `varying vec3 vW; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+      fragmentShader: `
+        varying vec3 vW;
+        void main(){
+          vec3 d = normalize(vW); float h = clamp(d.y, 0.0, 1.0);
+          vec3 col = mix(vec3(0.95, 0.72, 0.42), vec3(0.18, 0.45, 0.74), smoothstep(0.0, 0.3, h));
+          col = mix(col, vec3(0.06, 0.14, 0.34), smoothstep(0.28, 0.85, h));
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `,
+    });
+    scene.add(new THREE.Mesh(new THREE.SphereGeometry(120, 28, 20), skyMat));
+
+    // Stylized Water Pool
+    const waterMat = new THREE.ShaderMaterial({
+      transparent: true, uniforms: shared,
+      vertexShader: `uniform float uTime; varying vec3 vW; void main(){ vec3 p=position; p.z+=sin(p.x*0.45+uTime*1.6)*0.07; vec4 w=modelMatrix*vec4(p,1.0); vW=w.xyz; gl_Position=projectionMatrix*viewMatrix*w; }`,
+      fragmentShader: `
+        uniform float uTime; varying vec3 vW;
+        void main(){
+          float dist = length(vW.xz);
+          float wv = sin(vW.x*0.85 + uTime*2.0) * cos(vW.z*0.85 - uTime*1.6);
+          vec3 col = mix(vec3(0.1, 0.72, 0.88), vec3(0.02, 0.28, 0.52), smoothstep(13.0, 36.0, dist));
+          col += vec3(0.8, 0.95, 1.0) * smoothstep(0.65, 0.92, wv) * 0.22;
+          float shore = abs(dist - 13.6 + sin(atan(vW.z, vW.x)*10.0 + uTime*2.0)*0.25);
+          col = mix(col, vec3(0.95, 0.99, 1.0), (1.0 - smoothstep(0.0, 0.6, shore)) * 0.82);
+          gl_FragColor = vec4(col, 0.92);
+        }
+      `,
+    });
+    const water = new THREE.Mesh(new THREE.PlaneGeometry(160, 160, 48, 48), waterMat);
+    water.rotation.x = -Math.PI / 2; water.position.y = -0.8;
+    scene.add(water);
+
+    function makeCel(hex, rimHex = 0x7dd3fc, rimStr = 0.55) {
+      return new THREE.ShaderMaterial({
+        uniforms: { uColor: { value: new THREE.Color(hex) }, uRim: { value: new THREE.Color(rimHex) }, uRimStr: { value: rimStr }, uSunDir: shared.uSunDir },
+        vertexShader: `varying vec3 vN, vV; void main(){ vec4 w=modelMatrix*vec4(position,1.0); vN=normalize(mat3(modelMatrix)*normal); vV=normalize(cameraPosition-w.xyz); gl_Position=projectionMatrix*viewMatrix*w; }`,
+        fragmentShader: `
+          uniform vec3 uColor, uRim, uSunDir; uniform float uRimStr; varying vec3 vN, vV;
+          void main(){
+            float ndl = dot(normalize(vN), normalize(uSunDir));
+            float band = ndl > 0.4 ? 1.08 : (ndl > 0.05 ? 0.82 : 0.54);
+            vec3 base = uColor * band + vec3(0.04, 0.08, 0.14) * (1.0 - band);
+            float rim = pow(1.0 - max(dot(normalize(vN), normalize(vV)), 0.0), 2.4);
+            gl_FragColor = vec4(base + uRim * rim * uRimStr, 1.0);
+          }
+        `,
+      });
+    }
+
+    // Sanctuary Stone Platform
+    const stoneCel = makeCel(0x64748b, 0xbae6fd, 0.5);
+    const plat = new THREE.Mesh(new THREE.CylinderGeometry(13.6, 11.4, 1.8, 40), stoneCel);
+    plat.position.y = -0.9; plat.receiveShadow = true;
+    scene.add(plat);
+
+    // =========================================================================
+    // 3. SIX 3D PLACE-VALUE ENERGY COLUMNS (万级: 十万/万 | 个级: 千/百/十/个)
+    // =========================================================================
+    const PLACES = [
+      { name: "十万位", group: "万级", x: -7.0, color: 0xf59e0b, rim: 0xfef08a },
+      { name: "万位",   group: "万级", x: -4.4, color: 0xfbbf24, rim: 0xfef08a },
+      { name: "千位",   group: "个级", x: -1.1, color: 0x38bdf8, rim: 0xe0f2fe },
+      { name: "百位",   group: "个级", x:  1.5, color: 0x0ea5e9, rim: 0xe0f2fe },
+      { name: "十位",   group: "个级", x:  4.1, color: 0x22d3ee, rim: 0xe0f2fe },
+      { name: "个位",   group: "个级", x:  6.7, color: 0x34d399, rim: 0xd1fae5 },
+    ];
+
+    // Glowing Vertical Divider Gate between 万级 and 个级 (at x = -2.75)
+    const divGate = new THREE.Mesh(
+      new THREE.BoxGeometry(0.16, 6.2, 1.6),
+      new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.55 })
+    );
+    divGate.position.set(-2.75, 3.1, 0);
+    scene.add(divGate);
+
+    function makeColSprite(txt, sub, border) {
+      const c = document.createElement("canvas"); c.width = 256; c.height = 112;
+      const g = c.getContext("2d");
+      g.fillStyle = "#0f172a"; g.strokeStyle = border; g.lineWidth = 7;
+      g.beginPath(); g.roundRect(8, 8, 240, 96, 18); g.fill(); g.stroke();
+      g.fillStyle = "#fff"; g.font = "800 38px 'PingFang SC', sans-serif";
+      g.textAlign = "center"; g.textBaseline = "middle";
+      g.fillText(txt, 128, 44);
+      g.fillStyle = border; g.font = "700 22px 'PingFang SC', sans-serif";
+      g.fillText(sub, 128, 80);
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true }));
+      sp.scale.set(2.3, 1.0, 1);
+      return sp;
+    }
+
+    const colMeshes = [];
+    const orbGeo = new THREE.SphereGeometry(0.36, 14, 14);
+    PLACES.forEach((p, idx) => {
+      const g = new THREE.Group();
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.15, 0.7, 10), stoneCel);
+      base.position.y = 0.35; base.castShadow = true;
+      const glassTube = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.62, 0.62, 6.6, 16, 1, true),
+        new THREE.MeshBasicMaterial({ color: p.color, transparent: true, opacity: 0.16, side: THREE.DoubleSide })
+      );
+      glassTube.position.y = 4.0;
+      const topRing = new THREE.Mesh(new THREE.TorusGeometry(0.65, 0.07, 8, 24), new THREE.MeshBasicMaterial({ color: p.color }));
+      topRing.rotation.x = Math.PI / 2; topRing.position.y = 7.3;
+      const lbl = makeColSprite(p.name, p.group, p.group === "万级" ? "#fbbf24" : "#38bdf8");
+      lbl.position.y = 8.2;
+      const orbGroup = new THREE.Group();
+      g.add(base, glassTube, topRing, lbl, orbGroup);
+      g.position.set(p.x, 0, 0);
+      scene.add(g);
+      colMeshes.push({ idx, spec: p, group: g, orbGroup, mat: makeCel(p.color, p.rim, 0.7) });
+    });
+
+    // Flying Carry-10 Orbs VFX
+    const carryOrbs = [];
+    function spawnCarryArc(fromCol, toCol) {
+      const orb = new THREE.Mesh(new THREE.OctahedronGeometry(0.45, 0), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+      const start = new THREE.Vector3(PLACES[fromCol].x, 6.8, 0);
+      const end = new THREE.Vector3(PLACES[toCol].x, 2.2, 0);
+      orb.position.copy(start);
+      scene.add(orb);
+      carryOrbs.push({ mesh: orb, start, end, t: 0 });
+    }
+
+    // =========================================================================
+    // 4. FOUR ZERO-MCQ GRADE-4 BIG NUMBER & ROUNDING TRIALS (100% 简体中文)
+    // =========================================================================
+    const TRIALS = [
+      {
+        title: "试炼 1：读数造塔 — 请在能量塔中建构「三十万五千四百」！",
+        sub: "先分级：「三十万」放在万级，「五千四百」放在个级；点击柱子或下方 ＋1 注入能量珠！",
+        init: [0, 0, 0, 0, 0, 0],
+        target: 305400,
+        hint: "先分级：万级是「30」（十万位 3、万位 0），个级是「5400」（千位 5、百位 4、十位 0、个位 0）！",
+      },
+      {
+        title: "试炼 2：满十进一连锁爆发 — 当前是 29,995，请在【个位】再注入 7 颗能量珠！",
+        sub: "亲眼观察任何一柱满 10 颗能量珠时，如何自动向前一位爆发进位！",
+        init: [0, 2, 9, 9, 9, 5],
+        target: 30002,
+        hint: "直接连续点最右边【个位】的「＋1」按 7 次，看 29,995 + 7 如何连锁进位变成 30,002！",
+      },
+      {
+        title: "试炼 3：数的组成 — 请建构由「4 个十万、6 个千和 8 个十」组成的数！",
+        sub: "没有提到的数位保留为 0，在对应数位注入准确颗数的能量珠！",
+        init: [0, 0, 0, 0, 0, 0],
+        target: 406080,
+        hint: "十万位放 4，万位放 0，千位放 6，百位放 0，十位放 8，个位放 0 → 406,080！",
+      },
+      {
+        title: "试炼 4：四舍五入求近似数 — 当前是 46,800，请将它精确到【万位】！",
+        sub: "观察千位是 6（≥ 5 应向万位进 1），清空个级并在万位调出近似整万数！",
+        init: [0, 4, 6, 8, 0, 0],
+        target: 50000,
+        hint: "46,800 的千位是 6（满 5 进 1），万位 4+1=5，千百十个位全部清零 → 近似数 50,000（5万）！",
+      },
+    ];
+
+    let curLv = 0;
+    let digits = [0, 0, 0, 0, 0, 0];
+    let solved = false;
+
+    function getNumberValue() {
+      return digits[0]*100000 + digits[1]*10000 + digits[2]*1000 + digits[3]*100 + digits[4]*10 + digits[5];
+    }
+
+    function toChineseReading(num) {
+      if (num === 0) return "零";
+      const cn = ["零","一","二","三","四","五","六","七","八","九"];
+      function read4(n) {
+        if (n === 0) return "";
+        const d = [Math.floor(n/1000), Math.floor(n/100)%10, Math.floor(n/10)%10, n%10];
+        const u = ["千","百","十",""];
+        let s = "", zeroFlag = false;
+        for (let i = 0; i < 4; i++) {
+          if (d[i] === 0) { if (s) zeroFlag = true; }
+          else {
+            if (zeroFlag) { s += "零"; zeroFlag = false; }
+            s += cn[d[i]] + u[i];
+          }
+        }
+        return s.replace(/^一十/, "十");
+      }
+      const wan = Math.floor(num / 10000), ge = num % 10000;
+      let res = "";
+      if (wan > 0) res += read4(wan) + "万";
+      if (ge > 0) {
+        if (wan > 0 && ge < 1000) res += "零";
+        res += read4(ge);
+      }
+      return res;
+    }
+
+    function syncVisuals() {
+      // Rebuild 3D stacked orbs in each column
+      for (let i = 0; i < 6; i++) {
+        const cm = colMeshes[i];
+        while (cm.orbGroup.children.length) cm.orbGroup.remove(cm.orbGroup.children[0]);
+        for (let k = 0; k < digits[i]; k++) {
+          const orb = new THREE.Mesh(orbGeo, cm.mat);
+          orb.position.y = 1.05 + k * 0.66;
+          orb.castShadow = true;
+          cm.orbGroup.add(orb);
+        }
+      }
+      const val = getNumberValue();
+      const wanStr = `${digits[0]}${digits[1]}`;
+      const geStr = `${digits[2]}${digits[3]}${digits[4]}${digits[5]}`;
+      $("live-number").innerHTML = `<span class="text-amber-300">${wanStr}</span><span class="text-slate-500 mx-1">|</span><span class="text-sky-300">${geStr}</span>`;
+      $("live-chinese").textContent = `读作：${toChineseReading(val)}`;
+
+      // Render bottom column buttons
+      const cc = $("col-controls");
+      cc.innerHTML = PLACES.map((p, i) => `
+        <div class="rounded-2xl p-2 border ${p.group === '万级' ? 'bg-amber-950/35 border-amber-400/40' : 'bg-sky-950/35 border-sky-400/40'} flex flex-col items-center gap-1">
+          <div class="text-[11px] font-extrabold ${p.group === '万级' ? 'text-amber-300' : 'text-sky-300'}">${p.name} (${i+1})</div>
+          <div class="text-lg font-mono font-extrabold text-white">${digits[i]}</div>
+          <div class="flex gap-1 w-full">
+            <button data-sub="${i}" type="button" class="flex-1 py-1 rounded-lg bg-slate-800 hover:bg-rose-700 text-xs font-extrabold text-white">-1</button>
+            <button data-add="${i}" type="button" class="flex-1 py-1 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-extrabold text-white">+1</button>
+          </div>
+        </div>
+      `).join("");
+      cc.querySelectorAll("[data-add]").forEach(b => b.onclick = () => addOrb(+b.getAttribute("data-add")));
+      cc.querySelectorAll("[data-sub]").forEach(b => b.onclick = () => subOrb(+b.getAttribute("data-sub")));
+
+      // Check victory
+      const tr = TRIALS[curLv];
+      if (val === tr.target && !solved) {
+        solved = true;
+        sfxWin();
+        $("status-card").className = "shrine-glass rounded-3xl px-5 py-3 text-center space-y-2 shadow-2xl border-emerald-400/70 bg-emerald-950/85";
+        $("status-title").textContent = `✨ 传送门激活成功！精准建构 ${val.toLocaleString()}（${toChineseReading(val)}）！`;
+        $("status-title").className = "text-sm sm:text-base font-extrabold text-emerald-200";
+        $("status-desc").textContent = "你已完全掌握万级与个级分级及「满十进一」位值原理！";
+        $("status-desc").className = "text-xs sm:text-sm text-emerald-100";
+        $("btn-next-lv").classList.remove("hidden");
+        $("status-banner").classList.remove("hidden");
+      }
+    }
+
+    function addOrb(colIdx) {
+      if (solved) return;
+      digits[colIdx]++;
+      sfxAdd(colIdx);
+      // Real Base-10 Carry Cascade!
+      let c = colIdx;
+      let carried = false;
+      while (c >= 0 && digits[c] >= 10) {
+        digits[c] -= 10;
+        if (c > 0) {
+          digits[c - 1]++;
+          spawnCarryArc(c, c - 1);
+          carried = true;
+        }
+        c--;
+      }
+      if (carried) {
+        sfxCarry();
+        $("status-card").className = "shrine-glass rounded-3xl px-5 py-2.5 text-center space-y-1 shadow-2xl border-amber-400/70 bg-amber-950/85";
+        $("status-title").textContent = "⚡ 触发「满十进一」能量爆发！";
+        $("status-title").className = "text-xs sm:text-sm font-extrabold text-amber-200";
+        $("status-desc").textContent = "10 颗低位能量珠合成为 1 颗高位能量珠，已自动飞入左邻数位！";
+        $("status-desc").className = "text-xs text-amber-100";
+        $("btn-next-lv").classList.add("hidden");
+        $("status-banner").classList.remove("hidden");
+      }
+      syncVisuals();
+    }
+
+    function subOrb(colIdx) {
+      if (solved) return;
+      if (digits[colIdx] > 0) { digits[colIdx]--; sfxSub(); syncVisuals(); }
+    }
+
+    function loadLevel(idx) {
+      curLv = idx;
+      solved = false;
+      digits = [...TRIALS[idx].init];
+      $("status-banner").classList.add("hidden");
+      $("quest-title").textContent = TRIALS[idx].title;
+      $("quest-sub").textContent = TRIALS[idx].sub;
+      document.querySelectorAll(".lv-btn").forEach((b, i) => {
+        b.className = i === idx
+          ? "lv-btn px-2.5 py-1.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs"
+          : "lv-btn px-2.5 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 text-slate-200 font-bold text-xs";
+      });
+      syncVisuals();
+    }
+
+    // =========================================================================
+    // 5. CAMERA ORBIT, 3D PILLAR CLICK & ANIMATION LOOP
+    // =========================================================================
+    let camYaw = 0.0, camPitch = 0.28, camDist = 18.8;
+    let dragging = false, lx = 0, ly = 0;
+
+    canvas.addEventListener("pointerdown", e => {
+      const rect = canvas.getBoundingClientRect();
+      const mouse = new THREE.Vector2(((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1);
+      const rc = new THREE.Raycaster();
+      rc.setFromCamera(mouse, camera);
+      for (const cm of colMeshes) {
+        if (rc.intersectObject(cm.group, true).length > 0) {
+          addOrb(cm.idx);
+          return;
+        }
+      }
+      dragging = true; lx = e.clientX; ly = e.clientY;
+    });
+    window.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      camYaw -= (e.clientX - lx) * 0.006;
+      camPitch = Math.max(0.14, Math.min(0.92, camPitch + (e.clientY - ly) * 0.005));
+      lx = e.clientX; ly = e.clientY;
+    });
+    window.addEventListener("pointerup", () => { dragging = false; });
+
+    function resize() {
+      const w = canvas.clientWidth || window.innerWidth;
+      const h = canvas.clientHeight || window.innerHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h; camera.updateProjectionMatrix();
+    }
+    window.addEventListener("resize", resize);
+
+    let lastTs = 0;
+    function animate(ts) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+      lastTs = ts;
+      shared.uTime.value = ts * 0.001;
+
+      for (let i = carryOrbs.length - 1; i >= 0; i--) {
+        const co = carryOrbs[i];
+        co.t += dt * 2.5;
+        const p = Math.min(1, co.t);
+        co.mesh.position.lerpVectors(co.start, co.end, p);
+        co.mesh.position.y += Math.sin(p * Math.PI) * 2.8;
+        co.mesh.rotation.y += dt * 9;
+        if (p >= 1) { scene.remove(co.mesh); carryOrbs.splice(i, 1); }
+      }
+
+      const cx = Math.sin(camYaw) * Math.cos(camPitch) * camDist;
+      const cy = Math.sin(camPitch) * camDist + 3.2;
+      const cz = Math.cos(camYaw) * Math.cos(camPitch) * camDist;
+      camera.position.lerp(new THREE.Vector3(cx, cy, cz), 0.1);
+      camera.lookAt(0, 3.3, 0);
+      renderer.render(scene, camera);
+    }
+
+    document.querySelectorAll(".lv-btn").forEach(b => b.addEventListener("click", () => loadLevel(+b.getAttribute("data-lv"))));
+    $("btn-next-lv").addEventListener("click", () => loadLevel((curLv + 1) % TRIALS.length));
+    $("btn-clear").addEventListener("click", () => { digits = [0,0,0,0,0,0]; solved = false; $("status-banner").classList.add("hidden"); syncVisuals(); });
+    $("btn-mute").addEventListener("click", () => { muted = !muted; $("btn-mute").textContent = muted ? "🔇" : "🔊"; });
+    $("btn-hint").addEventListener("click", () => {
+      $("status-card").className = "shrine-glass rounded-3xl px-5 py-2.5 text-center space-y-1 shadow-2xl border-sky-400/60 bg-sky-950/90";
+      $("status-title").textContent = "🧚 H1 分级与位值提示";
+      $("status-title").className = "text-xs sm:text-sm font-extrabold text-sky-200";
+      $("status-desc").textContent = TRIALS[curLv].hint;
+      $("status-desc").className = "text-xs text-sky-100";
+      $("btn-next-lv").classList.add("hidden");
+      $("status-banner").classList.remove("hidden");
+    });
+    window.addEventListener("keydown", e => { if (["1","2","3","4","5","6"].includes(e.key)) addOrb(+e.key - 1); });
+
+    window.addEventListener("load", () => {
+      resize();
+      loadLevel(0);
+      requestAnimationFrame(animate);
+    });
+  })();
+  </script>
+</body>
+</html>
