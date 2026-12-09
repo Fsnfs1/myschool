@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "totalQuestions": 4014,
+  "totalQuestions": 3762,
   "v3Count": 3540,
   "v4Count": 505,
   "shardCount": 15,
@@ -12,7 +12,7 @@
       "subject": "语文",
       "grade": "一年级下册",
       "count": 152,
-      "sizeBytes": 207353,
+      "sizeBytes": 207767,
       "types": {
         "single_choice": 109,
         "multi_choice_cloze": 43
@@ -73,7 +73,7 @@
       "subject": "语文",
       "grade": "一年级上册",
       "count": 164,
-      "sizeBytes": 217517,
+      "sizeBytes": 217718,
       "types": {
         "single_choice": 129,
         "multi_choice_cloze": 35
@@ -134,7 +134,7 @@
       "subject": "语文",
       "grade": "二年级下册",
       "count": 160,
-      "sizeBytes": 218329,
+      "sizeBytes": 218917,
       "types": {
         "single_choice": 138,
         "multi_choice_cloze": 22
@@ -195,7 +195,7 @@
       "subject": "语文",
       "grade": "二年级上册",
       "count": 156,
-      "sizeBytes": 214902,
+      "sizeBytes": 215463,
       "types": {
         "single_choice": 128,
         "multi_choice_cloze": 28
@@ -256,7 +256,7 @@
       "subject": "语文",
       "grade": "三年级下册",
       "count": 160,
-      "sizeBytes": 226344,
+      "sizeBytes": 226938,
       "types": {
         "single_choice": 144,
         "multi_choice_cloze": 16
@@ -316,15 +316,15 @@
       "file": "banks/g3u_cn.json",
       "subject": "语文",
       "grade": "三年级上册",
-      "count": 168,
-      "sizeBytes": 237239,
+      "count": 167,
+      "sizeBytes": 236760,
       "types": {
-        "single_choice": 140,
+        "single_choice": 139,
         "multi_choice_cloze": 28
       },
       "difficulties": {
         "L1-基础": 84,
-        "L2-进阶": 84
+        "L2-进阶": 83
       },
       "topKnowledgePoints": [
         "习作：写日记",
@@ -377,33 +377,33 @@
       "file": "banks/g4u_cn.json",
       "subject": "语文",
       "grade": "四年级上册",
-      "count": 1572,
-      "sizeBytes": 4540470,
+      "count": 1377,
+      "sizeBytes": 3978379,
       "types": {
-        "single_choice": 697,
-        "matching_pool": 406,
-        "llm_subjective": 356,
-        "multi_choice_cloze": 113
+        "single_choice": 661,
+        "matching_pool": 268,
+        "llm_subjective": 336,
+        "multi_choice_cloze": 112
       },
       "difficulties": {
-        "L2-进阶": 883,
-        "L1-基础": 436,
-        "L3-挑战": 252,
+        "L2-进阶": 743,
+        "L1-基础": 395,
+        "L3-挑战": 238,
         "L4-拓展": 1
       },
       "topKnowledgePoints": [
         "看拼音写汉字",
         "病句辨析",
-        "说明文",
-        "神话故事",
         "课内文章理解",
-        "散文",
         "口语交际",
-        "字音",
+        "神话故事",
+        "说明文",
         "汉字书写",
         "字形易错字",
         "音节",
-        "记叙文"
+        "字音",
+        "散文",
+        "古诗"
       ]
     },
     {
@@ -411,33 +411,33 @@
       "file": "banks/g4u_math.json",
       "subject": "数学",
       "grade": "四年级上册",
-      "count": 689,
-      "sizeBytes": 1794129,
+      "count": 669,
+      "sizeBytes": 1759018,
       "types": {
-        "multi_choice_cloze": 223,
+        "multi_choice_cloze": 222,
         "single_choice": 163,
         "llm_subjective": 236,
-        "matching_pool": 67
+        "matching_pool": 48
       },
       "difficulties": {
         "L1-基础": 96,
-        "L2-进阶": 272,
-        "L3-挑战": 221,
+        "L2-进阶": 268,
+        "L3-挑战": 205,
         "L4-拓展": 100
       },
       "topKnowledgePoints": [
         "画垂线",
         "用量角器画角",
-        "假设法解鸡兔同笼",
         "三位数与两位数的乘法",
         "复式条形统计图",
+        "假设法解鸡兔同笼",
         "平行四边形的概念及特点",
         "画平行线",
         "经济问题",
         "角的度量",
         "两位数乘两位数的进位乘法",
-        "亿以内数的组成",
-        "东"
+        "东",
+        "1格表示多个单位的单式条形统计图"
       ]
     },
     {
@@ -445,23 +445,23 @@
       "file": "banks/g6_cn.json",
       "subject": "语文",
       "grade": "六年级/小升初",
-      "count": 177,
-      "sizeBytes": 450767,
+      "count": 141,
+      "sizeBytes": 366986,
       "types": {
-        "matching_pool": 88,
+        "matching_pool": 59,
         "multi_choice_cloze": 6,
-        "single_choice": 66,
+        "single_choice": 59,
         "llm_subjective": 17
       },
       "difficulties": {
-        "L2-进阶": 153,
+        "L2-进阶": 120,
         "L3-挑战": 3,
-        "L1-基础": 21
+        "L1-基础": 18
       },
       "topKnowledgePoints": [
         "字音",
-        "选字",
         "看拼音写汉字",
+        "选字",
         "词语搭配",
         "字形易错字",
         "多音字",
@@ -470,7 +470,7 @@
         "汉字造字法及演变",
         "补全词语",
         "关联词",
-        "多义字"
+        "汉字书写"
       ]
     }
   ]

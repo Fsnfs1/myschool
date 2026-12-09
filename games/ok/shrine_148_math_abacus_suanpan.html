@@ -133,7 +133,7 @@
   }
   
 </style>
-  <script src="lang_toggle.js"></script>
+  <script src="lang_toggle.js?v=20261209m"></script>
 </head>
 <body>
 <div id="stage-wrap"></div>
@@ -557,11 +557,25 @@
       spawnBurst(new THREE.Vector3(0, 4.3, 0));
       if (lvl < levels.length - 1) {
         SFX.chime();
+        const nextLvl = lvl + 1;
+        if (window.AQSGameBridge) {
+          window.AQSGameBridge.saveProgress('abacus_suanpan', { lvl: nextLvl, score: Math.round((nextLvl / levels.length) * 100) });
+        }
         showToast('拨珠精准！正好是 ' + v + '！', 'ok');
-        setTimeout(() => loadLevel(lvl + 1), 1300);
+        setTimeout(() => loadLevel(nextLvl), 1300);
       } else {
         SFX.victory();
         showToast('全部 3 关通关！你已熟练掌握算盘认数与拨珠！', 'ok');
+        if (window.AQSGameBridge) {
+          setTimeout(() => {
+            window.AQSGameBridge.reportComplete('abacus_suanpan', {
+              score: 100,
+              totalLevels: levels.length,
+              clearedLevels: levels.length,
+              message: '全部 3 关算盘拨珠通关！你已熟练掌握算盘认数与拨珠！',
+            });
+          }, 900);
+        }
       }
     } else {
       SFX.warn();
@@ -579,7 +593,8 @@
       });
     }
   };
-  loadLevel(0);
+  const savedAb = window.AQSGameBridge && window.AQSGameBridge.loadProgress('abacus_suanpan');
+  loadLevel(savedAb ? Math.max(0, Math.min(levels.length - 1, Number(savedAb.lvl) || 0)) : 0);
     
 
   document.getElementById('btn-reset').addEventListener('click', () => {

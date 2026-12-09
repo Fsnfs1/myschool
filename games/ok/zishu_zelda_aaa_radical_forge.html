@@ -22,7 +22,7 @@ html, body {
     }
     .ember-glow { text-shadow: 0 0 14px rgba(251, 146, 60, 0.85); }
   </style>
-  <script src="lang_toggle.js"></script>
+  <script src="lang_toggle.js?v=20261209m"></script>
 </head>
 <body>
   <div id="wrap">
@@ -361,6 +361,26 @@ html, body {
     let ingotObjs = [];
     let flyingIngot = null;
     let levelSolved = false;
+    const clearedLevels = TRIALS.map(() => false);
+    const TARGET_CLEARS = Math.min(3, TRIALS.length);
+    const GAME_KEY = "radical_forge";
+
+    function findNextUncleared(fromIdx) {
+      if (clearedLevels.filter(Boolean).length >= TARGET_CLEARS) return -1;
+      for (let step = 1; step <= TRIALS.length; step++) {
+        const idx = (fromIdx + step) % TRIALS.length;
+        if (!clearedLevels[idx]) return idx;
+      }
+      return -1;
+    }
+
+    function persistProgress() {
+      const clearedCount = clearedLevels.filter(Boolean).length;
+      const score = Math.min(100, Math.round((clearedCount / TARGET_CLEARS) * 100));
+      if (window.AQSGameBridge) {
+        window.AQSGameBridge.saveProgress(GAME_KEY, { curLv, cleared: clearedLevels.slice(), score });
+      }
+    }
 
     function loadTrial(idx) {
       curLv = idx;
@@ -445,14 +465,29 @@ html, body {
       spawnForgeSparks(isOk ? 0x34d399 : 0xf97316, isOk ? 36 : 20);
       if (isOk) {
         levelSolved = true;
+        clearedLevels[curLv] = true;
+        const clearedCount = clearedLevels.filter(Boolean).length;
+        const allCleared = clearedCount >= TARGET_CLEARS;
+        persistProgress();
         sfxForgeSuccess();
         forgeLight.color.setHex(0x34d399);
         $("forge-fb-card").className = "forge-glass rounded-3xl px-5 py-3.5 text-center space-y-2 shadow-2xl border-emerald-400/70 bg-emerald-950/85";
-        $("forge-fb-title").textContent = `✨ 成功合铸「${rData.forged}」字！`;
+        $("forge-fb-title").textContent = `✨ 成功合铸「${rData.forged}」字！（本轮进度 ${Math.min(clearedCount, TARGET_CLEARS)}/${TARGET_CLEARS} 关）`;
         $("forge-fb-title").className = "text-base sm:text-lg font-extrabold text-emerald-200";
         $("forge-fb-desc").textContent = rData.note;
         $("forge-fb-desc").className = "text-xs sm:text-sm text-emerald-100 leading-relaxed";
+        $("btn-next-forge").textContent = allCleared ? "🏆 3 关锻造通关！保存并进入下一轮 →" : "锻造下一個漢字 →";
         $("btn-next-forge").classList.remove("hidden");
+        if (allCleared && window.AQSGameBridge) {
+          setTimeout(() => {
+            window.AQSGameBridge.reportComplete(GAME_KEY, {
+              score: 100,
+              totalLevels: TARGET_CLEARS,
+              clearedLevels: clearedCount,
+              message: `已完成 ${TARGET_CLEARS} 关汉字形声合字锻造！`,
+            });
+          }, 900);
+        }
       } else {
         sfxForgeAlt();
         forgeLight.color.setHex(0xf97316);
@@ -563,7 +598,23 @@ html, body {
 
     // Wire UI & Keyboard 1-4
     document.querySelectorAll(".lv-btn").forEach(b => b.addEventListener("click", () => { forgeLight.color.setHex(0xf97316); loadTrial(+b.getAttribute("data-lv")); }));
-    $("btn-next-forge").addEventListener("click", () => { forgeLight.color.setHex(0xf97316); loadTrial((curLv + 1) % TRIALS.length); });
+    $("btn-next-forge").addEventListener("click", () => {
+      forgeLight.color.setHex(0xf97316);
+      const nextIdx = findNextUncleared(curLv);
+      if (nextIdx === -1) {
+        if (window.AQSGameBridge) {
+          window.AQSGameBridge.reportComplete(GAME_KEY, {
+            score: 100,
+            totalLevels: TRIALS.length,
+            clearedLevels: TRIALS.length,
+            message: `全部 ${TRIALS.length} 关汉字形声合字锻造完成！`,
+          });
+        }
+        return;
+      }
+      loadTrial(nextIdx);
+      persistProgress();
+    });
     $("btn-mute").addEventListener("click", () => { muted = !muted; $("btn-mute").textContent = muted ? "🔇" : "🔊"; });
     window.addEventListener("keydown", e => {
       if (["1", "2", "3", "4"].includes(e.key)) castRadical(+e.key - 1);
@@ -571,7 +622,14 @@ html, body {
 
     window.addEventListener("load", () => {
       resize();
-      loadTrial(0);
+      let startIdx = 0;
+      const saved = window.AQSGameBridge && window.AQSGameBridge.loadProgress(GAME_KEY);
+      if (saved && Array.isArray(saved.cleared)) {
+        saved.cleared.forEach((v, i) => { if (i < clearedLevels.length) clearedLevels[i] = Boolean(v); });
+        const firstPending = clearedLevels.findIndex(v => !v);
+        startIdx = firstPending >= 0 ? firstPending : Math.min(TRIALS.length - 1, Number(saved.curLv) || 0);
+      }
+      loadTrial(startIdx);
       requestAnimationFrame(animate);
     });
   })();

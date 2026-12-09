@@ -80,7 +80,10 @@
           try { window.parent.postMessage({ type: 'GAME_SCORE', score: score }, '*'); } catch (e) {}
           render();
           if (matched.size === picked.length) {
-            document.getElementById('msg').textContent = '🎉 全部配对通关！可以点击下方按钮继续刷题啦';
+            document.getElementById('msg').textContent = '🎉 全部配对通关！成绩已自动保存，即将开启下一轮刷题…';
+            try {
+              window.parent.postMessage({ type: 'GAME_COMPLETE', gameKey: 'builtin_idiom_match', score: score }, '*');
+            } catch (e) {}
           }
         };
         rc.appendChild(b);

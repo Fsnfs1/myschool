@@ -24,7 +24,7 @@
     .mono-negative { border-color: rgba(251, 191, 36, 0.85) !important; box-shadow: 0 0 24px rgba(245, 158, 11, 0.32) !important; }
     .mono-neutral  { border-color: rgba(56, 189, 248, 0.55) !important; }
   </style>
-  <script src="lang_toggle.js"></script>
+  <script src="lang_toggle.js?v=20261209m"></script>
 </head>
 <body>
   <div id="wrap">
@@ -230,6 +230,13 @@
     // 4. GAME STATE & ANIMATED BOUNCE LOGIC
     // =========================================================================
     let lvIdx = 0, score = 0, firstHit = 0, roundPicked = false, qLocked = false, solved = false, cleanRun = true, shakeAmt = 0;
+    const TARGET_CLEARS = Math.min(3, LEVELS.length);
+    const GAME_KEY = "division_catapult";
+    function persistProgress() {
+      if (window.AQSGameBridge) {
+        window.AQSGameBridge.saveProgress(GAME_KEY, { lvIdx, score, firstHit });
+      }
+    }
     let qVal = 5, animShot = null;
     const SCALE_UNIT = 15.0; // maps 0..dividend*1.2 onto x=-8..+8
 
@@ -246,7 +253,7 @@
       else { reactionLight.color.setHex(0x38bdf8); reactionLight.intensity = 1.9; }
     }
 
-    function updateStats() { $("stat-pill").textContent = `戰役 ${lvIdx + 1}/${LEVELS.length} ｜ 得分 ${score} ｜ 一次命中 ${firstHit}`; }
+    function updateStats() { $("stat-pill").textContent = `戰役 ${Math.min(lvIdx + 1, TARGET_CLEARS)}/${TARGET_CLEARS} ｜ 得分 ${score} ｜ 一次命中 ${firstHit}`; }
 
     function loadLevel(idx) {
       lvIdx = idx; roundPicked = false; qLocked = false; solved = false; cleanRun = true; animShot = null; orb.visible = false;
@@ -347,16 +354,48 @@
         if (cleanRun) firstHit++;
         score += cleanRun ? 25 : 15;
         updateStats(); sfxWin();
+        const isLast = lvIdx >= TARGET_CLEARS - 1;
         fortCrystal.material = makeCelMat(0x10b981, 0xfef08a, 1.6, 1.0);
         spawnBurst(fortCrystal.position.clone().add(fortressGrp.position), 0x34d399, 0xfbbf24);
-        $("rem-wrap").classList.add("hidden"); $("btn-next").classList.remove("hidden");
+        $("rem-wrap").classList.add("hidden");
+        $("btn-next").textContent = isLast ? "🏆 3 關堡壘全部攻克！保存並進入下一輪 →" : "進軍下一座堡壘 →";
+        $("btn-next").classList.remove("hidden");
         setMonologue("positive", lv.winMsg);
+        if (isLast && window.AQSGameBridge) {
+          setTimeout(() => {
+            window.AQSGameBridge.reportComplete(GAME_KEY, {
+              score,
+              totalLevels: TARGET_CLEARS,
+              clearedLevels: TARGET_CLEARS,
+              message: `已完成 ${TARGET_CLEARS} 座除法堡壘攻克！得分 ${score} 分，一次命中 ${firstHit} 次！`,
+            });
+          }, 900);
+        } else {
+          if (window.AQSGameBridge) {
+            window.AQSGameBridge.saveProgress(GAME_KEY, { lvIdx: lvIdx + 1, score, firstHit });
+          }
+        }
       } else {
         sfxWarn(); cleanRun = false;
         setMonologue("negative", `餘數還差一點點喔！心算減一下：${lv.dividend} － ${lv.divisor * qVal} ＝ ？一定比除數 ${lv.divisor} 小喔！`);
       }
     });
-    $("btn-next").addEventListener("click", () => { sfxClick(); loadLevel((lvIdx + 1) % LEVELS.length); });
+    $("btn-next").addEventListener("click", () => {
+      sfxClick();
+      if (lvIdx >= TARGET_CLEARS - 1) {
+        if (window.AQSGameBridge) {
+          window.AQSGameBridge.reportComplete(GAME_KEY, {
+            score,
+            totalLevels: TARGET_CLEARS,
+            clearedLevels: TARGET_CLEARS,
+            message: `已完成 ${TARGET_CLEARS} 座除法堡壘攻克！得分 ${score} 分！`,
+          });
+        }
+        return;
+      }
+      loadLevel(lvIdx + 1);
+      persistProgress();
+    });
 
     // Camera + Loop
     let camYaw = 0.0, camPitch = 0.36, camDist = 17.5, dragging = false, lx = 0, ly = 0;
@@ -428,7 +467,17 @@
       sfxClick();
     });
 
-    window.addEventListener("load", () => { resize(); loadLevel(0); requestAnimationFrame(animate); });
+    window.addEventListener("load", () => {
+      resize();
+      const saved = window.AQSGameBridge && window.AQSGameBridge.loadProgress(GAME_KEY);
+      if (saved) {
+        score = Number(saved.score) || 0;
+        firstHit = Number(saved.firstHit) || 0;
+        lvIdx = Math.max(0, Math.min(LEVELS.length - 1, Number(saved.lvIdx) || 0));
+      }
+      loadLevel(lvIdx);
+      requestAnimationFrame(animate);
+    });
   })();
   </script>
 </body>

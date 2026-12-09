@@ -1,19 +1,19 @@
 {
-  "totalQuestions": 4014,
+  "totalQuestions": 3762,
   "v3Count": 3540,
   "v4Count": 505,
-  "rubricBankCount": 609,
+  "rubricBankCount": 589,
   "shardsCount": 15,
   "missingImagesCount": 0,
   "missingImagesSample": [],
-  "triageTotalWithRefImages": 255,
+  "triageTotalWithRefImages": 254,
   "triageCountsAll": {
-    "text_converted": 104,
+    "text_converted": 103,
     "photo_or_self_eval": 10,
     "jsxgraph_geometry": 184
   },
   "triageCountsWithRefImages": {
-    "text_converted": 104,
+    "text_converted": 103,
     "photo_or_self_eval": 10,
     "jsxgraph_geometry": 141
   }

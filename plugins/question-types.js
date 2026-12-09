@@ -24,6 +24,14 @@
       .replace(/"/g, '&quot;');
   }
 
+  function applyInlineDocxMarkers(escapedHtml) {
+    let s = String(escapedHtml || '');
+    s = s.replace(/\[\[wavy\]\]([\s\S]*?)\[\[\/wavy\]\]/g, '<u class="q-wavy">$1</u>');
+    s = s.replace(/\[\[uline\]\]([\s\S]*?)\[\[\/uline\]\]/g, '<u class="q-uline">$1</u>');
+    s = s.replace(/\[\[dot\]\]([\s\S]*?)\[\[\/dot\]\]/g, '<span class="q-em-dot">$1</span>');
+    return s;
+  }
+
   function formatRichText(text, options) {
     const opts = options || {};
     let s = escapeHtml(text || '');
@@ -33,6 +41,8 @@
     });
     // Convert markdown bold **...**
     s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    // Convert recovered .docx rich-text markers (wavy underline, single underline, emphasis dots)
+    s = applyInlineDocxMarkers(s);
     // For matching_pool, replace blank underlines / empty parentheses with interactive numbered slot badges
     if (opts.numberBlanks && opts.slotIds && opts.slotIds.length > 0) {
       let blankIdx = 0;
@@ -762,12 +772,864 @@
     };
   }
 
+  // ===========================================================================
+  // 4b. Structured Subjective Helpers (inline blanks, interactive passage underline, inline choices)
+  // ===========================================================================
+  const SUBQ_LINE_RE = /^\s*([（(][1-9一二三四五六七八九][）)]|\d{1,3}[\.．、]|[①②③④⑤⑥⑦⑧⑨])/;
+  const QUOTED_LINE_SYM_RE = /[“"'「]\s*(?:\[\[(?:wavy|uline)\]\][\s\S]*?\[\[\/(?:wavy|uline)\]\]|[_＿—─～~]+)\s*[”"'」]/g;
+  const REAL_SUBJ_BLANK_RE = /_{2,}|＿{2,}|（\s*）|\(\s*\)/g;
+  const INLINE_CHOICE_RE = /[（(]([^）()\n]{1,12}[\s/、]+[^）()\n]{1,12})[）)]|〔([^〕\n]{1,20})〕/g;
+  const PASSAGE_SKIP_RE = /完成练习|回答问题|完成下面|阅读下面|阅读短文|阅读理解|课内阅读|课外阅读|习作片段|用[“"']?[_＿～~波浪横直]/;
+
+  function isSubqLine(line) {
+    const t = String(line || '').trim();
+    const m = t.match(SUBQ_LINE_RE);
+    if (!m) return false;
+    // Circled numbers ①②③ on long narrative paragraphs are paragraph indices, not sub-questions
+    if ('①②③④⑤⑥⑦⑧⑨'.indexOf(m[1]) >= 0 && t.length > 25 && !/[？?]|_{2,}|画出|填空|写一写|说说|回答/.test(t)) {
+      return false;
+    }
+    return true;
+  }
+
+  function normCnHighlight(s) {
+    return String(s || '').replace(/[\s\u3000\[\]a-zA-Z0-9/，。！？；：、""''（）()《》【】…—\-·①②③④⑤⑥⑦⑧⑨]/g, '');
+  }
+
+  function computeCharOverlapF1(userNorm, targetNorm) {
+    if (!userNorm || !targetNorm) return 0;
+    if (userNorm === targetNorm) return 1;
+    // Longest common subsequence / multiset overlap + substring bonus
+    const uCounts = {};
+    for (let i = 0; i < userNorm.length; i++) {
+      const ch = userNorm[i];
+      uCounts[ch] = (uCounts[ch] || 0) + 1;
+    }
+    let common = 0;
+    for (let j = 0; j < targetNorm.length; j++) {
+      const ch = targetNorm[j];
+      if (uCounts[ch] > 0) {
+        common++;
+        uCounts[ch]--;
+      }
+    }
+    const prec = common / userNorm.length;
+    const rec = common / targetNorm.length;
+    if (prec + rec === 0) return 0;
+    return (2 * prec * rec) / (prec + rec);
+  }
+
+  function gradeHighlightTasks(tasks, structuredItems) {
+    const autoTasks = (tasks || []).filter(function (t) {
+      return Array.isArray(t.expected_spans) && t.expected_spans.length > 0;
+    });
+    if (autoTasks.length === 0) return null;
+
+    const itemById = {};
+    (structuredItems || []).forEach(function (it) {
+      if (it && it.id) itemById[it.id] = String(it.value || '').trim();
+    });
+
+    const details = [];
+    let scoreSum = 0;
+    let allCorrect = true;
+
+    autoTasks.forEach(function (t) {
+      const userRaw = itemById[t.id] || '';
+      const userNorm = normCnHighlight(userRaw);
+      const expected = t.expected_spans || [];
+      const mode = t.match_mode || 'all';
+
+      if (!userNorm) {
+        allCorrect = false;
+        details.push({
+          id: t.id,
+          isCorrect: false,
+          score: 0,
+          userText: '',
+          expectedSpans: expected,
+          reason: '尚未在文中划线',
+        });
+        return;
+      }
+
+      let bestF1 = 0;
+      if (mode === 'any_one') {
+        expected.forEach(function (sp) {
+          const en = normCnHighlight(sp);
+          const f1 = computeCharOverlapF1(userNorm, en);
+          if (f1 > bestF1) bestF1 = f1;
+        });
+        // Also check against combined spans in case student underlined all of them
+        const combF1 = computeCharOverlapF1(userNorm, normCnHighlight(expected.join('')));
+        if (combF1 > bestF1) bestF1 = combF1;
+      } else {
+        const combNorm = normCnHighlight(expected.join(''));
+        bestF1 = computeCharOverlapF1(userNorm, combNorm);
+        // If multiple spans exist, also check max single-span F1 if user got >= 0.85 on a long target
+        if (expected.length === 1) {
+          const singleF1 = computeCharOverlapF1(userNorm, normCnHighlight(expected[0]));
+          if (singleF1 > bestF1) bestF1 = singleF1;
+        }
+      }
+
+      const threshold = mode === 'any_one' ? 0.70 : 0.75;
+      const ok = bestF1 >= threshold;
+      const sc = ok ? 100 : Math.round(bestF1 * 100);
+      if (!ok) allCorrect = false;
+      scoreSum += sc;
+      details.push({
+        id: t.id,
+        isCorrect: ok,
+        score: sc,
+        overlapPct: Math.round(bestF1 * 100),
+        userText: userRaw,
+        expectedSpans: expected,
+        reason: ok
+          ? '划线匹配度 ' + Math.round(bestF1 * 100) + '%，判定正确'
+          : '划线匹配度 ' + Math.round(bestF1 * 100) + '%，与参考句有偏差',
+      });
+    });
+
+    const avgScore = Math.round(scoreSum / autoTasks.length);
+    return {
+      isCorrect: allCorrect,
+      score: avgScore,
+      details: details,
+    };
+  }
+
+  function inferSubjectiveSpecFallback(q) {
+    const stem = String(q.stem || '');
+    const masked = stem.replace(QUOTED_LINE_SYM_RE, '“【划线】”');
+    const blanks = masked.match(REAL_SUBJ_BLANK_RE) || [];
+    const lines = stem.split('\n');
+    const subqs = lines.filter(function (l) { return SUBQ_LINE_RE.test(l); });
+    const hasModify = stem.indexOf('修改符号') >= 0;
+    const isStruct = blanks.length > 0 || subqs.length >= 2;
+    return {
+      mode: isStruct ? 'structured' : 'open_text',
+      has_highlight_task: false,
+      highlight_tasks: [],
+      has_inline_choices: false,
+      inline_choice_count: 0,
+      strike_mode: 'select',
+      blank_count: blanks.length,
+      subq_count: subqs.length,
+      has_modify_symbol: hasModify,
+    };
+  }
+
+  function splitPassageIntoSegments(rawLine) {
+    // Split a passage line into tappable clause/sentence segments while preserving [[wavy]]/[[uline]]/[[dot]] tags
+    const parts = [];
+    let buf = '';
+    let i = 0;
+    let activeTag = null;
+    const punctSet = '。！？；，…';
+
+    while (i < rawLine.length) {
+      // Check for opening tag [[wavy]], [[uline]], [[dot]]
+      const openM = rawLine.slice(i).match(/^\[\[(wavy|uline|dot)\]\]/);
+      if (openM) {
+        activeTag = openM[1];
+        buf += openM[0];
+        i += openM[0].length;
+        continue;
+      }
+      // Check for closing tag
+      const closeM = rawLine.slice(i).match(/^\[\[\/(wavy|uline|dot)\]\]/);
+      if (closeM) {
+        activeTag = null;
+        buf += closeM[0];
+        i += closeM[0].length;
+        continue;
+      }
+
+      const ch = rawLine[i];
+      buf += ch;
+      i++;
+
+      // Break after clause/sentence punctuation (consume trailing quotes/ellipsis)
+      if (punctSet.indexOf(ch) >= 0) {
+        while (i < rawLine.length && '”"\'’」』）)…！？。'.indexOf(rawLine[i]) >= 0) {
+          buf += rawLine[i];
+          i++;
+        }
+        // Close & reopen active formatting tag cleanly across segment boundaries
+        if (activeTag) {
+          parts.push(buf + '[[/' + activeTag + ']]');
+          buf = '[[' + activeTag + ']]';
+        } else {
+          parts.push(buf);
+          buf = '';
+        }
+      }
+    }
+    if (buf && buf !== ('[[' + activeTag + ']]')) {
+      parts.push(activeTag ? buf + '[[/' + activeTag + ']]' : buf);
+    }
+    return parts.filter(function (p) {
+      return p.replace(/\[\[\/?(?:wavy|uline|dot)\]\]/g, '').trim().length > 0;
+    });
+  }
+
+  function stripDocxMarkers(s) {
+    return String(s || '').replace(/\[\[\/?(?:wavy|uline|dot)\]\]/g, '');
+  }
+
+  function formatStructuredSubjectiveText(items) {
+    return (items || [])
+      .filter(function (it) { return String(it.value || '').trim().length > 0; })
+      .map(function (it) { return '【' + it.id + '】' + String(it.value).trim(); })
+      .join('\n');
+  }
+
+  function renderStructuredSubjective(q, container, ctx, spec) {
+    const hdr = document.createElement('div');
+    hdr.className = 'q-stem-box';
+    const kpBadges = (q.knowledge_points || []).slice(0, 3).map(function (kp) {
+      return '<span class="q-kp-tag">' + escapeHtml(kp) + '</span>';
+    }).join('');
+
+    const metaHtml =
+      '<div class="q-meta-row">' +
+        '<span class="q-id-pill">' + escapeHtml(q.question_id) + '</span>' +
+        '<span class="q-diff-pill">' + escapeHtml(q.difficulty) + '</span>' +
+        '<span class="q-type-pill">' + escapeHtml(q.std_type) + '</span>' +
+        kpBadges +
+      '</div>';
+
+    const highlightTasks = Array.isArray(spec.highlight_tasks) ? spec.highlight_tasks : [];
+    const hasHighlight = highlightTasks.length > 0;
+    const hasInlineChoices = Boolean(spec.has_inline_choices);
+    const strikeMode = spec.strike_mode || 'select';
+
+    // State maps
+    let activeTaskId = hasHighlight ? highlightTasks[0].id : null;
+    const hlSelections = {}; // taskId -> Set of segment indices
+    const hlHistory = []; // undo stack: { taskId, segIdx, action: 'add'|'remove' }
+    highlightTasks.forEach(function (t) { hlSelections[t.id] = new Set(); });
+    const segmentTexts = []; // segIdx -> plain text
+    const blankEntries = []; // { id, subq, el }
+    const choiceEntries = []; // { id, subq, value, btns }
+    const subqBoxEntries = []; // { id, subq, el }
+    let extraNoteVal = '';
+    let driveFileId = '';
+    let uploadedPreview = '';
+    let changeCount = 0;
+    let undoCount = 0;
+    let isLocked = false;
+
+    const lines = String(q.stem || '').split('\n');
+    // Identify which lines are selectable passage lines for highlighting
+    const passageLineIndices = new Set();
+    if (hasHighlight) {
+      lines.forEach(function (line, idx) {
+        const trimmed = line.trim();
+        if (!trimmed) return;
+        if (isSubqLine(trimmed)) return;
+        if (trimmed.indexOf('![') >= 0) return;
+        if (trimmed.length <= 16) return;
+        if (PASSAGE_SKIP_RE.test(trimmed)) return;
+        passageLineIndices.add(idx);
+      });
+      // Fallback: if no narrative paragraph detected, allow any non-subq line > 12 chars
+      if (passageLineIndices.size === 0) {
+        lines.forEach(function (line, idx) {
+          const trimmed = line.trim();
+          if (trimmed.length > 12 && trimmed.indexOf('![') === -1 && !isSubqLine(trimmed)) {
+            passageLineIndices.add(idx);
+          }
+        });
+      }
+    }
+
+    // Group lines by sub-question to know which sub-questions have NO blanks/choices/highlight-only
+    const lineMeta = [];
+    let curSubq = '';
+    lines.forEach(function (line, idx) {
+      const isSq = isSubqLine(line);
+      if (isSq) {
+        const m = line.trim().match(SUBQ_LINE_RE);
+        if (m) curSubq = m[1].trim();
+      }
+      lineMeta.push({ idx: idx, line: line, subq: curSubq, isSubqStart: isSq });
+    });
+
+    // Track per-subq counters
+    const subqBlankCount = {};
+    let globalBlankIdx = 0;
+    let globalChoiceIdx = 0;
+    const subqHasInteractive = {}; // subq -> boolean
+
+    function transformLineToHtml(line, subq, isPassageLine) {
+      // Handle markdown images directly
+      if (/!\[[^\]]*\]\([^)]+\)/.test(line) && line.replace(/!\[[^\]]*\]\([^)]+\)/g, '').trim() === '') {
+        return formatRichText(line);
+      }
+
+      // 1. Protect quoted line symbols like “________” or “[[wavy]]～～～[[/wavy]]”
+      const protectedTokens = [];
+      let work = line.replace(QUOTED_LINE_SYM_RE, function (m) {
+        const tok = '@@QSYM' + protectedTokens.length + '@@';
+        protectedTokens.push(applyInlineDocxMarkers(escapeHtml(m)));
+        return tok;
+      });
+
+      // 2. Replace inline choice parens (when enabled) with token placeholders
+      const choiceTokens = [];
+      if (hasInlineChoices) {
+        work = work.replace(INLINE_CHOICE_RE, function (m, g1, g2) {
+          const inner = (g1 || g2 || '').trim();
+          const parts = inner.split(/[\s/、，,]+/).filter(Boolean);
+          if (parts.length < 2 || parts.length > 4 || parts.some(function (p) { return p.length > 8; })) {
+            return m;
+          }
+          globalChoiceIdx++;
+          const cid = (subq ? subq + '-' : '') + '选' + globalChoiceIdx;
+          if (subq) subqHasInteractive[subq] = true;
+          const tok = '@@CHOICE' + choiceTokens.length + '@@';
+          choiceTokens.push({ id: cid, subq: subq, parts: parts });
+          return tok;
+        });
+      }
+
+      // 3. Replace real blanks with inline input token placeholders
+      const blankTokens = [];
+      work = work.replace(REAL_SUBJ_BLANK_RE, function (m) {
+        let bid = '';
+        if (subq) {
+          subqBlankCount[subq] = (subqBlankCount[subq] || 0) + 1;
+          bid = subq + '-空' + subqBlankCount[subq];
+          subqHasInteractive[subq] = true;
+        } else {
+          globalBlankIdx++;
+          bid = '空' + globalBlankIdx;
+        }
+        const rawLen = m.replace(/[（）()]/g, '').length;
+        const widthCh = Math.min(26, Math.max(8, rawLen + 2));
+        const tok = '@@BLANK' + blankTokens.length + '@@';
+        blankTokens.push({ id: bid, subq: subq, widthCh: widthCh, isParen: m[0] === '（' || m[0] === '(' });
+        return tok;
+      });
+
+      // 4. Convert either as clickable passage segments OR normal rich text
+      let html = '';
+      if (isPassageLine && hasHighlight) {
+        const segs = splitPassageIntoSegments(work);
+        html = segs.map(function (seg) {
+          const segIdx = segmentTexts.length;
+          // Plain text for recording (remove tokens & markers)
+          const cleanSeg = stripDocxMarkers(seg).replace(/@@(?:QSYM|CHOICE|BLANK)\d+@@/g, '');
+          segmentTexts.push(cleanSeg);
+          const segHtml = applyInlineDocxMarkers(escapeHtml(seg));
+          return '<span class="q-hl-seg" data-seg-idx="' + segIdx + '">' + segHtml + '</span>';
+        }).join('');
+      } else {
+        html = formatRichText(work);
+      }
+
+      // 5. Restore protected quoted symbols
+      html = html.replace(/@@QSYM(\d+)@@/g, function (_m, i) {
+        return protectedTokens[Number(i)] || '';
+      });
+
+      // 6. Restore inline choice pill groups
+      html = html.replace(/@@CHOICE(\d+)@@/g, function (_m, i) {
+        const c = choiceTokens[Number(i)];
+        if (!c) return '';
+        const btnsHtml = c.parts.map(function (p) {
+          return '<button type="button" class="q-inline-choice-btn" data-choice-id="' + escapeHtml(c.id) + '" data-val="' + escapeHtml(p) + '">' + escapeHtml(p) + '</button>';
+        }).join('<span class="q-choice-sep">/</span>');
+        return '<span class="q-inline-choice-group" data-choice-group="' + escapeHtml(c.id) + '" data-subq="' + escapeHtml(c.subq) + '">（' + btnsHtml + '）</span>';
+      });
+
+      // 7. Restore inline blank inputs
+      html = html.replace(/@@BLANK(\d+)@@/g, function (_m, i) {
+        const b = blankTokens[Number(i)];
+        if (!b) return '';
+        const inp =
+          '<input type="text" class="q-inline-blank-input" data-blank-id="' + escapeHtml(b.id) +
+          '" data-subq="' + escapeHtml(b.subq) +
+          '" placeholder="' + escapeHtml(b.id) +
+          '" style="width:' + b.widthCh + 'ch" autocomplete="off" />';
+        return b.isParen ? '（' + inp + '）' : inp;
+      });
+
+      return html;
+    }
+
+    // Build stem lines HTML first
+    const renderedLines = lineMeta.map(function (lm) {
+      const isP = passageLineIndices.has(lm.idx);
+      return {
+        lm: lm,
+        html: transformLineToHtml(lm.line, lm.subq, isP),
+        isPassage: isP,
+      };
+    });
+
+    // Determine which sub-questions need a dedicated open textarea right after their last line
+    const highlightSubqSet = new Set(highlightTasks.map(function (t) { return t.subq; }).filter(Boolean));
+    const subqLastLineIdx = {};
+    const subqTextAgg = {};
+    lineMeta.forEach(function (lm) {
+      if (lm.subq) {
+        subqLastLineIdx[lm.subq] = lm.idx;
+        subqTextAgg[lm.subq] = (subqTextAgg[lm.subq] || '') + ' ' + lm.line;
+      }
+    });
+    const openSubqAfterLine = {};
+    Object.keys(subqLastLineIdx).forEach(function (sq) {
+      if (subqHasInteractive[sq]) return; // already has inline blanks or choices
+      const agg = subqTextAgg[sq] || '';
+      // If this subq is purely an instruction to highlight in the passage, no extra textarea needed
+      if (highlightSubqSet.has(sq) && !/[？?]|说说|写一写|谈谈|理由|体会|感受|为什么|怎么|修改/.test(agg)) {
+        return;
+      }
+      // If this subq is purely an instruction to tick/strike choices in the passage above, skip extra textarea
+      if (hasInlineChoices && /划去|划掉|画去|括号[里内]?.*(?:读音|词语)|用[“"]?[√/\\／][”"]?/.test(agg) && !/[？?]|写一写|说说|仿写|理由/.test(agg)) {
+        return;
+      }
+      openSubqAfterLine[subqLastLineIdx[sq]] = sq;
+    });
+
+    // Assemble stem HTML with highlight toolbar + lines + per-subquestion textareas
+    let hlToolbarHtml = '';
+    if (hasHighlight) {
+      const penBtns = highlightTasks.map(function (t, i) {
+        const icon = t.style === 'wavy' ? '〰️' : '🖍️';
+        const styleName = t.style === 'wavy' ? '波浪线' : '直线';
+        return (
+          '<button type="button" class="q-hl-pen-btn' + (i === 0 ? ' active' : '') +
+          '" data-task-id="' + escapeHtml(t.id) + '" data-style="' + escapeHtml(t.style) + '">' +
+          icon + ' ' + escapeHtml(t.id) + '（' + styleName + '）</button>'
+        );
+      }).join('');
+      hlToolbarHtml =
+        '<div class="q-hl-toolbar">' +
+          '<div class="q-hl-pens">' + penBtns + '</div>' +
+          '<button type="button" class="btn-secondary btn-sm q-hl-undo-btn" disabled>↩ 撤销一步</button>' +
+          '<button type="button" class="btn-secondary btn-sm q-hl-clear-btn">清空划线</button>' +
+          '<span class="q-hl-tip">👆 直接点击文中句子画线，点多可再点取消或点「撤销一步」，提交后当场机判</span>' +
+        '</div>';
+    }
+
+    let choiceTipHtml = '';
+    if (hasInlineChoices) {
+      choiceTipHtml =
+        '<div class="q-choice-tip">' +
+        (strikeMode === 'strike'
+          ? '👆 提示：点击文中括号内【正确的】词语/读音，系统会自动划去另一项并记录'
+          : '👆 提示：直接点击文中括号内的词语/读音即可选择并记录') +
+        '</div>';
+    }
+
+    let stemBodyHtml = '';
+    renderedLines.forEach(function (rl) {
+      stemBodyHtml += '<div class="q-stem-line' + (rl.isPassage ? ' q-passage-line' : '') + '">' + rl.html + '</div>';
+      const sq = openSubqAfterLine[rl.lm.idx];
+      if (sq) {
+        stemBodyHtml +=
+          '<div class="q-subq-box">' +
+            '<label class="q-subq-label">✏️ 【' + escapeHtml(sq) + ' 作答】</label>' +
+            '<textarea class="q-subq-textarea" data-subq-box-id="' + escapeHtml(sq) + '-作答" data-subq="' + escapeHtml(sq) + '" rows="2" placeholder="请在此输入第 ' + escapeHtml(sq) + ' 题答案..."></textarea>' +
+          '</div>';
+      }
+    });
+
+    hdr.innerHTML =
+      metaHtml +
+      hlToolbarHtml +
+      choiceTipHtml +
+      '<div class="q-stem-text q-stem-interactive">' + stemBodyHtml + '</div>' +
+      (q.requirements ? '<div class="q-req-box">' + formatRichText(q.requirements) + '</div>' : '');
+
+    // Standalone extra media_files
+    const extraImgs = (q.media_files || []).filter(function (imgPath) {
+      return String(q.stem || '').indexOf(imgPath) === -1 &&
+        (!q.ref_images || q.ref_images.indexOf(imgPath) === -1);
+    });
+    if (extraImgs.length > 0) {
+      const mediaDiv = document.createElement('div');
+      mediaDiv.className = 'q-extra-media';
+      mediaDiv.innerHTML = extraImgs.map(function (src) {
+        return '<div class="q-img-wrap"><img src="' + escapeHtml(src) + '" alt="题目配图" loading="lazy" /></div>';
+      }).join('');
+      hdr.appendChild(mediaDiv);
+    }
+
+    container.appendChild(hdr);
+
+    // Compact footer panel: highlight live preview + progress count + optional photo upload
+    const subWrap = document.createElement('div');
+    subWrap.className = 'q-subj-wrap q-subj-structured-panel';
+    const bannerMsg = spec.pure_highlight_auto
+      ? '⚡ 划线交互机判题 · 点击文中句子画线，提交后算法当场判分（无需等待云端 AI 批改）'
+      : (hasHighlight
+        ? '⚡ 划线部分当场机判 · 其余填空按题号/空号分项记录，提交后由云端 AI 老师逐项批改'
+        : '主观分项作答 · 系统将按题号/空号分项记录，由云端 AI 老师逐项批改');
+    subWrap.innerHTML =
+      '<div class="q-subj-banner">' + bannerMsg + '</div>' +
+      (hasHighlight ? '<div class="q-hl-preview-box"></div>' : '') +
+      '<div class="q-subj-footer">' +
+        '<span class="q-word-count q-struct-progress">已作答 0 项</span>' +
+        '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">' +
+          '<button type="button" class="btn-secondary btn-sm q-extra-note-toggle">+ 补充说明（可选）</button>' +
+          '<label class="btn-secondary btn-sm q-photo-label">' +
+            '📷 手写拍照上传（通道 2，可选）' +
+            '<input type="file" accept="image/*" class="q-photo-input" hidden />' +
+          '</label>' +
+        '</div>' +
+      '</div>' +
+      '<textarea class="q-subj-textarea q-extra-note-input hidden" rows="2" placeholder="如有需要补充的步骤或说明，可写在这里（可选）..."></textarea>' +
+      '<div class="q-photo-status"></div>';
+
+    container.appendChild(subWrap);
+
+    // Wire up interactive elements
+    const hlPreviewBox = subWrap.querySelector('.q-hl-preview-box');
+    const progressEl = subWrap.querySelector('.q-struct-progress');
+    const extraToggleBtn = subWrap.querySelector('.q-extra-note-toggle');
+    const extraNoteEl = subWrap.querySelector('.q-extra-note-input');
+    const fileInput = subWrap.querySelector('.q-photo-input');
+    const photoStatus = subWrap.querySelector('.q-photo-status');
+
+    // Collect references to inline blanks, inline choices, subq textareas
+    hdr.querySelectorAll('.q-inline-blank-input').forEach(function (inp) {
+      blankEntries.push({
+        id: inp.getAttribute('data-blank-id'),
+        subq: inp.getAttribute('data-subq') || '',
+        el: inp,
+      });
+    });
+
+    hdr.querySelectorAll('.q-inline-choice-group').forEach(function (grp) {
+      const cid = grp.getAttribute('data-choice-group');
+      const subq = grp.getAttribute('data-subq') || '';
+      const btns = Array.from(grp.querySelectorAll('.q-inline-choice-btn'));
+      choiceEntries.push({ id: cid, subq: subq, value: '', btns: btns });
+    });
+
+    hdr.querySelectorAll('.q-subq-textarea').forEach(function (ta) {
+      subqBoxEntries.push({
+        id: ta.getAttribute('data-subq-box-id'),
+        subq: ta.getAttribute('data-subq') || '',
+        el: ta,
+      });
+    });
+
+    function getHighlightText(taskId) {
+      const set = hlSelections[taskId];
+      if (!set || set.size === 0) return '';
+      const indices = Array.from(set).sort(function (a, b) { return a - b; });
+      const chunks = [];
+      let cur = '';
+      let prev = -99;
+      indices.forEach(function (idx) {
+        if (idx === prev + 1) {
+          cur += segmentTexts[idx] || '';
+        } else {
+          if (cur) chunks.push(cur);
+          cur = segmentTexts[idx] || '';
+        }
+        prev = idx;
+      });
+      if (cur) chunks.push(cur);
+      return chunks.join('；');
+    }
+
+    function collectStructuredItems() {
+      const items = [];
+      highlightTasks.forEach(function (t) {
+        items.push({ id: t.id, subq: t.subq || '', kind: 'highlight', value: getHighlightText(t.id) });
+      });
+      choiceEntries.forEach(function (c) {
+        items.push({ id: c.id, subq: c.subq || '', kind: 'choice', value: c.value || '' });
+      });
+      blankEntries.forEach(function (b) {
+        items.push({ id: b.id, subq: b.subq || '', kind: 'blank', value: b.el.value.trim() });
+      });
+      subqBoxEntries.forEach(function (s) {
+        items.push({ id: s.id, subq: s.subq || '', kind: 'subq_text', value: s.el.value.trim() });
+      });
+      if (extraNoteVal.trim()) {
+        items.push({ id: '补充说明', subq: '', kind: 'note', value: extraNoteVal.trim() });
+      }
+      return items;
+    }
+
+    function buildAnswerPayload() {
+      const items = collectStructuredItems();
+      const text = formatStructuredSubjectiveText(items);
+      return {
+        text: text,
+        structured: items,
+        drive_file_id: driveFileId,
+        hasPhoto: Boolean(driveFileId || uploadedPreview),
+        changeCount: changeCount,
+        undoCount: undoCount,
+      };
+    }
+
+    function refreshSummaryUI() {
+      const items = collectStructuredItems();
+      const totalItems = highlightTasks.length + choiceEntries.length + blankEntries.length + subqBoxEntries.length;
+      const filledItems = items.filter(function (it) {
+        return it.kind !== 'note' && String(it.value || '').trim().length > 0;
+      }).length;
+      if (progressEl) {
+        progressEl.textContent = '已作答 ' + filledItems + ' / ' + totalItems + ' 项';
+      }
+      if (hlPreviewBox && hasHighlight) {
+        hlPreviewBox.innerHTML = highlightTasks.map(function (t) {
+          const val = getHighlightText(t.id);
+          return (
+            '<div class="q-hl-preview-row">' +
+              '<span class="q-hl-preview-tag">' + escapeHtml(t.id) + '</span>' +
+              '<span class="q-hl-preview-val">' +
+                (val ? escapeHtml(val) : '<em>尚未划线，请点击上方短文中的句子</em>') +
+              '</span>' +
+            '</div>'
+          );
+        }).join('');
+      }
+      if (ctx && typeof ctx.onAnswerChange === 'function') {
+        ctx.onAnswerChange(buildAnswerPayload());
+      }
+    }
+
+    // Highlight pen switching & clearing
+    if (hasHighlight) {
+      const penBtns = Array.from(hdr.querySelectorAll('.q-hl-pen-btn'));
+      penBtns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (isLocked) return;
+          activeTaskId = btn.getAttribute('data-task-id');
+          penBtns.forEach(function (b) {
+            b.classList.toggle('active', b.getAttribute('data-task-id') === activeTaskId);
+          });
+        });
+      });
+
+      const undoBtn = hdr.querySelector('.q-hl-undo-btn');
+      const clearBtn = hdr.querySelector('.q-hl-clear-btn');
+
+      function syncUndoBtn() {
+        if (undoBtn) undoBtn.disabled = isLocked || hlHistory.length === 0;
+      }
+
+      if (undoBtn) {
+        undoBtn.addEventListener('click', function () {
+          if (isLocked || hlHistory.length === 0) return;
+          const last = hlHistory.pop();
+          if (last && hlSelections[last.taskId]) {
+            if (last.action === 'add') {
+              hlSelections[last.taskId].delete(last.segIdx);
+            } else {
+              hlSelections[last.taskId].add(last.segIdx);
+            }
+          }
+          undoCount++;
+          updateHighlightClasses();
+          syncUndoBtn();
+          refreshSummaryUI();
+        });
+      }
+
+      if (clearBtn) {
+        clearBtn.addEventListener('click', function () {
+          if (isLocked || !activeTaskId) return;
+          hlSelections[activeTaskId].clear();
+          hlHistory.length = 0;
+          undoCount++;
+          changeCount++;
+          updateHighlightClasses();
+          syncUndoBtn();
+          refreshSummaryUI();
+        });
+      }
+
+      const taskStyleMap = {};
+      highlightTasks.forEach(function (t) { taskStyleMap[t.id] = t.style; });
+
+      function updateHighlightClasses() {
+        hdr.querySelectorAll('.q-hl-seg').forEach(function (segEl) {
+          const idx = Number(segEl.getAttribute('data-seg-idx'));
+          let matchedStyle = null;
+          for (let i = 0; i < highlightTasks.length; i++) {
+            const tid = highlightTasks[i].id;
+            if (hlSelections[tid] && hlSelections[tid].has(idx)) {
+              matchedStyle = taskStyleMap[tid] || 'underline';
+              break;
+            }
+          }
+          segEl.classList.toggle('hl-active', Boolean(matchedStyle));
+          segEl.classList.toggle('hl-underline', matchedStyle === 'underline');
+          segEl.classList.toggle('hl-wavy', matchedStyle === 'wavy');
+        });
+      }
+
+      hdr.querySelectorAll('.q-hl-seg').forEach(function (segEl) {
+        segEl.addEventListener('click', function () {
+          if (isLocked || !activeTaskId) return;
+          const idx = Number(segEl.getAttribute('data-seg-idx'));
+          const set = hlSelections[activeTaskId];
+          if (set.has(idx)) {
+            set.delete(idx);
+            hlHistory.push({ taskId: activeTaskId, segIdx: idx, action: 'remove' });
+          } else {
+            // Remove from other highlight tasks so styling stays unambiguous
+            Object.keys(hlSelections).forEach(function (tid) {
+              if (tid !== activeTaskId) hlSelections[tid].delete(idx);
+            });
+            set.add(idx);
+            hlHistory.push({ taskId: activeTaskId, segIdx: idx, action: 'add' });
+          }
+          changeCount++;
+          updateHighlightClasses();
+          syncUndoBtn();
+          refreshSummaryUI();
+        });
+      });
+    }
+
+    // Inline choice pills click handler
+    choiceEntries.forEach(function (entry) {
+      entry.btns.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          if (isLocked) return;
+          const val = btn.getAttribute('data-val');
+          if (entry.value && entry.value !== val) changeCount++;
+          entry.value = entry.value === val ? '' : val;
+          entry.btns.forEach(function (b) {
+            const isSel = entry.value && b.getAttribute('data-val') === entry.value;
+            const isOther = Boolean(entry.value) && !isSel;
+            b.classList.toggle('chosen', Boolean(isSel));
+            b.classList.toggle('struck', Boolean(isOther));
+          });
+          refreshSummaryUI();
+        });
+      });
+    });
+
+    // Inline blank input listeners
+    blankEntries.forEach(function (entry) {
+      entry.el.addEventListener('input', function () {
+        entry.el.classList.toggle('filled', entry.el.value.trim().length > 0);
+        refreshSummaryUI();
+      });
+    });
+
+    // Per-subquestion open textarea listeners
+    subqBoxEntries.forEach(function (entry) {
+      entry.el.addEventListener('input', function () {
+        refreshSummaryUI();
+      });
+    });
+
+    // Optional extra note toggle
+    if (extraToggleBtn && extraNoteEl) {
+      extraToggleBtn.addEventListener('click', function () {
+        extraNoteEl.classList.toggle('hidden');
+        if (!extraNoteEl.classList.contains('hidden')) extraNoteEl.focus();
+      });
+      extraNoteEl.addEventListener('input', function () {
+        extraNoteVal = extraNoteEl.value;
+        refreshSummaryUI();
+      });
+    }
+
+    // Channel 2 optional photo upload
+    fileInput.addEventListener('change', function (e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      photoStatus.textContent = '正在压缩图片并上传至通道 2...';
+      const reader = new FileReader();
+      reader.onload = function (ev) {
+        const img = new Image();
+        img.onload = async function () {
+          const canvas = document.createElement('canvas');
+          const maxW = 1024;
+          const scale = img.width > maxW ? maxW / img.width : 1;
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const c2d = canvas.getContext('2d');
+          c2d.drawImage(img, 0, 0, canvas.width, canvas.height);
+          const compressed = canvas.toDataURL('image/jpeg', 0.7);
+          uploadedPreview = compressed;
+
+          if (ctx && ctx.mockMode) {
+            driveFileId = 'MOCK_DRIVE_' + Date.now();
+            photoStatus.innerHTML = '✓ 已上传（Mock 模式）：<code>' + driveFileId + '</code>';
+          } else if (API && typeof API.uploadDrivePhoto === 'function') {
+            const res = await API.uploadDrivePhoto({
+              student: ctx && ctx.session ? ctx.session : { classID: '小学刷题系统', studentID: 'USER01' },
+              examId: (ctx && ctx.roundId) || 'round',
+              checkPoint: 'subjective',
+              photoType: 'solution',
+              qid: q.question_id,
+              imageBase64: compressed,
+            });
+            driveFileId = (res && (res.drive_file_id || res.fileId)) || 'QUEUED_PHOTO';
+            photoStatus.innerHTML = '✓ 已通过通道 2 上传，关联 ID：<code>' + escapeHtml(driveFileId) + '</code>';
+          }
+          refreshSummaryUI();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    refreshSummaryUI();
+    renderMath(container);
+
+    return {
+      getAnswer: buildAnswerPayload,
+      showReview: function (gradeResult) {
+        isLocked = true;
+        blankEntries.forEach(function (b) { b.el.disabled = true; });
+        subqBoxEntries.forEach(function (s) { s.el.disabled = true; });
+        if (extraNoteEl) extraNoteEl.disabled = true;
+        hdr.querySelectorAll('.q-inline-choice-btn, .q-hl-pen-btn, .q-hl-undo-btn, .q-hl-clear-btn').forEach(function (b) {
+          b.disabled = true;
+        });
+        // Visually annotate passage segments with green ✓ / red ✗ / expected reference underline
+        if (hasHighlight && gradeResult && gradeResult.highlightResult && Array.isArray(gradeResult.highlightResult.details)) {
+          const allExpectedNorms = [];
+          gradeResult.highlightResult.details.forEach(function (d) {
+            (d.expectedSpans || []).forEach(function (sp) {
+              const n = normCnHighlight(sp);
+              if (n.length >= 4) allExpectedNorms.push(n);
+            });
+          });
+          hdr.querySelectorAll('.q-hl-seg').forEach(function (segEl) {
+            const idx = Number(segEl.getAttribute('data-seg-idx'));
+            const segNorm = normCnHighlight(segmentTexts[idx] || '');
+            const isExpected = Boolean(segNorm && allExpectedNorms.some(function (en) {
+              return en.indexOf(segNorm) >= 0 || segNorm.indexOf(en) >= 0;
+            }));
+            const isSelected = segEl.classList.contains('hl-active');
+            segEl.classList.remove('hl-active', 'hl-underline', 'hl-wavy');
+            if (isSelected && isExpected) {
+              segEl.classList.add('hl-review-correct');
+            } else if (isSelected && !isExpected) {
+              segEl.classList.add('hl-review-wrong');
+            } else if (!isSelected && isExpected) {
+              segEl.classList.add('hl-review-expected');
+            }
+          });
+        }
+      },
+    };
+  }
+
   const llmSubjectiveHandler = {
     render: function (q, container, ctx) {
-      renderQuestionHeader(q, container);
-
       // Branch A: JSXGraph Interactive Geometry Board
       if (q.triage_tier === 'jsxgraph_geometry') {
+        renderQuestionHeader(q, container);
         const spec = q.geometry_spec || {
           mode: 'angle',
           boundingBox: [-6, 6, 6, -6],
@@ -919,15 +1781,27 @@
         };
       }
 
-      // Branch B: Free-text subjective + optional Channel-2 Drive photo upload
+      // Branch B: Structured Subjective (inline blanks, interactive underlining, inline choices, per-subq boxes)
+      const subjSpec = q.subjective_spec || inferSubjectiveSpecFallback(q);
+      if (subjSpec && subjSpec.mode === 'structured') {
+        return renderStructuredSubjective(q, container, ctx, subjSpec);
+      }
+
+      // Branch C: Open-ended single-response subjective + optional Channel-2 Drive photo upload
+      renderQuestionHeader(q, container);
       const subWrap = document.createElement('div');
       subWrap.className = 'q-subj-wrap';
       let textValue = '';
       let driveFileId = '';
       let uploadedPreview = '';
 
+      const modifyTip = subjSpec && subjSpec.has_modify_symbol
+        ? '<div class="q-choice-tip">💡 修改病句提示：请直接写出修改后的完整正确句子，或写明“把【错处】改为【正确】 / 删去【多余词】”。</div>'
+        : '';
+
       subWrap.innerHTML =
         '<div class="q-subj-banner">主观作答题 · 提交后客观部分当场放行，主观答案将由云端 AI 老师异步批改</div>' +
+        modifyTip +
         '<textarea class="q-subj-textarea" rows="5" placeholder="请在此输入你的解答步骤或作文内容..."></textarea>' +
         '<div class="q-subj-footer">' +
           '<span class="q-word-count">0 字</span>' +
@@ -1021,14 +1895,42 @@
         };
       }
 
-      const txt = userAnswer && typeof userAnswer === 'object' ? String(userAnswer.text || '').trim() : String(userAnswer || '').trim();
+      const structured = userAnswer && typeof userAnswer === 'object' && Array.isArray(userAnswer.structured)
+        ? userAnswer.structured
+        : null;
+      let txt = userAnswer && typeof userAnswer === 'object' ? String(userAnswer.text || '').trim() : String(userAnswer || '').trim();
+      if (!txt && structured) {
+        txt = formatStructuredSubjectiveText(structured);
+      }
       const fileId = userAnswer && typeof userAnswer === 'object' ? userAnswer.drive_file_id || '' : '';
+
+      // Instant frontend auto-grading for passage highlight tasks
+      const subjSpec = q.subjective_spec || null;
+      const hlTasks = (subjSpec && Array.isArray(subjSpec.highlight_tasks)) ? subjSpec.highlight_tasks : [];
+      const hlResult = hlTasks.length > 0 ? gradeHighlightTasks(hlTasks, structured || []) : null;
+
+      // Pure highlight question -> 100% instant frontend GRADED, zero backend AI calls!
+      if (subjSpec && subjSpec.pure_highlight_auto && hlResult) {
+        return {
+          isCorrect: hlResult.isCorrect,
+          score: hlResult.score,
+          status: 'GRADED',
+          highlightResult: hlResult,
+          answerText: txt,
+          structuredAnswers: structured,
+          undoCount: (userAnswer && userAnswer.undoCount) || 0,
+        };
+      }
+
       return {
         isCorrect: null,
         score: null,
         status: 'PENDING',
+        highlightResult: hlResult,
         answerText: txt,
+        structuredAnswers: structured,
         drive_file_id: fileId,
+        undoCount: (userAnswer && userAnswer.undoCount) || 0,
       };
     },
   };
@@ -1047,6 +1949,9 @@
   return {
     registerAll: registerAll,
     gradeGeometryState: gradeGeometryState,
+    gradeHighlightTasks: gradeHighlightTasks,
     tryMathEquivalent: tryMathEquivalent,
+    formatStructuredSubjectiveText: formatStructuredSubjectiveText,
+    formatRichText: formatRichText,
   };
 });

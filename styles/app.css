@@ -775,3 +775,301 @@ body {
   align-items: center;
   margin-top: 10px;
 }
+
+/* Recovered .docx Rich-Text Formatting (wavy underline, single underline, emphasis dots) */
+.q-wavy {
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: #ef4444;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.q-uline {
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-color: #1d4ed8;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.q-em-dot {
+  font-weight: 700;
+  text-emphasis: dot #dc2626;
+  text-emphasis-position: under;
+  -webkit-text-emphasis: dot #dc2626;
+  -webkit-text-emphasis-position: under;
+}
+
+/* Interactive Structured Subjective: Passage Underline, Inline Choices & Inline Blanks */
+.q-stem-interactive .q-stem-line {
+  margin-bottom: 8px;
+  line-height: 2;
+}
+
+.q-hl-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 12px;
+}
+
+.q-hl-pens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.q-hl-pen-btn {
+  border: 2px solid #93c5fd;
+  background: #ffffff;
+  color: #1e3a8a;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.q-hl-pen-btn.active {
+  background: #2563eb;
+  border-color: #2563eb;
+  color: #ffffff;
+}
+
+.q-hl-tip, .q-choice-tip {
+  font-size: 12.5px;
+  color: #1e40af;
+  font-weight: 600;
+}
+
+.q-choice-tip {
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  background: #f0fdf4;
+  border: 1px solid #bbf7d0;
+  border-radius: 10px;
+  color: #166534;
+}
+
+.q-passage-line {
+  background: #f8fafc;
+  border-left: 3px solid #93c5fd;
+  padding: 10px 12px;
+  border-radius: 0 10px 10px 0;
+}
+
+.q-hl-seg {
+  cursor: pointer;
+  border-radius: 4px;
+  padding: 2px 1px;
+  transition: background 0.12s;
+  -webkit-tap-highlight-color: rgba(37, 99, 235, 0.15);
+}
+
+.q-hl-seg:hover {
+  background: rgba(254, 240, 138, 0.45);
+}
+
+.q-hl-seg.hl-active.hl-underline {
+  background: #fef08a;
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-color: #2563eb;
+  text-decoration-thickness: 2.5px;
+  text-underline-offset: 4px;
+}
+
+.q-hl-seg.hl-active.hl-wavy {
+  background: #ffedd5;
+  text-decoration-line: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: #ea580c;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.q-hl-seg.hl-review-correct {
+  background: #dcfce7;
+  text-decoration-line: underline;
+  text-decoration-style: solid;
+  text-decoration-color: #16a34a;
+  text-decoration-thickness: 2.5px;
+  text-underline-offset: 4px;
+}
+
+.q-hl-seg.hl-review-wrong {
+  background: #fee2e2;
+  text-decoration-line: line-through;
+  text-decoration-color: #dc2626;
+  text-decoration-thickness: 2px;
+}
+
+.q-hl-seg.hl-review-expected {
+  background: #f0fdf4;
+  text-decoration-line: underline;
+  text-decoration-style: dashed;
+  text-decoration-color: #16a34a;
+  text-decoration-thickness: 2.5px;
+  text-underline-offset: 4px;
+}
+
+.q-hl-preview-box {
+  background: #f8fafc;
+  border: 1px dashed #cbd5e1;
+  border-radius: 10px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.q-hl-preview-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13.5px;
+}
+
+.q-hl-preview-tag {
+  flex-shrink: 0;
+  background: #dbeafe;
+  color: #1e40af;
+  font-weight: 700;
+  font-size: 12px;
+  padding: 2px 8px;
+  border-radius: 6px;
+}
+
+.q-hl-preview-val em {
+  color: var(--muted);
+  font-style: normal;
+}
+
+/* Inline Fill-in-the-Blank Inputs */
+.q-inline-blank-input {
+  display: inline-block;
+  vertical-align: baseline;
+  border: none;
+  border-bottom: 2.5px solid #2563eb;
+  background: #eff6ff;
+  border-radius: 6px 6px 0 0;
+  padding: 3px 8px;
+  margin: 2px 4px;
+  font-size: 15px;
+  font-family: inherit;
+  color: #0f172a;
+  max-width: 100%;
+  outline: none;
+  transition: border-color 0.15s, background 0.15s;
+}
+
+.q-inline-blank-input::placeholder {
+  color: #94a3b8;
+  font-size: 12.5px;
+}
+
+.q-inline-blank-input:focus {
+  background: #ffffff;
+  border-bottom-color: #1d4ed8;
+  box-shadow: 0 2px 0 0 rgba(37, 99, 235, 0.25);
+}
+
+.q-inline-blank-input.filled {
+  background: #f0fdf4;
+  border-bottom-color: #16a34a;
+}
+
+.q-inline-blank-input:disabled {
+  opacity: 0.85;
+  background: #f1f5f9;
+}
+
+/* Inline Choice / Strikeout Pills */
+.q-inline-choice-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0 2px;
+  vertical-align: baseline;
+}
+
+.q-inline-choice-btn {
+  border: 1.5px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  border-radius: 8px;
+  padding: 2px 9px;
+  font-size: 14.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.12s;
+}
+
+.q-inline-choice-btn.chosen {
+  background: #dcfce7;
+  border-color: #16a34a;
+  color: #166534;
+  font-weight: 800;
+}
+
+.q-inline-choice-btn.chosen::before {
+  content: '✓ ';
+}
+
+.q-inline-choice-btn.struck {
+  background: #f8fafc;
+  border-color: #e2e8f0;
+  color: #94a3b8;
+  text-decoration: line-through;
+  text-decoration-thickness: 2px;
+  text-decoration-color: #ef4444;
+}
+
+.q-choice-sep {
+  color: #94a3b8;
+  font-size: 12px;
+}
+
+/* Per-Subquestion Open Textareas */
+.q-subq-box {
+  margin: 6px 0 14px;
+  padding: 10px 12px;
+  background: #f8fafc;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.q-subq-label {
+  display: block;
+  font-size: 13px;
+  font-weight: 700;
+  color: #1e40af;
+  margin-bottom: 6px;
+}
+
+.q-subq-textarea {
+  width: 100%;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 8px 10px;
+  font-size: 15px;
+  font-family: inherit;
+  resize: vertical;
+  outline: none;
+}
+
+.q-subq-textarea:focus {
+  border-color: var(--primary);
+  background: #ffffff;
+}
+
+.q-subj-structured-panel {
+  margin-top: 12px;
+}

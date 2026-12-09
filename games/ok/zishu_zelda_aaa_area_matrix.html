@@ -84,7 +84,7 @@
   .toast.ok { border-color: #4ade80; color: #dcfce7; }
   .toast.err { border-color: #f87171; color: #fee2e2; }
 </style>
-  <script src="lang_toggle.js"></script>
+  <script src="lang_toggle.js?v=20261209m"></script>
 </head>
 <body>
 <div id="canvas-wrap"></div>
@@ -303,7 +303,33 @@ function checkFusion() {
     playWin();
     showToast(`增幅合流成功！16×3 = 48，末尾添 2 个 0 得 ${lvl.total}！`, 'ok');
   }
+  const clearedCount = st.cleared.filter(Boolean).length;
+  const curScore = Math.round((clearedCount / LEVELS.length) * 100);
+  if (window.AQSGameBridge) {
+    window.AQSGameBridge.saveProgress('area_matrix', { idx: st.idx, cleared: st.cleared.slice(), score: curScore });
+  }
   renderUI();
+  if (clearedCount >= LEVELS.length && window.AQSGameBridge) {
+    setTimeout(() => {
+      window.AQSGameBridge.reportComplete('area_matrix', {
+        score: 100,
+        totalLevels: LEVELS.length,
+        clearedLevels: clearedCount,
+        message: '全部 3 座矩阵试炼合流通关！你已完全掌握两位数乘法位值与添零规律！',
+      });
+    }, 900);
+  } else {
+    const nextIdx = st.cleared.findIndex(v => !v);
+    if (nextIdx >= 0 && nextIdx !== st.idx) {
+      setTimeout(() => {
+        st.idx = nextIdx; st.inOnes = ''; st.inTens = ''; st.tensAligned = false; st.inCore = ''; st.zeroRings = 0;
+        if (window.AQSGameBridge) {
+          window.AQSGameBridge.saveProgress('area_matrix', { idx: st.idx, cleared: st.cleared.slice(), score: curScore });
+        }
+        rebuild3D(); renderUI();
+      }, 1300);
+    }
+  }
 }
 
 function renderUI() {
@@ -434,6 +460,12 @@ function animate() {
 }
 
 window.onload = () => {
+  const saved = window.AQSGameBridge && window.AQSGameBridge.loadProgress('area_matrix');
+  if (saved && Array.isArray(saved.cleared)) {
+    saved.cleared.forEach((v, i) => { if (i < st.cleared.length) st.cleared[i] = Boolean(v); });
+    const nextIdx = st.cleared.findIndex(v => !v);
+    st.idx = nextIdx >= 0 ? nextIdx : Math.min(LEVELS.length - 1, Number(saved.idx) || 0);
+  }
   rebuild3D();
   renderUI();
   animate();

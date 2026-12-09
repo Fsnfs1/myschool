@@ -24,7 +24,7 @@
     .mono-negative { border-color: rgba(251, 191, 36, 0.85) !important; box-shadow: 0 0 24px rgba(245, 158, 11, 0.32) !important; }
     .mono-neutral  { border-color: rgba(56, 189, 248, 0.55) !important; }
   </style>
-  <script src="lang_toggle.js"></script>
+  <script src="lang_toggle.js?v=20261209m"></script>
 </head>
 <body>
   <div id="wrap">
@@ -310,7 +310,14 @@
     // =========================================================================
     // 4. GAMEPLAY STATE & MONOLOGUE FEEDBACK
     // =========================================================================
-    let mode = "pinyin", pyIdx = 0, bugIdx = 0, score = 0, combo = 0, shakeAmt = 0;
+    let mode = "pinyin", pyIdx = 0, bugIdx = 0, score = 0, combo = 0, shakeAmt = 0, clearedTotal = 0;
+    const TARGET_CLEARS = 3;
+    const GAME_KEY = "pinyin_bug_hunter";
+    function persistProgress() {
+      if (window.AQSGameBridge) {
+        window.AQSGameBridge.saveProgress(GAME_KEY, { mode, pyIdx, bugIdx, score, combo, clearedTotal });
+      }
+    }
     let curO = "", curR = "", curT = 1, pySolved = false, bugFound = false, bugSolved = false;
     let targetRingRot = [0, 0, 0], bugMeshes = [];
 
@@ -325,7 +332,7 @@
       else { reactionLight.color.setHex(0x38bdf8); reactionLight.intensity = 1.9; }
     }
 
-    function updateStats() { $("stat-pill").textContent = `得分 ${score} ｜ 連擊 ${combo}`; }
+    function updateStats() { $("stat-pill").textContent = `通關 ${Math.min(clearedTotal, TARGET_CLEARS)}/${TARGET_CLEARS} ｜ 得分 ${score} ｜ 連擊 ${combo}`; }
 
     function loadPinyin(idx) {
       pyIdx = idx; pySolved = false;
@@ -383,10 +390,25 @@
       const tr = PINYIN_TRIALS[pyIdx];
       const okO = curO === tr.ans.o, okR = curR === tr.ans.r, okT = curT === tr.ans.t;
       if (okO && okR && okT) {
-        pySolved = true; combo++; score += 20; updateStats(); sfxWin();
+        pySolved = true; combo++; score += 20; clearedTotal++; updateStats(); sfxWin();
         spawnBurst(astroGroup.position, 0x34d399, 0xfbbf24);
-        $("btn-py-fire").classList.add("hidden"); $("btn-py-next").classList.remove("hidden");
+        const isLastPy = clearedTotal >= TARGET_CLEARS || pyIdx >= PINYIN_TRIALS.length - 1;
+        $("btn-py-fire").classList.add("hidden");
+        $("btn-py-next").textContent = isLastPy ? "🏆 3 關試煉通關！保存並進入下一輪 →" : "下一道音韻謎題 →";
+        $("btn-py-next").classList.remove("hidden");
         setMonologue("positive", `音韻光束三環共鳴！「${tr.word}」的「${tr.targetChar}」正是 ${curO}${curR}(${curT}聲)！金色音波直衝雲霄！`);
+        if (isLastPy && window.AQSGameBridge) {
+          setTimeout(() => {
+            window.AQSGameBridge.reportComplete(GAME_KEY, {
+              score,
+              totalLevels: TARGET_CLEARS,
+              clearedLevels: clearedTotal,
+              message: `已完成 ${clearedTotal} 關拼音錯別字獵手試煉！得分 ${score} 分！`,
+            });
+          }, 900);
+        } else if (window.AQSGameBridge) {
+          window.AQSGameBridge.saveProgress(GAME_KEY, { mode, pyIdx: pyIdx + 1, bugIdx, score, combo, clearedTotal });
+        }
       } else {
         sfxWarn(); combo = 0; updateStats();
         const wrongParts = [];
@@ -396,7 +418,22 @@
         setMonologue("negative", `光束彈回爐心囉～好消息是你已經有 ${3 - wrongParts.length} 個環對準啦！請再微調【${wrongParts.join("、")}】。提示：${tr.clue}`);
       }
     });
-    $("btn-py-next").addEventListener("click", () => { sfxClick(); loadPinyin((pyIdx + 1) % PINYIN_TRIALS.length); });
+    $("btn-py-next").addEventListener("click", () => {
+      sfxClick();
+      if (clearedTotal >= TARGET_CLEARS || pyIdx >= PINYIN_TRIALS.length - 1) {
+        if (window.AQSGameBridge) {
+          window.AQSGameBridge.reportComplete(GAME_KEY, {
+            score,
+            totalLevels: TARGET_CLEARS,
+            clearedLevels: clearedTotal,
+            message: `已完成 ${clearedTotal} 關拼音錯別字獵手試煉！得分 ${score} 分！`,
+          });
+        }
+        return;
+      }
+      loadPinyin(pyIdx + 1);
+      persistProgress();
+    });
 
     // Mode 2: Bug Hunter
     function loadBug(idx) {
@@ -451,13 +488,27 @@
           fb.addEventListener("click", () => {
             if (bugSolved) return;
             if (p === tr.rightChar) {
-              bugSolved = true; combo++; score += 20; updateStats(); sfxWin();
+              bugSolved = true; combo++; score += 20; clearedTotal++; updateStats(); sfxWin();
               btn.textContent = p;
               btn.className = "w-9 h-9 rounded-xl bg-emerald-500 text-slate-950 font-extrabold text-sm";
               bugMeshes[i].userData.box.material = makeCelMat(0x10b981, 0xfef08a, 1.8, 0.95);
               spawnBurst(bugMeshes[i].position, 0x34d399, 0xfbbf24);
+              const isLastBug = clearedTotal >= TARGET_CLEARS || bugIdx >= BUG_TRIALS.length - 1;
+              $("btn-bug-next").textContent = isLastBug ? "🏆 3 關試煉通關！保存並進入下一輪 →" : "淨化下一段碑文 →";
               $("btn-bug-next").classList.remove("hidden");
               setMonologue("positive", tr.winMsg);
+              if (isLastBug && window.AQSGameBridge) {
+                setTimeout(() => {
+                  window.AQSGameBridge.reportComplete(GAME_KEY, {
+                    score,
+                    totalLevels: TARGET_CLEARS,
+                    clearedLevels: clearedTotal,
+                    message: `已完成 ${clearedTotal} 關拼音錯別字獵手試煉！得分 ${score} 分！`,
+                  });
+                }, 900);
+              } else if (window.AQSGameBridge) {
+                window.AQSGameBridge.saveProgress(GAME_KEY, { mode, pyIdx, bugIdx: bugIdx + 1, score, combo, clearedTotal });
+              }
             } else {
               sfxWarn(); combo = 0; updateStats();
               bugMeshes[i].userData.wobble = 1.0;
@@ -473,7 +524,22 @@
         setMonologue("negative", `「${ch}」字亮起了藍光保護罩——它是乖乖站崗的好字喔！再把整句唸順一遍，找出讀起來怪怪的詞！`);
       }
     }
-    $("btn-bug-next").addEventListener("click", () => { sfxClick(); loadBug((bugIdx + 1) % BUG_TRIALS.length); });
+    $("btn-bug-next").addEventListener("click", () => {
+      sfxClick();
+      if (clearedTotal >= TARGET_CLEARS || bugIdx >= BUG_TRIALS.length - 1) {
+        if (window.AQSGameBridge) {
+          window.AQSGameBridge.reportComplete(GAME_KEY, {
+            score,
+            totalLevels: TARGET_CLEARS,
+            clearedLevels: clearedTotal,
+            message: `已完成 ${clearedTotal} 關拼音錯別字獵手試煉！得分 ${score} 分！`,
+          });
+        }
+        return;
+      }
+      loadBug(bugIdx + 1);
+      persistProgress();
+    });
 
     function switchMode(nextMode) {
       mode = nextMode; sfxClick();
@@ -548,7 +614,26 @@
       sfxClick();
     });
 
-    window.addEventListener("load", () => { resize(); loadPinyin(0); requestAnimationFrame(animate); });
+    window.addEventListener("load", () => {
+      resize();
+      const saved = window.AQSGameBridge && window.AQSGameBridge.loadProgress(GAME_KEY);
+      if (saved) {
+        score = Number(saved.score) || 0;
+        combo = Number(saved.combo) || 0;
+        clearedTotal = Number(saved.clearedTotal) || 0;
+        pyIdx = Math.max(0, Math.min(PINYIN_TRIALS.length - 1, Number(saved.pyIdx) || 0));
+        bugIdx = Math.max(0, Math.min(BUG_TRIALS.length - 1, Number(saved.bugIdx) || 0));
+        updateStats();
+        if (saved.mode === "bug") {
+          switchMode("bug");
+        } else {
+          loadPinyin(pyIdx);
+        }
+      } else {
+        loadPinyin(0);
+      }
+      requestAnimationFrame(animate);
+    });
   })();
   </script>
 </body>

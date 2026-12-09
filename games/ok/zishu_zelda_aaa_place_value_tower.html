@@ -22,7 +22,7 @@ html, body {
     }
     .gold-glow { text-shadow: 0 0 12px rgba(251, 191, 36, 0.85); }
   </style>
-  <script src="lang_toggle.js"></script>
+  <script src="lang_toggle.js?v=20261209m"></script>
 </head>
 <body>
   <div id="wrap">
@@ -311,6 +311,26 @@ html, body {
     let curLv = 0;
     let digits = [0, 0, 0, 0, 0, 0];
     let solved = false;
+    const clearedLevels = TRIALS.map(() => false);
+    const TARGET_CLEARS = Math.min(3, TRIALS.length);
+    const GAME_KEY = "place_value_tower";
+
+    function findNextUncleared(fromIdx) {
+      if (clearedLevels.filter(Boolean).length >= TARGET_CLEARS) return -1;
+      for (let step = 1; step <= TRIALS.length; step++) {
+        const idx = (fromIdx + step) % TRIALS.length;
+        if (!clearedLevels[idx]) return idx;
+      }
+      return -1;
+    }
+
+    function persistProgress() {
+      const clearedCount = clearedLevels.filter(Boolean).length;
+      const score = Math.min(100, Math.round((clearedCount / TARGET_CLEARS) * 100));
+      if (window.AQSGameBridge) {
+        window.AQSGameBridge.saveProgress(GAME_KEY, { curLv, cleared: clearedLevels.slice(), score });
+      }
+    }
 
     function getNumberValue() {
       return digits[0]*100000 + digits[1]*10000 + digits[2]*1000 + digits[3]*100 + digits[4]*10 + digits[5];
@@ -380,14 +400,29 @@ html, body {
       const tr = TRIALS[curLv];
       if (val === tr.target && !solved) {
         solved = true;
+        clearedLevels[curLv] = true;
+        const clearedCount = clearedLevels.filter(Boolean).length;
+        const allCleared = clearedCount >= TARGET_CLEARS;
+        persistProgress();
         sfxWin();
         $("status-card").className = "shrine-glass rounded-3xl px-5 py-3 text-center space-y-2 shadow-2xl border-emerald-400/70 bg-emerald-950/85";
         $("status-title").textContent = `✨ 传送门激活成功！精准建构 ${val.toLocaleString()}（${toChineseReading(val)}）！`;
         $("status-title").className = "text-sm sm:text-base font-extrabold text-emerald-200";
-        $("status-desc").textContent = "你已完全掌握万级与个级分级及「满十进一」位值原理！";
+        $("status-desc").textContent = `你已完全掌握万级与个级分级及「满十进一」位值原理！（本轮试炼进度 ${Math.min(clearedCount, TARGET_CLEARS)}/${TARGET_CLEARS} 关）`;
         $("status-desc").className = "text-xs sm:text-sm text-emerald-100";
+        $("btn-next-lv").textContent = allCleared ? "🏆 3 关试炼全部通关！保存并进入下一轮 →" : "进入下一座大数试炼 →";
         $("btn-next-lv").classList.remove("hidden");
         $("status-banner").classList.remove("hidden");
+        if (allCleared && window.AQSGameBridge) {
+          setTimeout(() => {
+            window.AQSGameBridge.reportComplete(GAME_KEY, {
+              score: 100,
+              totalLevels: TARGET_CLEARS,
+              clearedLevels: clearedCount,
+              message: `已完成 ${TARGET_CLEARS} 座十进制能量塔试炼！`,
+            });
+          }, 900);
+        }
       }
     }
 
@@ -501,7 +536,22 @@ html, body {
     }
 
     document.querySelectorAll(".lv-btn").forEach(b => b.addEventListener("click", () => loadLevel(+b.getAttribute("data-lv"))));
-    $("btn-next-lv").addEventListener("click", () => loadLevel((curLv + 1) % TRIALS.length));
+    $("btn-next-lv").addEventListener("click", () => {
+      const nextIdx = findNextUncleared(curLv);
+      if (nextIdx === -1) {
+        if (window.AQSGameBridge) {
+          window.AQSGameBridge.reportComplete(GAME_KEY, {
+            score: 100,
+            totalLevels: TRIALS.length,
+            clearedLevels: TRIALS.length,
+            message: `全部 ${TRIALS.length} 座十进制能量塔试炼已通关！`,
+          });
+        }
+        return;
+      }
+      loadLevel(nextIdx);
+      persistProgress();
+    });
     $("btn-clear").addEventListener("click", () => { digits = [0,0,0,0,0,0]; solved = false; $("status-banner").classList.add("hidden"); syncVisuals(); });
     $("btn-mute").addEventListener("click", () => { muted = !muted; $("btn-mute").textContent = muted ? "🔇" : "🔊"; });
     $("btn-hint").addEventListener("click", () => {
@@ -517,7 +567,14 @@ html, body {
 
     window.addEventListener("load", () => {
       resize();
-      loadLevel(0);
+      let startIdx = 0;
+      const saved = window.AQSGameBridge && window.AQSGameBridge.loadProgress(GAME_KEY);
+      if (saved && Array.isArray(saved.cleared)) {
+        saved.cleared.forEach((v, i) => { if (i < clearedLevels.length) clearedLevels[i] = Boolean(v); });
+        const firstPending = clearedLevels.findIndex(v => !v);
+        startIdx = firstPending >= 0 ? firstPending : Math.min(TRIALS.length - 1, Number(saved.curLv) || 0);
+      }
+      loadLevel(startIdx);
       requestAnimationFrame(animate);
     });
   })();

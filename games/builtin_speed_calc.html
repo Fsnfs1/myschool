@@ -98,7 +98,12 @@
         clearInterval(tid);
         active = false;
         exprEl.textContent = `挑战结束 · ${score} 分`;
-        optsEl.innerHTML = '<button style="grid-column:span 2" onclick="location.reload()">再来一局</button>';
+        fbEl.textContent = '🎉 成绩已自动保存，即将开启下一轮刷题…';
+        fbEl.style.color = '#4ade80';
+        try {
+          window.parent.postMessage({ type: 'GAME_COMPLETE', gameKey: 'builtin_speed_calc', score: score }, '*');
+        } catch (e) {}
+        optsEl.innerHTML = '<button style="grid-column:span 2" onclick="try{window.parent.postMessage({type:\'GAME_COMPLETE\',gameKey:\'builtin_speed_calc\',score:' + score + ',immediate:true},\'*\')}catch(e){location.reload()}">立即开启下一轮刷题 →</button>';
       }
     }, 1000);
   </script>

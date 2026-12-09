@@ -26,7 +26,7 @@
     @keyframes pulsePop { 0%{transform:scale(0.96);opacity:0.7;} 50%{transform:scale(1.02);} 100%{transform:scale(1);opacity:1;} }
     .pop-in { animation: pulsePop 0.28s ease-out; }
   </style>
-  <script src="lang_toggle.js"></script>
+  <script src="lang_toggle.js?v=20261209m"></script>
 </head>
 <body>
   <div id="wrap">
@@ -415,6 +415,7 @@
     scene.add(guardianOrb);
 
     let lvIdx = 0, score = 0, combo = 0, solved = false, selectedTool = null, activeTokenIdx = null;
+    const TARGET_CLEARS = Math.min(3, LEVELS.length);
     let firstTryClean = true;
     let tabletObjs = [];
     let shakeAmt = 0;
@@ -442,7 +443,7 @@
     }
 
     function updateStats() {
-      $("stat-pill").textContent = `關卡 ${lvIdx + 1}/${LEVELS.length} ｜ 得分 ${score} ｜ 連擊 ${combo}`;
+      $("stat-pill").textContent = `關卡 ${Math.min(lvIdx + 1, TARGET_CLEARS)}/${TARGET_CLEARS} ｜ 得分 ${score} ｜ 連擊 ${combo}`;
     }
 
     function buildLevel(idx) {
@@ -624,6 +625,7 @@
       updateStats();
       sfxWin();
       const lv = LEVELS[lvIdx];
+      const isLast = lvIdx >= TARGET_CLEARS - 1;
       tabletObjs.forEach(o => {
         if (o.visible) o.userData.mesh.material = makeCelMat(0x10b981, 0xfef08a, 1.8, 0.9);
       });
@@ -631,7 +633,20 @@
       spawnBurst(guardianOrb.position, 0xfef08a, 0x38bdf8);
       setMonologue("positive", lv.winMsg);
       $("win-detail").textContent = `修復後正句：「${lv.healedText}」`;
+      $("btn-next").textContent = isLast ? "🏆 3 關病句修復通關！保存並進入下一輪 →" : "診治下一塊石碑 →";
       $("win-banner").classList.remove("hidden");
+      if (isLast && window.AQSGameBridge) {
+        setTimeout(() => {
+          window.AQSGameBridge.reportComplete("sentence_clinic", {
+            score,
+            totalLevels: TARGET_CLEARS,
+            clearedLevels: TARGET_CLEARS,
+            message: `已完成 ${TARGET_CLEARS} 塊病句石碑修復通關！得分 ${score} 分！`,
+          });
+        }, 900);
+      } else if (window.AQSGameBridge) {
+        window.AQSGameBridge.saveProgress("sentence_clinic", { lvIdx: lvIdx + 1, score, combo });
+      }
     }
 
     // =========================================================================
@@ -707,7 +722,24 @@
     }
 
     document.querySelectorAll(".tool-btn").forEach(b => b.addEventListener("click", () => selectTool(b.getAttribute("data-tool"))));
-    $("btn-next").addEventListener("click", () => { sfxClick(); buildLevel((lvIdx + 1) % LEVELS.length); });
+    $("btn-next").addEventListener("click", () => {
+      sfxClick();
+      if (lvIdx >= TARGET_CLEARS - 1) {
+        if (window.AQSGameBridge) {
+          window.AQSGameBridge.reportComplete("sentence_clinic", {
+            score,
+            totalLevels: TARGET_CLEARS,
+            clearedLevels: TARGET_CLEARS,
+            message: `已完成 ${TARGET_CLEARS} 塊病句石碑修復通關！得分 ${score} 分！`,
+          });
+        }
+        return;
+      }
+      buildLevel(lvIdx + 1);
+      if (window.AQSGameBridge) {
+        window.AQSGameBridge.saveProgress("sentence_clinic", { lvIdx, score, combo });
+      }
+    });
     $("btn-mute").addEventListener("click", () => { muted = !muted; $("btn-mute").textContent = muted ? "🔇" : "🔊"; });
 
     let isTwilight = false;
@@ -723,7 +755,17 @@
       sfxClick();
     });
 
-    window.addEventListener("load", () => { resize(); buildLevel(0); requestAnimationFrame(animate); });
+    window.addEventListener("load", () => {
+      resize();
+      const saved = window.AQSGameBridge && window.AQSGameBridge.loadProgress("sentence_clinic");
+      if (saved) {
+        score = Number(saved.score) || 0;
+        combo = Number(saved.combo) || 0;
+        lvIdx = Math.max(0, Math.min(LEVELS.length - 1, Number(saved.lvIdx) || 0));
+      }
+      buildLevel(lvIdx);
+      requestAnimationFrame(animate);
+    });
   })();
   </script>
 </body>

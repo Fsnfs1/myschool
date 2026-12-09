@@ -22,7 +22,7 @@ html, body {
     }
     .magnesis-glow { text-shadow: 0 0 12px rgba(251, 191, 36, 0.85); }
   </style>
-  <script src="lang_toggle.js"></script>
+  <script src="lang_toggle.js?v=20261209m"></script>
 </head>
 <body>
   <div id="wrap">
@@ -401,7 +401,25 @@ html, body {
     ];
 
     let curLv = 0, countB = 0, solved = false;
+    const clearedLevels = LEVELS.map(() => false);
+    const GAME_KEY = "balance_shrine";
     let beamAngle = 0, beamVel = 0;
+
+    function findNextUncleared(fromIdx) {
+      for (let step = 1; step <= LEVELS.length; step++) {
+        const idx = (fromIdx + step) % LEVELS.length;
+        if (!clearedLevels[idx]) return idx;
+      }
+      return -1;
+    }
+
+    function persistProgress() {
+      const clearedCount = clearedLevels.filter(Boolean).length;
+      const score = Math.round((clearedCount / LEVELS.length) * 100);
+      if (window.AQSGameBridge) {
+        window.AQSGameBridge.saveProgress(GAME_KEY, { curLv, cleared: clearedLevels.slice(), score });
+      }
+    }
 
     function rebuildCargo() {
       const lv = LEVELS[curLv];
@@ -437,9 +455,24 @@ html, body {
         runeGlowLight.color.setHex(0x10b981);
         if (!solved) {
           solved = true;
+          clearedLevels[curLv] = true;
+          const clearedCount = clearedLevels.filter(Boolean).length;
+          const allCleared = clearedCount >= LEVELS.length;
+          persistProgress();
           sfxBalanceWin();
-          $("win-detail").textContent = `精準解鎖！${countA} 個${lv.unitA.name}（${countA * lv.unitA.val}${lv.metricUnit}）＋ ${countB} 個${lv.unitB.name}（${countB * lv.unitB.val}${lv.metricUnit}）＝ ${lv.targetVal}${lv.metricUnit}！`;
+          $("win-detail").textContent = `精準解鎖！${countA} 個${lv.unitA.name}（${countA * lv.unitA.val}${lv.metricUnit}）＋ ${countB} 個${lv.unitB.name}（${countB * lv.unitB.val}${lv.metricUnit}）＝ ${lv.targetVal}${lv.metricUnit}！（已完成 ${clearedCount}/${LEVELS.length} 關）`;
+          $("btn-next-lv").textContent = allCleared ? "🏆 全部通關！保存成績並進入下一輪 →" : "挑戰下一座天平神廟 →";
           $("win-banner").classList.remove("hidden");
+          if (allCleared && window.AQSGameBridge) {
+            setTimeout(() => {
+              window.AQSGameBridge.reportComplete(GAME_KEY, {
+                score: 100,
+                totalLevels: LEVELS.length,
+                clearedLevels: clearedCount,
+                message: "你已成功平衡全部 3 座古代天平神廟！",
+              });
+            }, 900);
+          }
         }
       } else {
         $("val-diff").textContent = diff < 0 ? `右盤偏輕（少 ${-diff}${lv.metricUnit}）` : `右盤偏重（多 ${diff}${lv.metricUnit}）`;
@@ -548,7 +581,22 @@ html, body {
     // Wire UI & Keyboard
     $("btn-swap-a").addEventListener("click", () => swap(-1));
     $("btn-swap-b").addEventListener("click", () => swap(1));
-    $("btn-next-lv").addEventListener("click", () => loadLevel((curLv + 1) % LEVELS.length));
+    $("btn-next-lv").addEventListener("click", () => {
+      const nextIdx = findNextUncleared(curLv);
+      if (nextIdx === -1) {
+        if (window.AQSGameBridge) {
+          window.AQSGameBridge.reportComplete(GAME_KEY, {
+            score: 100,
+            totalLevels: LEVELS.length,
+            clearedLevels: LEVELS.length,
+            message: "你已成功平衡全部 3 座古代天平神廟！",
+          });
+        }
+        return;
+      }
+      loadLevel(nextIdx);
+      persistProgress();
+    });
     document.querySelectorAll(".lv-btn").forEach(b => b.addEventListener("click", () => loadLevel(+b.getAttribute("data-lv"))));
     $("btn-mute").addEventListener("click", () => { muted = !muted; $("btn-mute").textContent = muted ? "🔇" : "🔊"; });
     $("btn-hint").addEventListener("click", () => {
@@ -580,7 +628,14 @@ html, body {
 
     window.addEventListener("load", () => {
       resize();
-      loadLevel(0);
+      let startIdx = 0;
+      const saved = window.AQSGameBridge && window.AQSGameBridge.loadProgress(GAME_KEY);
+      if (saved && Array.isArray(saved.cleared)) {
+        saved.cleared.forEach((v, i) => { if (i < clearedLevels.length) clearedLevels[i] = Boolean(v); });
+        const firstPending = clearedLevels.findIndex(v => !v);
+        startIdx = firstPending >= 0 ? firstPending : Math.min(LEVELS.length - 1, Number(saved.curLv) || 0);
+      }
+      loadLevel(startIdx);
       requestAnimationFrame(animate);
     });
   })();

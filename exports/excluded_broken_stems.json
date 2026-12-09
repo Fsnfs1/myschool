@@ -1,18 +1,79 @@
 {
-  "count": 31,
+  "count": 283,
+  "repairedCount": 150,
+  "reasonCounts": {
+    "mp_blank_slot_mismatch": 104,
+    "mp_no_blanks_in_stem": 70,
+    "mp_garbage_option_numstub": 68,
+    "missing_mark_unanswerable": 45,
+    "placeholder_no_img": 32,
+    "missing_reading_passage": 29,
+    "mp_garbage_option_bare_letter": 17,
+    "mp_garbage_option_stray_pinyin": 10,
+    "unspecified_lesson_or_story": 7,
+    "explanation_leaked_as_stem": 5,
+    "missing_figure_or_table": 3
+  },
   "items": [
+    {
+      "question_id": "P01-G3U-CN-0156",
+      "std_type": "single_choice",
+      "grade": "三年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_reading_passage"
+      ],
+      "stem": "文中两次争气，分别是为了谁？"
+    },
+    {
+      "question_id": "P06-G4U-CN-0296",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下列选项中加点字词的意思相同的一项是（    ）"
+    },
     {
       "question_id": "P04-G4U-CN-0088",
       "std_type": "llm_subjective",
       "grade": "四年级上册",
       "subject": "语文",
+      "reasons": [
+        "placeholder_no_img"
+      ],
       "stem": "（原卷第 58 题，请结合下方图片作答）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0233",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_garbage_option_bare_letter"
+      ],
+      "stem": "【本次习作：《我的家人》】\n明确本次习作的任务。\n（1）这篇习作属于(     )的文章。\n（2）写作时应分清主次，将家人的_______介绍清楚，用语可以幽默一些。"
+    },
+    {
+      "question_id": "P06-G4U-CN-0324",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:4!=3"
+      ],
+      "stem": "【本次习作：《心儿怦怦跳》】\n（2025上·四年级课后作业）选一选，在适合作为本次习作方向的内容后打“√”。\n（1）上台领奖。（   ）             （2）与多年不见的老朋友相遇。（   ）\n（3）放学后在家做作业。（   ）     （4）参加班干部竞选。（   ）"
     },
     {
       "question_id": "P06-G4U-CN-0241",
       "std_type": "matching_pool",
       "grade": "四年级上册",
       "subject": "语文",
+      "reasons": [
+        "placeholder_no_img",
+        "mp_no_blanks_in_stem"
+      ],
       "stem": "（原卷第 41 题，请结合下方图片作答）"
     },
     {
@@ -20,13 +81,30 @@
       "std_type": "matching_pool",
       "grade": "四年级上册",
       "subject": "语文",
+      "reasons": [
+        "placeholder_no_img",
+        "mp_no_blanks_in_stem"
+      ],
       "stem": "（原卷第 29 题，请结合下方图片作答）"
+    },
+    {
+      "question_id": "P03-G4U-CN-0093",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:16!=15"
+      ],
+      "stem": "补充下面的词语，并按要求完成练习。（句子中填序号）\n(       )高(       )阔     (       )(       )上万        欣喜(       )(       )\n[[uline]]震[[/uline]](       )[[uline]]欲[[/uline]](       )     没(       )没(       )        灯火(       )(       )\n画“___”的词语运用了______________的修"
     },
     {
       "question_id": "P03-G4U-CN-0207",
       "std_type": "multi_choice_cloze",
       "grade": "四年级上册",
       "subject": "语文",
+      "reasons": [
+        "placeholder_no_img"
+      ],
       "stem": "（原卷第 10 题，请结合下方图片作答）"
     },
     {
@@ -34,6 +112,10 @@
       "std_type": "matching_pool",
       "grade": "四年级上册",
       "subject": "语文",
+      "reasons": [
+        "placeholder_no_img",
+        "mp_no_blanks_in_stem"
+      ],
       "stem": "（原卷第 23 题，请结合下方图片作答）"
     },
     {
@@ -41,13 +123,61 @@
       "std_type": "multi_choice_cloze",
       "grade": "四年级上册",
       "subject": "语文",
+      "reasons": [
+        "placeholder_no_img"
+      ],
       "stem": "（原卷第 42 题，请结合下方图片作答）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0381",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "unspecified_lesson_or_story",
+        "mp_blank_slot_mismatch:1!=5",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "（2026上·四年级单元测试）实践题  学完本课后，四（3）班开展了以“母爱·家庭教育”为主题的综合性学习活动，请你参与。\n85．正确的家庭教育是儿女成才的一个重要因素。活动中，同学们要收集赞美“母亲教子”的故事，你觉得下列哪个故事不太合适？（   ）"
+    },
+    {
+      "question_id": "P03-G4U-CN-0022",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下列句子中加下划线的词语与括号里的词语是一对反义词的一项是（  ）"
+    },
+    {
+      "question_id": "P03-G4U-CN-0078",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下列句子中加点词的反义词对应有误的一项是（　　）"
+    },
+    {
+      "question_id": "P08-G4U-CN-0006",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_figure_or_table"
+      ],
+      "stem": "班级交流“暑假去了哪玩”时，以下表现最值得学习的是（    ）"
     },
     {
       "question_id": "P08-G4U-CN-0020",
       "std_type": "multi_choice_cloze",
       "grade": "四年级上册",
       "subject": "语文",
+      "reasons": [
+        "placeholder_no_img"
+      ],
       "stem": "（原卷第 20 题，请结合下方图片作答）"
     },
     {
@@ -55,13 +185,42 @@
       "std_type": "matching_pool",
       "grade": "四年级上册",
       "subject": "语文",
+      "reasons": [
+        "placeholder_no_img",
+        "mp_no_blanks_in_stem"
+      ],
       "stem": "（原卷第 28 题，请结合下方图片作答）"
+    },
+    {
+      "question_id": "P08-G4U-CN-0060",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:1!=2"
+      ],
+      "stem": "张明匆匆走进教室，习惯地用卫生纸把自己的座位擦干净，随手将纸扔在地上，同学王晓敏看见后说：“你很讲究个人卫生哩！”张明不好意思地笑了笑，说：“_________。”随手将纸团拾起来，扔进了教室外面的垃圾箱。"
+    },
+    {
+      "question_id": "P08-G4U-CN-0049",
+      "std_type": "llm_subjective",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_reading_passage",
+        "unspecified_lesson_or_story"
+      ],
+      "stem": "假如你是中央电视台的一名记者，也在欢迎仪式的现场，请你选择课文中的一个场景进行报道。\n__________________________________________________________"
     },
     {
       "question_id": "P04-G4U-CN-0057",
       "std_type": "matching_pool",
       "grade": "四年级上册",
       "subject": "语文",
+      "reasons": [
+        "placeholder_no_img",
+        "mp_no_blanks_in_stem"
+      ],
       "stem": "（原卷第 27 题，请结合下方图片作答）"
     },
     {
@@ -69,6 +228,10 @@
       "std_type": "matching_pool",
       "grade": "四年级上册",
       "subject": "语文",
+      "reasons": [
+        "placeholder_no_img",
+        "mp_no_blanks_in_stem"
+      ],
       "stem": "（原卷第 33 题，请结合下方图片作答）"
     },
     {
@@ -76,41 +239,447 @@
       "std_type": "llm_subjective",
       "grade": "四年级上册",
       "subject": "语文",
+      "reasons": [
+        "placeholder_no_img"
+      ],
       "stem": "（原卷第 54 题，请结合下方图片作答）"
+    },
+    {
+      "question_id": "P04-G4U-CN-0087",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:1!=3"
+      ],
+      "stem": "读古诗《送元二使安西》从诗文中你还看到了什么景物？怎样的柳？能用自己的语言来描绘描绘吗？\n___________________"
+    },
+    {
+      "question_id": "P04-G4U-CN-0094",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:1!=2"
+      ],
+      "stem": "《墨梅》抒发了作者什么样的情感？\n____________________________________________。"
     },
     {
       "question_id": "P06-G4U-CN-0259",
       "std_type": "llm_subjective",
       "grade": "四年级上册",
       "subject": "语文",
+      "reasons": [
+        "placeholder_no_img"
+      ],
       "stem": "（原卷第 59 题，请结合下方图片作答）"
+    },
+    {
+      "question_id": "P03-G4U-CN-0111",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_garbage_option_stray_pinyin"
+      ],
+      "stem": "排列句子。\n(    )这地方的火烧云变化极多，一会儿红彤彤的，一会儿金灿灿的……有很多见也没见过的颜色。\n(    )晚饭过后，火烧云上来了，霞光照得小孩子的脸红红的。\n(    )接着又来了一头大狮子，它很威武很镇静的蹲着。\n(    )一会儿，天空出现了一匹马，马头向南，马尾向西，还未看到马的相貌，它就变得模糊了。\n(    )一时恍恍惚惚的，天空里又像这个，又像那个，其实什么也不像。\n(    )忽然又来了一条大狗。那狗十分凶猛，它右前跑着，后边似乎还跟着几条小狗。\n"
+    },
+    {
+      "question_id": "P02-G4U-CN-0010",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下列加点字的读音相同的一项是（   ）"
     },
     {
       "question_id": "P06-G4U-CN-0218",
       "std_type": "matching_pool",
       "grade": "四年级上册",
       "subject": "语文",
+      "reasons": [
+        "placeholder_no_img",
+        "mp_no_blanks_in_stem"
+      ],
       "stem": "（原卷第 18 题，请结合下方图片作答）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0277",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:9!=13"
+      ],
+      "stem": "课外阅读。\n1. 辨人物：先填空,再在横线上写出括号中的字词具体指的是哪个人。\n醉卧沙场（    ）莫笑，古来征战几人回。_________\n莫愁前路无知己，天下谁人不识（    ）。_________\n落花时节又逢（    ）。_________\n寒雨连江夜入吴，平明送（    ）楚山孤。_________\n2. “少壮不努力，老大徒（   ）”出自《汉乐府·长歌行》"
     },
     {
       "question_id": "P06-G4U-CN-0289",
       "std_type": "matching_pool",
       "grade": "四年级上册",
       "subject": "语文",
+      "reasons": [
+        "placeholder_no_img",
+        "mp_no_blanks_in_stem"
+      ],
       "stem": "（原卷第 89 题，请结合下方图片作答）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0293",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "explanation_leaked_as_stem"
+      ],
+      "stem": "图一的小朋友躺在床上看书。图二的小朋友坐姿端正写字。因此，上面图一同学的做法是不对的，因为他躺在床上看书，会影响视力。\n2．本题主要考查学生联系生活解决问题的能力。保护视力要做到“三要“和“四不看“，三要是：读写姿势要正确，眼与书的距离要在33厘米左右；看书、看电视或使用电脑1小时后要休息一下，要远眺几分钟；要定期检查视力，认真做眼保健操。四不看是：不在直射的强光下或光线暗的地方看书；不躺卧看书；不在公共汽车上或走路时看书。\n100．白居易善于观察，用词准确，写下“露似真珠月"
+    },
+    {
+      "question_id": "P04-G4U-CN-0100",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:6!=7"
+      ],
+      "stem": "《乡下人家》一文按照房前屋后的空间顺序和春夏秋三季、白天傍晚夜间的时间顺序进行交叉描写。 (     )\n78．《猫》一文中，作者在写猫的性格古怪时，将看似矛盾的事情一一列出，使猫的性格鲜明生动起来。 (     )\n79．“有志不在年高”的意思是有志向的人不是年纪大的人。(     )\n80．黄继光的事迹发生在抗美援朝时期。(     )\n81．《芙蓉楼送辛渐》这首诗写离愁别绪，满含悲愤幽怨之情。(     )\n82．《巨人的花园》一文告诉我们：快乐应当和大家分享。(   "
+    },
+    {
+      "question_id": "P03-G4U-CN-0032",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下面各项中，加点词语的意思相同的是哪一项？（   ）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0021",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下列各组词语中,加点字意思相同的一组是（   ）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0038",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "为画线字选择正确解释（  ）\n能书善画"
+    },
+    {
+      "question_id": "P06-G4U-CN-0280",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem",
+        "mp_garbage_option_bare_letter"
+      ],
+      "stem": "给下列句子中加点词语选择恰当的解释。\n新鲜："
+    },
+    {
+      "question_id": "P03-G4U-CN-0019",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下列语句中，加点词语的意思最相近的一项是（     ）"
+    },
+    {
+      "question_id": "P03-G4U-CN-0040",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下面句子中加点词语意思相同的一项是（　　）"
+    },
+    {
+      "question_id": "P03-G4U-CN-0052",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下列四组句子，加点词语意思相同的一项是（     ）"
+    },
+    {
+      "question_id": "P03-G4U-CN-0063",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下列句子中，加点部分表达的意思与其他三项不相同的一项是（   ）"
+    },
+    {
+      "question_id": "P03-G4U-CN-0075",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下面句子中，加点词语意思相同的是哪一项？（   ）"
+    },
+    {
+      "question_id": "P02-G4U-CN-0234",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "上图书法作品中，“骚”和“逊”的正确读音分别是（   ）"
+    },
+    {
+      "question_id": "P02-G4U-CN-0143",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:18!=19",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "阅读下面文段，完成题目。\n①传统村落中蕴藏着丰富的历史记忆和文化景观，在①________的传统村落找寻一栋小屋，zhuāng shì（    ）成自己喜欢的样子，养一只zhōng hòu（    ）的小狗，或是gāo ào（    ）的白鹅[[dot]]看[[/dot]]家护院，是不少“挣[[dot]]扎[[/dot]]”在②________的城市中的年轻人的梦想。清晨，看着xiàng rì kuí（    ）迎着càn làn（    ）的zhāo xiá（    ）展开"
+    },
+    {
+      "question_id": "P02-G4U-CN-0245",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "用“√”给加点字选择正确的读音。\n享[[dot]]誉[[/dot]]世界（yǜ yù）        [[dot]]宏[[/dot]]大（hóng hón）        [[dot]]率[[/dot]]领（suài shuài）\n雕[[dot]]塑[[/dot]]（sù suò）           模[[dot]]拟[[/dot]]（nǐ nì）            [[dot]]誓[[/dot]]言（sì shì）"
+    },
+    {
+      "question_id": "P02-G4U-CN-0325",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:6!=10",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "阅读下面导游对颐和园的介绍，完成练习。\n走进这座清代名园，最先映入眼帘的，是那座[[dot]]漆[[/dot]]（qī  qí）着朱红亮彩的排云[[dot]]殿[[/dot]]（diān  diàn），殿宇依山而建，矗立在万寿山的南麓，飞檐翘角间藏着皇家园林的威严。殿旁的长廊如一条彩带，廊间的每一幅画都藏着古典故事，一步一景，让人流连忘返。\n抬头望去，[[dot]]佛[[/dot]]（fó  fú）香阁sǒng  lì（   ）云端，在阳光中更显辉煌，鎏金的宝顶映着天光，像一"
+    },
+    {
+      "question_id": "P06-G4U-CN-0203",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "选择读音，我能行。（正确读音打√）\n闷（ mēn  mèn）热               薄（báo  bó）雾\n涨（ zhǎng  zhàng）潮           风号（háo  hào）浪吼\n归巢（ cháo   cáo）             芦苇（ wēi   wěi）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0235",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "给加点字选择正确的读音，画“√”。\n1．蝴蝶的家一定美丽而香甜，不像家[[dot]]雀[[/dot]]（què  qiǎo）儿似的，一下雨就飞到人们的屋[[dot]]檐[[/dot]]（yá yán）下避雨。\n2．20世纪，人类登上月球，[[dot]]潜[[/dot]]（qiǎn  qián）入深海，洞察百亿光年外的天体，探[[dot]]索[[/dot]]（suǒ suō）原子[[dot]]核[[/dot]]（hé  hái）世界的奥秘"
+    },
+    {
+      "question_id": "P06-G4U-CN-0236",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "给加点字选择正确的读音。\n（1）就连老树干的底面，也是顺下水来，湿[[dot]]漉[[/dot]]（lù lu）漉。\n（2）它们的家一定美丽而香甜，不像家[[dot]]雀[[/dot]]（què qiǎo）儿似的，一下雨就飞到人们冒着炊烟的屋檐下避雨。\n（3）我常想，下大雨的时候，青鸟、麻雀这些鸟都要躲[[dot]]避[[/dot]]（bì pì）起来，蝴蝶怎么办呢？"
+    },
+    {
+      "question_id": "P06-G4U-CN-0244",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "用“√”给带点的字选择正确的读音。\n1．屋子里[[dot]]横[[/dot]]（hèng  héng）七竖八地躺着几只小狗，脖子还上[[dot]]系[[/dot]]（xì  jì）着小铃铛。\n2．那声音如同山[[dot]]崩[[/dot]]（péng  bēng）地裂，好像大地都被[[dot]]震[[/dot]]（zhèn  zhèng）得颤动起来。\n3．深蓝色的天空里，[[dot]]悬[[/dot]]（xián  xuán）着无数半明半[[dot]]昧[[/dot]]（wè"
+    },
+    {
+      "question_id": "P06-G4U-CN-0282",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "拼音小关卡。（用“√”画出加横线字的正确读音）\n[[uline]]缘[[/uline]]分（yuán yán）[[uline]]横[[/uline]]看（hèng héng）[[dot]]侧[[/dot]]身（zé  cè）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0151",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "给带点的字选取恰当的解释。（ ）\n斩钉截铁"
+    },
+    {
+      "question_id": "P06-G4U-CN-0163",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "给加点字选择正确的解释（   ）\n不堪其扰。"
+    },
+    {
+      "question_id": "P06-G4U-CN-0172",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下列加点字的解释有误的一项是（   ）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0177",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下列加点词语解释不正确的一项是(   )"
+    },
+    {
+      "question_id": "P06-G4U-CN-0192",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:1!=2"
+      ],
+      "stem": "王戎七岁，[[dot]]尝[[/dot]]与诸小儿游。   (     )"
+    },
+    {
+      "question_id": "P06-G4U-CN-0199",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:1!=3"
+      ],
+      "stem": "飞卫是一名[[dot]]射[[/dot]]箭能手。（  ）"
+    },
+    {
+      "question_id": "P02-G4U-CN-0105",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:5!=4"
+      ],
+      "stem": "把句中写错的字划上横线，并在后面的“（ ）”中改正。\n葱郁的树从，掩应着黄的绿的琉璃瓦屋顶和珠红的官墙。（   ）（   ）（   ）（   ）"
+    },
+    {
+      "question_id": "P02-G4U-CN-0109",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_garbage_option_stray_pinyin"
+      ],
+      "stem": "下面四组词语，每组中都有一个错别字，请找出来并把序号填在括号里。\n（1）A．徜若 B．窟窿 C．脾气  _____\n（2）A．淹没 B．麦杆 C．分辨  _____\n（3）A．拆除 B．开辟 C．发楞  _____\n（4）A．嫩绿 B．搞纸 C．蔬菜  _____"
+    },
+    {
+      "question_id": "P02-G4U-CN-0141",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "阅读\n中国自古以来就是诗的国度。诗可以[[dot]]供[[/dot]]给“营养”，慰[[dot]]藉[[/dot]]心灵。古诗中常见的明月，承载了孟浩然“野旷天低树，江清月近人”的忧愁；展现了李白“小时不识月，呼作白玉盘”的浪漫；寄托了杜甫“[[dot]]露[[/dot]]从今夜白，月是故乡明”的思念……明月无声照古今。如今，明月辉映着中国人追逐航天梦想的新诗篇。我国航天事业捷报频传，“嫦娥”卫星率先拉开了月球探侧之旅的序幕，“嫦娥四号”首次实现了月球背面软[[dot]]着["
     },
     {
       "question_id": "P02-G4U-CN-0167",
       "std_type": "matching_pool",
       "grade": "四年级上册",
       "subject": "语文",
+      "reasons": [
+        "placeholder_no_img",
+        "mp_no_blanks_in_stem"
+      ],
       "stem": "（原卷第 24 题，请结合下方图片作答）"
+    },
+    {
+      "question_id": "P02-G4U-CN-0171",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:8!=10"
+      ],
+      "stem": "看拼音，写词语。\nliú chànɡ     xiǎo jìnɡ   shùn jiān  quán  lì   hú xiàn\n(     )     (       )   (      )  (      )   (      )\nfēi  xiánɡ    bīn  fēn     kē  bàn\n(      )     (      )   (        )"
+    },
+    {
+      "question_id": "P02-G4U-CN-0332",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:9!=12",
+        "mp_garbage_option_bare_letter"
+      ],
+      "stem": "上面选项中哪一项有错别字？(    )，正确的字应该为(    )。\n138．上面选项中哪几项注音有错误？(    )（多选）\n139．请你将这些问题进行分类。（填序号）\n角度一：针对课文内容 ___________ | 角度二：针对课文写法 ___________ | 角度三：联系生活经验 ___________\n140．上面四个问题中，(    )问题不影响我对课文内容的理解；(    )问题可以帮助我理解课文内容；(    )问题可以引发我更多的思考。（填序号）"
+    },
+    {
+      "question_id": "P03-G4U-CN-0053",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:1!=4"
+      ],
+      "stem": "下列词语没有错别字的是_________。"
+    },
+    {
+      "question_id": "P02-G4U-CN-0023",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:7!=15"
+      ],
+      "stem": "为加点字补充音节并按要求做题。\nb____          ____ū      ____ì        d____          h____\n[[dot]]拜[[/dot]]见          [[dot]]敷[[/dot]]药      药[[dot]]剂        吊[[/dot]]车          盘[[dot]]桓[[/dot]]\n1．按音序为加点的字排序。\n_________\n2．按笔画从少到多排列加点的字。\n_________"
     },
     {
       "question_id": "P02-G4U-CN-0051",
       "std_type": "matching_pool",
       "grade": "四年级上册",
       "subject": "语文",
+      "reasons": [
+        "placeholder_no_img",
+        "mp_no_blanks_in_stem"
+      ],
       "stem": "（原卷第 51 题，请结合下方图片作答）"
     },
     {
@@ -118,41 +687,1479 @@
       "std_type": "matching_pool",
       "grade": "四年级上册",
       "subject": "语文",
+      "reasons": [
+        "placeholder_no_img",
+        "mp_no_blanks_in_stem"
+      ],
       "stem": "（原卷第 75 题，请结合下方图片作答）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0069",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下列对加点字的解释，不正确的一项是（   ）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0096",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下面对加点字词的解释错误的一项是（       ）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0155",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:1!=2"
+      ],
+      "stem": "但使龙城飞将在。(　　　)"
+    },
+    {
+      "question_id": "P06-G4U-CN-0158",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:1!=4"
+      ],
+      "stem": "万里长征人未还（    ）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0159",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:1!=4"
+      ],
+      "stem": "万里长征人未还（   ）"
+    },
+    {
+      "question_id": "P02-G4U-CN-0237",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下列加点词的解释有误的一项是（   ）"
+    },
+    {
+      "question_id": "P02-G4U-CN-0251",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下列词语加点字解释错误的一项是（    ）"
+    },
+    {
+      "question_id": "P02-G4U-CN-0264",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "带点字选择正确的解释是（    ）\n答曰。"
+    },
+    {
+      "question_id": "P04-G4U-CN-0006",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下面对加点字词的解释不正确的一项是（    ）"
+    },
+    {
+      "question_id": "P04-G4U-CN-0013",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_garbage_option_bare_letter"
+      ],
+      "stem": "给下列加点字选择正确的解释。\n(1）一片[[dot]]冰心[[/dot]]在玉壶(     )\n(2）[[dot]]平明[[/dot]]送客楚山孤(     )\n(3）只留清气满[[dot]]乾坤[[/dot]](     )"
+    },
+    {
+      "question_id": "P04-G4U-CN-0028",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:7!=8",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "课内阅读。\n铁杵成针\n磨针溪，在象耳山下。世传李太白读书山中，未成，弃去。过是溪，逢老媪方磨铁杵。问之，曰：“欲作针。”太白感其意，还卒业。\n58．解释下列加点字。\n未成，弃[[dot]]去[[/dot]]____________      [[dot]]方[[/dot]]磨铁杵____________\n[[dot]]欲[[/dot]]作针____________          [[dot]]还[[/dot]]卒业____________\n59．翻译下面的句子。\n过是溪，"
+    },
+    {
+      "question_id": "P02-G4U-CN-0253",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下列画横线的字读音相同的一项是（   ）"
+    },
+    {
+      "question_id": "P02-G4U-CN-0316",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:16!=22",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "“密密麻麻”属于AABB式词语，此类词语有：干干净净、模模糊糊、整整齐齐。\n下面是梦梦摘录的关于西湖美景的两段宣传稿，你也来读一读吧。\n宣传稿一： 俗话说：“上有天堂，下有苏杭。”清晨，走在湖边jìng  jì（   ）的道路上，欣赏烟波告渺的西湖，颇有一番意境。西湖最美的要数苏提，柔和的轻风拂来，两岸的杨柳随风wǔ  dòng（   ）腰肢，加上西湖上笼罩着一层薄雾，就像一位位屹立两岸的美人。\n宣传稿二： 阳光下的西湖格外好看，湖水清清亮亮，岸边草木青翠茂盛，果树挂满青涩的"
+    },
+    {
+      "question_id": "P02-G4U-CN-0324",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable",
+        "mp_blank_slot_mismatch:1!=13",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "启事中加点字的读音有误的一项是（   ）"
+    },
+    {
+      "question_id": "P02-G4U-CN-0327",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:1!=7"
+      ],
+      "stem": "读句①，用“√”给加点的字选择正确的读音。\n127．读句②，下列词语中的“整”与“重整旗鼓”中的“整”意思相同的一项是（   ）"
+    },
+    {
+      "question_id": "P02-G4U-CN-0334",
+      "std_type": "llm_subjective",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "请在括号中写出加点字的正确读音。\n143．主持组准备将开场设计成一个想象奇特的神话故事，请你帮他们选择（   ）"
+    },
+    {
+      "question_id": "P03-G4U-CN-0209",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable",
+        "mp_blank_slot_mismatch:1!=5"
+      ],
+      "stem": "下面词语书写和划线字读音完全正确的一组是（      ）。"
+    },
+    {
+      "question_id": "P06-G4U-CN-0204",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "选择读音，我能行。（正确读音打√）\n霸占（ zhàn   zhān）            尽（jìn   jǐn）管\n风俗（ shú   sú）               跳跃（yuè   yào）\n稻穗（ suì   huì）              运载（zǎi   zài）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0206",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "用“√”画出加点字正确的读音。\n（1）在风[[dot]]号[[/dot]]（háo hào）浪吼的江面上，船夫们屹立船头，唱着船工[[dot]]号[[/dot]]（háo hào）子。\n（2）归巢的鸟儿，[[dot]]尽[[/dot]]（jǐn jìn）管是倦了，还是拼[[dot]]尽[[/dot]]（jǐn jìn）全力向家飞去。\n（3）夏夜，屋里太[[dot]]闷[[/dot]]（mēn mèn）热了，突然，外面响起了[[dot]]闷[[/dot]]（mēn mèn）雷。"
+    },
+    {
+      "question_id": "P06-G4U-CN-0208",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "给加点字选择正确的读音，打“√”。\n稻[[dot]]穗[[/dot]]（huì   suì）     [[dot]]罗[[/dot]]列（ló  luó）         [[dot]]占[[/dot]]有（zàn   zhàn）\n跳[[dot]]跃[[/dot]]（yuè yāo）       花[[dot]]瓣[[/dot]]（biàn   bàn）     [[dot]]练[[/dot]]习（liàn liè）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0217",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "在加点字正确的读音下打“√”。\n愚[[dot]]昧[[/dot]]（wèi  mèi）              [[dot]]霎[[/dot]]时（shà  chà）\n[[dot]]坠[[/dot]]落（zuì  zhuì）              [[dot]]怀[[/dot]]抱（hái  huái）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0221",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "读准拼音▶（把正确的读音打“√”）\n豆荚（jiá  qiá）   窗框（kuàng  kuāng）  洋溢（xì  yì）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0249",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "用“√”给加点字选择正确的读音。\n[[dot]]启[[/dot]]示（qǐ qì）[[dot]]揭[[/dot]]开（jiē diē）   蝙[[dot]]蝠[[/dot]]（fú fù）\n[[dot]]系[[/dot]]着（jì xì）敏[[dot]]锐[[/dot]]（rùn ruì） 铃[[dot]]铛[[/dot]]（dāng dàng）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0264",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "用“√”给加点字选择正确的读音。\n（1）萧[[dot]]瑟[[/dot]]（sè bì）的秋风吹过，树叶仿佛[[dot]]吟[[/dot]]（yín qín）唱着秋的歌。\n（2）喜讯从天而[[dot]]降[[/dot]]（xiáng jiàng），敌人缴械投[[dot]]降[[/dot]]（xiáng jiàng）了。\n（3）小草毫不[[dot]]逊[[/dot]]（sūn xùn）色地绿着，决不[[dot]]输[[/dot]]（shū sū）给杨柳。"
+    },
+    {
+      "question_id": "P06-G4U-CN-0283",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "给加点字的选择正确注音，打“√”。\n[[dot]]隐[[/dot]]蔽（yǐn  yǐng）丝[[dot]]毫[[/dot]]（hào háo） 挖[[dot]]掘[[/dot]]（jué juē）  [[dot]]慎[[/dot]]重（shèn shèng）   \n[[dot]]搜[[/dot]]集（shōu sōu ）[[dot]]倾[[/dot]]斜（qīng qīn） [[dot]]骤[[/dot]]雨（zòu zhòu）布[[dot]]置[[/dot]]（zhì z"
+    },
+    {
+      "question_id": "P06-G4U-CN-0002",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下列加点字读音与其他三项不同的是（   ）"
+    },
+    {
+      "question_id": "P05-G4U-CN-0150",
+      "std_type": "llm_subjective",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_reading_passage"
+      ],
+      "stem": "请联系上文，将下面A、B两个词，分别填入第①段中甲、乙两处，使句子符合文意。甲处应填入(      )，乙处应填入(      )。（填序号）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0250",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_garbage_option_stray_pinyin"
+      ],
+      "stem": "想要别人对你的家人有个清楚的认识，一定要抓住他们和小动物某方面的相似的特点。下面句子写的是人物哪个方面？请你选一选。\n（1）弟弟白白的皮肤，胖胖的身材，像只小猪。(     )\n（2）妈妈特别勤劳，每天屋里屋外忙个不停。(     )\n（3）妹妹胆子小得像只老鼠，连看到一只小虫子都会吓得大叫。(     )"
+    },
+    {
+      "question_id": "P05-G4U-CN-0002",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_garbage_option_bare_letter"
+      ],
+      "stem": "课内阅读\n繁星（节选）\n如今在海上，每晚和繁星相对，我把它们认得很熟了。我躺在舱面上，仰望天空。①[[uline]]深蓝色的天空里，悬着无数半明半昧的星。船在动，星也在动，它们是这样低，真是摇摇欲坠呢！[[/uline]]②[[uline]]渐渐地我的眼睛模糊了，我好像看见无数萤火虫在我的周围飞舞。[[/uline]]海上的夜是柔和的，是静寂的，是梦幻的。③[[uline]]我望着那许多认识的星，我仿佛看见它们在对我眨眼，我仿佛听见它们在小声说话。[[/uline]]这时候我"
+    },
+    {
+      "question_id": "P05-G4U-CN-0003",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_reading_passage",
+        "mp_blank_slot_mismatch:1!=4"
+      ],
+      "stem": "用文段中的一个词语来代替下面句意，较为恰当的是（   ）\n人群的声音吵吵嚷嚷，就像煮开了锅一样。"
+    },
+    {
+      "question_id": "P05-G4U-CN-0004",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_reading_passage",
+        "mp_blank_slot_mismatch:4!=11",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "[新趋势]请你品读选文，将思维导图补充完整，感受潮水的变化。\n出现白线→（    ）  → （    ） →飞奔而来\n17．[教材核心题]下面是小文写的一段分享词。请结合选段想象画面，帮他补充完整。\n大潮就要来了！听，___________，那是潮水的声音。快看啊，___________，多么壮观的潮水！"
+    },
+    {
+      "question_id": "P05-G4U-CN-0008",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:3!=9",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "课内阅读\n观潮（节选）\n①午后一点左右，从[[dot]]远处[[/dot]]传来隆隆的响声，好像闷雷滚动。顿时人声鼎沸，有人告诉我们，潮来了！我们踮着脚往东望去，江面还是风平浪静，看不出有什么变化。过了一会儿，响声越来越大，只见东边水天相接的地方出现了一条白线，人群又沸腾起来。\n②那条白线很快地向我们移来，逐渐拉长，变粗，横贯江面。再近些，只见白浪翻滚，形成一堵高高的水墙。[[uline]]浪潮越来越近，犹如千万匹白色战马齐头并进，浩浩荡荡地飞奔而来；那声音如同山崩地裂，好像"
+    },
+    {
+      "question_id": "P05-G4U-CN-0018",
+      "std_type": "llm_subjective",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_reading_passage"
+      ],
+      "stem": "选文是按照_______（A．由远及近　B．由近及远）的顺序来写的。\n83．选文主要是从________、________两方面来描写大潮来时的景象的，使人如闻其声，如见其景。\n84．选文中把浪潮比作________、________和________。\n85．读了选文，我们仿佛看到了怎样的画面？听到了怎样的声音？\n______________"
+    },
+    {
+      "question_id": "P05-G4U-CN-0019",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:5!=7",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "课内阅读\n那条白线很快的地向我们移来，逐渐拉长，变粗，横贯江面。再近些，只见白浪翻滚，形成一堵两丈多高的水墙。浪潮越来越近，犹如千万匹白色战马齐头并进，浩浩荡荡的飞奔而来；那声音如同山崩地裂，好像大地都被震得颤动起来。\n86．从“再近些”一词可知这一段是按照由______及______的观察顺序来写的。\n87．本段是从____和___两方面来写潮水来时的景象的。\n88．仿照例句，补充句子。\n例：浪潮越来越近，犹如千万匹白色战马齐头并进，浩浩荡荡的飞奔而来。\n秋天，柿子树上挂满"
+    },
+    {
+      "question_id": "P05-G4U-CN-0020",
+      "std_type": "llm_subjective",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_reading_passage",
+        "unspecified_lesson_or_story"
+      ],
+      "stem": "按课文内容填空。\n90．短文按（       ）的顺序描写了潮来之时的景象。"
+    },
+    {
+      "question_id": "P05-G4U-CN-0021",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:8!=12",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "课内阅读。\n观潮（选段）\n①午后一点左右，从远处传来隆隆的响声，好像[[dot]]闷[[/dot]]（mēn  mèn）雷滚动。顿时人声鼎沸，有人告诉我们，潮来了！我们踮着脚往东望去，江面还是风平浪静，看不出有什么变化。过了一会儿，响声越来越大，只见东边水天相接的地方出现了一条白线，人群又沸腾起来。\n②那条白线很快地向我们移来，逐渐拉长，变粗，横贯江面。再近些，只见白浪翻滚，形成一道两丈多高的水墙。浪潮越来越近，犹如千万匹白色战马齐头并进，浩浩荡荡地飞奔而来；那声音如同山崩地"
+    },
+    {
+      "question_id": "P05-G4U-CN-0024",
+      "std_type": "llm_subjective",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "选文中画横线的句子运用比喻，把浪潮比作_______________，还运用_______________的修辞手法，强调浪潮的声音之大。读了这句话，我仿佛看到_______________，仿佛听到_______________。\n107．选文的哪些地方能让你感到作者进行了连续细致的观察？\n_______________"
+    },
+    {
+      "question_id": "P05-G4U-CN-0054",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_reading_passage",
+        "mp_blank_slot_mismatch:5!=11",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "用“﹏﹏﹏”画出描写爬山虎向上爬的动词。\n221．文中画线句子运用了______的修辞手法，把_______比作_______，生动形象地写出“脚”的强劲有力。\n222．爬山虎是怎样往上爬的？请填一填。\n茎上伸出六七根细丝触着墙——(       )——(      )。"
+    },
+    {
+      "question_id": "P05-G4U-CN-0058",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:1!=11",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "课内阅读。\n母鸡（节选）\n①发现了一点儿可吃的东西，它咕咕地紧叫，啄一啄那个东西，马上便放下，让它的儿女吃。结果，每一只鸡雏的肚子都圆圆地下垂，像刚装了一两个汤圆儿似的，它自己却消瘦了许多。假若有别的大鸡来抢食，它一定出击，把它们赶出老远，连大公鸡也怕它三分。\n……\n②在夜间若有什么动静，它便放声啼叫，顶尖锐，顶凄惨，无论多么贪睡的人都得起来看看，是不是有了黄鼠狼。\n③它负责、慈爱、勇敢、辛苦，因为它有了一群鸡雏。它伟大，因为它是鸡母亲。一个母亲必定就是一位英雄。\n④我不敢再"
+    },
+    {
+      "question_id": "P05-G4U-CN-0065",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:5!=7",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "作者在写白鹅的叫声时，将之与________比较，突出鹅的叫声________；写它的步态，与________比较，突出白鹅的________。\n265．下列说法[[dot]]正确的[[/dot]]一项是（    ）"
+    },
+    {
+      "question_id": "P05-G4U-CN-0103",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:8!=10",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "阅读短文，完成练习。\n观潮（节选）\n那条白线很快地向我们移来，逐渐拉长，变粗，横贯江面。再近些，只见白浪翻滚，形成一堵两丈多高的水墙。[[uline]]浪潮越来越近，犹如千万匹白色战马齐头并进，浩浩荡荡地飞奔而来；那声音如同山崩地裂，好像大地都被震得颤动起来。[[/uline]]\n7．作者按照从_______到_______的顺序从_______、_______、_______ 这三个方面描写潮来之时的景象。\n8．找出文中的比喻句，把_____比作____和_______。"
+    },
+    {
+      "question_id": "P05-G4U-CN-0111",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:7!=9",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "课内阅读。\n①我爱月夜，但我也爱星天。从前在家乡，七、八月的夜晚，在庭院里纳凉的时候，我最爱看天上密密麻麻的繁星。望着星天，我就会忘记一切，仿佛回到了母亲的怀里似的。\n②三年前在南京我住的地方有一道后门，每晚我打开后门，便看见一个静寂的夜。下面是一片菜园，上面是星群密布的蓝天。星光在我们的肉眼里虽然微小，然而它使我们觉得光明无处不在。那时候我正在读一些关于天文学的书，也认得一些星星，好像它们就是我的朋友，它们常常在和我谈话一样。\n③如今在海上，每晚和繁星相对，我把它们认得很熟"
+    },
+    {
+      "question_id": "P05-G4U-CN-0113",
+      "std_type": "llm_subjective",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_reading_passage"
+      ],
+      "stem": "按原文填空。\n52．这段话是按照（      ）顺序来写的。"
+    },
+    {
+      "question_id": "P05-G4U-CN-0115",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:7!=10",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "读选文，了解作者看繁星的感受，完成表格。\n地点 | 夜空的特点（多选） | 用怎样的语气来朗读\n海上 | 打√：A．高远深邃    B．繁星漫天 C．静寂无声    D．柔和梦幻 | 打√：A．轻松快活    B．轻柔缓慢 C．慷慨激昂    D．沉重压抑\n62．选文中的加点词语“半明半昧”和“摇摇欲坠”极具动感，生动展现出_______________________和_______________________的视觉效果。\n63．仿照画“[[wavy]]～～～[[/wa"
+    },
+    {
+      "question_id": "P05-G4U-CN-0116",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:5!=8",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "课内阅读。\n《观潮》节选\n午后一点左右，从远处传来隆隆的响声，好像闷雷滚动。顿时人声鼎沸，有人告诉我们，潮来了！我们跳着脚往东望去，江面还是风平浪静，看不出有什么变化。过了一会儿，响声越来越大，只见东边水天相接的地方出现了一条白线，人们又沸腾起来。\n那条白线很快地向我们移来，逐渐（    ），变粗，横贯江面。再近些，只见白浪翻滚，形成一堵两丈多高的水墙。[[wavy]]浪潮越来越近，犹如千万匹白色战马（    ），造浩荡荡地飞奔而来[[/wavy]]；那声音如同（    ），"
+    },
+    {
+      "question_id": "P05-G4U-CN-0117",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:10!=16",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "阅读理解\n观潮（节选）\n午后一点左右，从远处传来隆隆的响声，好像[[dot]]闷[[/dot]]（mèn  mēn）雷滚动。[[dot]]顿[[/dot]]（dùn  dòng）时人声[[dot]]鼎[[/dot]]（dǐn  dǐng）沸，有人告诉我们，潮来了！我们踮着脚往东望去，江面还是（    ），看不出有什么变化，过了一会儿，响声越来越大，只见东边水天相接的地方出现了一条白线，人群又沸腾起来。\n那条白线很快地向我们移来，（    ），变粗，横贯江面。再近些，只见（  "
+    },
+    {
+      "question_id": "P05-G4U-CN-0121",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:9!=11",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "阅读《观潮》片段，回答问题。\n①午后一点左右，从远处传来隆隆的响声，好像闷雷滚动。顿时人声鼎沸，有人告诉我们，潮来了！我们踮着脚往东望去，江面还是风平浪静，看不出有什么变化。过了一会儿，响声越来越大，只见东边水天相接的地方出现了一条白线，人群又沸腾起来。\n②那条白线很快地向我们移来，逐渐拉长，变粗，横贯江面。再近些，只见白浪翻滚，形成一堵高高的水墙。[[uline]]浪潮越来越近，犹如千万匹白色战马齐头并进，浩浩荡荡地飞奔而来；那声音如同山崩地裂，好像大地都被震得颤动起来[["
+    },
+    {
+      "question_id": "P05-G4U-CN-0123",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:9!=13",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "课内阅读理解\n《观潮》（节选）\n那条白线很快地向我们移来，逐渐拉长，变粗，横贯江面。再近些，只见白浪翻滚，形成一堵两丈多高的水墙。[[uline]]浪潮越来越近，犹如千万匹白色战马齐头并进，浩浩荡荡地飞奔而来；那声音如同山崩地裂，好像大地都被震得颤动起来。[[/uline]]\n92．作者按照____的观察顺序描写了钱塘江大潮的____和声音。\n93．潮水开始像____，再近些就成了____，更近些又像是____。\n94．“山崩地裂”在这段话中是描写声音的，请你也写出两个描写声"
+    },
+    {
+      "question_id": "P05-G4U-CN-0152",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_reading_passage",
+        "mp_blank_slot_mismatch:8!=11",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "选文选自《__________》，作者是____________。\n211．选文中，作者从____________、____________和____________三个方面写出了猫的性格古怪。\n212．将正确答案的序号填在括号里。\n（1）第2自然段中写出猫像小孩儿一样听话、懂事的词语是(     )。A．乖    B．睡大觉\n（2）第2自然段中写出猫聚精会神样子的词语是(     )。A．不肯回来    B．屏息凝视\n（3）第2自然段中没有运用的修辞手法是(     )A．"
+    },
+    {
+      "question_id": "P05-G4U-CN-0161",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:8!=14",
+        "mp_garbage_option_bare_letter"
+      ],
+      "stem": "课内阅读\n①若是在夏天的傍晚出去散步，你常常会瞧见乡下人家吃晚饭的情景。他们把桌椅饭菜搬到门前，天高地阔地吃起来。天边的红霞，向晚的微风，头上飞过的归巢的鸟儿，都是他们的好友，①[[uline]]它们和乡下人家一起，绘成了一幅自然、和谐的田园风景画。[[/uline]]\n②秋天到了，纺织娘寄住在他们屋前的瓜架上。月明人静的夜里，②[[uline]]它们便唱起歌来：[[/uline]]“织，织，织，织啊！织，织，织，织啊！”那歌声真好听，赛过催眠曲，让那些辛苦一天的人们，甜甜蜜"
     },
     {
       "question_id": "P02-G4U-CN-0031",
       "std_type": "matching_pool",
       "grade": "四年级上册",
       "subject": "语文",
+      "reasons": [
+        "placeholder_no_img",
+        "mp_no_blanks_in_stem"
+      ],
       "stem": "（原卷第 31 题，请结合下方图片作答）"
+    },
+    {
+      "question_id": "P04-G4U-CN-0030",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:3!=10",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "按课文内容填空。\n66．解释单字的意思。\n故：________\n堙：________\n67．《精卫填海》这则神话一直得以流传的原因是什么（   ）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0332",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:4!=2"
+      ],
+      "stem": "（2025上·四年级单元测试）按要求完成句子练习。\n(1)小明犯了错误，被叫进办公室，心里像____________。（写一句恰当的歇后语）\n(2)将句子长话短说，再完成练习（填序号）。\n①赫拉克勒斯看到普罗米修斯被锁在悬崖上，心中愤愤不平，便挽弓搭箭，射死了那只鹫鹰，又用石头砸碎了锁链。\n②_______________________________\n☆我发现，句①_____________，句②__________。（A．简洁明了 B．具体生动）"
+    },
+    {
+      "question_id": "P04-G4U-CN-0086",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:1!=3"
+      ],
+      "stem": "《延安，我把你追寻》文中多次提到追寻，结合课文，说说作者在追寻什么？\n________________________________________________________"
+    },
+    {
+      "question_id": "P06-G4U-CN-0167",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:1!=2"
+      ],
+      "stem": "白天，他的肝脏被吃光了，可是一到晚上，肝脏又重新长了起来。这样，普罗米修斯所承受的痛苦，永远没有了尽头。（  ）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0336",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_garbage_option_bare_letter"
+      ],
+      "stem": "（2025上·四年级课后作业）品读句子，完成练习。\n西门豹说：“这样说来，河神还真灵啊。下一回他娶媳妇，请告诉我一声，我也去送送新娘。”\n“河神还真灵啊”，言外之意是________。“我也去送送新娘”说明西门豹________。"
+    },
+    {
+      "question_id": "P03-G4U-CN-0150",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:4!=3"
+      ],
+      "stem": "修改病句。\n1.这个重要的发现大大鼓励了他。\n____________________\n2.看完“南京大屠杀”这部电影，很受教育。\n____________________\n3.即使生活富裕了，我们却不能乱花钱。\n____________________\n4.老师为我们日夜操劳，头发忽然都变白了。\n____________________"
+    },
+    {
+      "question_id": "P06-G4U-CN-0355",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_figure_or_table"
+      ],
+      "stem": "（2019上·四年级单元测试）修改病句。\n1.我改正了缺点，虚心听取同学们的意见。\n______________________________\n2.我非常庆贺，自己见到了一位人品与作品都堪称楷模的大作家。\n______________________________\n3.老师在班会上表扬夸奖了我。\n______________________________\n4.我家有微波炉、空调、电饭煲、热水器、床等家电。\n______________________________"
     },
     {
       "question_id": "P02-G4U-CN-0036",
       "std_type": "matching_pool",
       "grade": "四年级上册",
       "subject": "语文",
+      "reasons": [
+        "placeholder_no_img",
+        "mp_no_blanks_in_stem"
+      ],
       "stem": "（原卷第 36 题，请结合下方图片作答）"
+    },
+    {
+      "question_id": "P02-G4U-CN-0315",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:7!=13",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "小梦和朋友们来到了星空露营地，这里被评为户外最佳赏星地点，请你和小梦一起去赏星吧！\n虽然夜已经 jiàn jiàn（　　）深了，但我依然无法 wàng jì（　　）那个mèng huàn（　　）般的场景：我们在帐篷外轻声谈话，周围是一片jìng jì（　　），头顶是[[wavy]]密密麻麻[[/wavy]]的繁星，在柔和的月光下，我们享受着这份难得的宁静。\n81．根据语境，看拼音写词语。\n82．用“__________”画出下面加点字的正确读音。\n[[dot]]纳[[/dot"
+    },
+    {
+      "question_id": "P02-G4U-CN-0317",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_garbage_option_bare_letter"
+      ],
+      "stem": "读语段，完成练习。\n![P02-G4U-CN-0317_img01](assets/images/P02-G4U-CN-0317_img01.png)\n(1)语段中“蝙蝠”“障碍”“避开”的“蝙”“障”“避”三个字，读音正确的一组是（　　）\n(2)根据拼音和语境，写出正确的词语。\n(3)读语段可知，科学家通过反复实验，证明了_______________。"
+    },
+    {
+      "question_id": "P02-G4U-CN-0318",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:2!=21",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "用“√”选出括号里正确的读音或字形。\n92．根据拼音在括号内写词语。\n93．根据释义，选出加点字在下列句中的含义。（填序号）\n滑：①光滑；滑溜。②滑动；滑行。③油滑；狡诈。④跟“过去”搭配使用，表示用搪塞或瞒哄的方法混过去。\n（1）冬天的溜冰场地面光[[dot]]滑[[/dot]]极了。(     )\n（2）做值日的时候可不能耍[[dot]]滑[[/dot]]，要认真仔细地完成任务。(     )"
+    },
+    {
+      "question_id": "P02-G4U-CN-0319",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:2!=15"
+      ],
+      "stem": "看拼音，写汉字。\n95．在横线上写出加点字正确的读音。\n96．在课文《爬山虎的脚》中，作者（叶圣陶  冰心）对爬山虎进行了________ 且 ________的观察，我们在写观察日记时，也要用上这种观察方法。（用“√”选择，再填空）"
+    },
+    {
+      "question_id": "P02-G4U-CN-0321",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "选出加点字的读音有误的一项。（   ）\n(     )                     (     )                 (     )                 (     )"
+    },
+    {
+      "question_id": "P02-G4U-CN-0322",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:2!=21",
+        "mp_garbage_option_bare_letter"
+      ],
+      "stem": "用“√”画出加点字的正确读音。\n107．根据拼音，在括号内写出正确的字词。\n108．“［］”内正确的字是______。下列与“秀、锈”的构字规律不同的一项是(     )。"
+    },
+    {
+      "question_id": "P02-G4U-CN-0323",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:11!=16",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "给日记中的加点字选择正确的读音，画“√”。\n[[dot]]嗅[[/dot]]了嗅（xiù chòu）        [[dot]]拯[[/dot]]救（zěng zhěng）        [[dot]]嘶[[/dot]]（sī shē）[[dot]]哑[[/dot]]（yǎ yà）\n111．根据拼音补全日记中的词语，注意书写规范。\n①(   )       ②(   )       ③(   )       ④(   )\n⑤(   )       ⑥(   )       "
+    },
+    {
+      "question_id": "P02-G4U-CN-0326",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "讲解世界文化遗产时，以下做法不恰当的一项是（　　）"
+    },
+    {
+      "question_id": "P02-G4U-CN-0328",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "阅读下面的语段，完成字词练习，为时光簿写下工整的文字。\n童年是什么？是本以为必败的“丑鸭蛋”，却出乎预料__________，[[dot]]彻[[/dot]]（   ）底打败大陀螺的那份自豪；是为了[[dot]]露[[/dot]]（   ）脸，用殷切期待的目光吸引老师的注意，但笨[[dot]]拙[[/dot]]（   ）的①biǎo yǎn却惹得观众②hōng táng dà xiào的紧张；也是对金奎叔用有力的③gē bo一把④wò住鹅的脖子，把鹅⑤shuāi进池塘的崇拜…"
+    },
+    {
+      "question_id": "P02-G4U-CN-0331",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_garbage_option_bare_letter"
+      ],
+      "stem": "读语段，完成练习。\n![P02-G4U-CN-0331_img01](assets/images/P02-G4U-CN-0331_img01.png)\n(1)用“√”画出加横线字的正确读音。\n(2)根据拼音和语境，写出正确的词语。\n①(       )    ②(       )    ③(       )    ④(       )\n(3)语段中“半明半昧”一词的意思是（     ）"
+    },
+    {
+      "question_id": "P04-G4U-CN-0021",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "翻开书页，走进书的世界，这里藏着ménɡ lónɡ（   ）的星光、慰藉心灵的奇妙故事。徜徉书海，我们可以跟随文字穿越时空suì dào（   ），寻找恐龙的zōnɡ jì（   ）;去东晋感受车胤qín fèn（   ）刻苦的精神；去唐代观东都luò yánɡ（   ）的繁华；到宋代看孩童们捉qīnɡ tínɡ（   ）、捕蝴蝶的xìnɡ fú（   ）生活；亦或是前往神奇的童话世界，和巨人一起chāi chú（   ）围墙……\n读书，能开阔我们的视野，陶冶我们的情操，读毛"
+    },
+    {
+      "question_id": "P04-G4U-CN-0023",
+      "std_type": "llm_subjective",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "explanation_leaked_as_stem"
+      ],
+      "stem": "（1）本题考查修辞手法。\n首先，我们需要确定这段话中运用的修辞手法。从“宛如一幅色彩鲜明的水彩画”可以看出，这里使用了比喻的修辞手法，将红色的枫叶和蓝天白云的整体景象比作水彩画。再从“枫叶告别树枝，在风中翩翩起舞”可以看出，这里使用了拟人的修辞手法，赋予了枫叶以人的动作——“告别”和“翩翩起舞”。所以这段话运用了比喻和拟人的修辞手法。\n接下来，我们运用其中一种修辞手法来写一写大自然中的景物。例：\n比喻句：春天的田野就像一片绿色的海洋，麦浪翻滚，仿佛是大自然在演奏一曲生机勃勃的"
+    },
+    {
+      "question_id": "P05-G4U-CN-0082",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "课内阅读\n普罗米修斯（节选）\n①得知普罗米修斯从天上取走火种的消息，众神的领袖宙斯气急败坏，决定给普罗米修斯以最（    ）的惩罚，吩咐火神（    ）执行。\n②火神赫淮斯托斯很（    ）普罗米修斯，悄悄对他说：“只要你向宙斯承认错误，归还火种，我一定请求他饶恕你。”\n③普罗米修斯摇摇头，（    ）地回答：“[[uline]]为人类造福，有什么错？[[/uline]]我可以忍受各种痛苦，但决不会承认错误，更不会归还火种！”\n321．在括号里填上恰当的词语。\n322．根据意"
+    },
+    {
+      "question_id": "P05-G4U-CN-0092",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:9!=8",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "阅读短文，完成练习。\n盘古开天地（节选）\n盘古倒下以后，他的身体发生了巨大的变化。他呼出的（     ）变成了四季的风和飘动的云；他发出的（    ）化作了隆隆的雷声；他的左眼变成了（      ），照耀大地，他的右眼变成了（     ），给夜晚带来光明；他的四肢和躯干变成了大地的四极和五方的名山；他的血液变成了奔流不息的江河；他的汗毛变成了茂盛的花草树木；他的汗水变成了滋润万物的雨露……\n369．按原文填空。\n370．这段话是围绕哪句话写的？请写下来____________"
+    },
+    {
+      "question_id": "P05-G4U-CN-0097",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_reading_passage",
+        "mp_blank_slot_mismatch:1!=7",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "读这两个语段，普罗米修斯都承受了哪些痛苦？下列说法不正确的有（    ）"
+    },
+    {
+      "question_id": "P05-G4U-CN-0099",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:5!=8",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "课内阅读\n盘古倒下以后，他的身体发生了巨大的变化。他呼出的气息变成了四季的风和飘动的云；他发出的声音化作了隆隆的雷声；他的左眼变成了太阳，照耀大地，他的右眼变成了月亮，给夜晚带来光明；他的四肢和躯干变成了大地的四极和五方的名山；他的血液变成了奔流不息的江河；他的汗毛变成了茂盛的花草树木；________他的汗水变成了的雨露……\n396．用“——”画出这段文字的中心句。\n397．片段内容主要运用了____________的修辞手法，生动地描绘了___________。\n398．"
+    },
+    {
+      "question_id": "P05-G4U-CN-0189",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_reading_passage",
+        "mp_blank_slot_mismatch:6!=11",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "这段话是围绕哪一句来写的？在句子下面画“_____”。\n358．选择正确的词语在原文中填空。\n接着   先   最后   于是\n359．这段话中，女娲依次做了哪些工作？请给下面的词语排序。（填序号）\n①堵住洪水    ②拣石炼石    ③斩杀黑龙    ④修补窟窿    ⑤撑起天空\n________→________→________→________→________"
+    },
+    {
+      "question_id": "P05-G4U-CN-0191",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:5!=6",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "阅读课文片段，回答问题。\n盘古倒下以后，他的身体发生了巨大的变化。他呼出的气息变成了四季的风和飘动的云；他发出的声音化作了隆隆的雷声；他的左眼变成了太阳，照耀大地，他的右眼变成了月亮，给夜晚带来光明；他的四肢和躯干变成了大地上的四极和五方的名山；他的血液变成了奔流不息的江河；他的汗毛变成了茂盛的花草树木；他的汗水变成了滋润万物的雨露……\n365．这段话是围绕哪句话来写的？请用“[[uline]]＿＿＿[[/uline]]”画出来。\n366．这段话采用_____________"
+    },
+    {
+      "question_id": "P05-G4U-CN-0193",
+      "std_type": "llm_subjective",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_reading_passage"
+      ],
+      "stem": "用“√”画出文中括号里使用恰当的词语。\n373．普罗米修斯遭受了哪些惩罚？\n____________\n374．文中加点的“不敢”“只好”写出了火神的______，从侧面烘托出普罗米修斯的________。\n375．在这个可怕的悬崖上，普罗米修斯还可能遭受哪些苦难？请你发挥想象写一写。\n__________"
+    },
+    {
+      "question_id": "P05-G4U-CN-0198",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:11!=17",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "在文中括号中填写出合适的量词。\n394．找出画“[[wavy]]～～～[[/wavy]]”句子中的四组反义词。\n(      )—(      )  (      )—(      )  (      )—(      )  (      )—(      )\n395．从文中画横线句子中的“______”字，可以体会到盘古在开天地的时候_____________________，在读的时候，要读出__________的语气。"
+    },
+    {
+      "question_id": "P05-G4U-CN-0199",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "课内阅读\n盘古开天地（节选）\n①盘古倒下以后，他的身体发生了巨大的变化：他呼出的气息变成了四季的风和飘动的云；他发出的声音化作了隆隆的雷声。他的左眼变成了太阳，（照耀   照射）大地；他的右眼变成了月亮，给夜晚带来光明；他的四肢和躯干变成了大地的四极和五方的名山；他的血液变成了奔流不息的江河；他的汗毛变成了（茂盛   旺盛）的花草树木；他的汗水变成了滋润万物的雨露……\n②伟大的巨人盘古，用他的整个身体创造了美丽的世界。\n396．用“√”选择最贴切的词语。\n397．第①段是围绕"
+    },
+    {
+      "question_id": "P05-G4U-CN-0047",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:4!=9",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "课内阅读\n纳米技术就在我们身边。冰箱里如果使用一种纳米涂层，就会具有杀菌和除臭功能，能够使蔬菜保鲜期更长。有一种叫作“碳纳米管”的神奇材料，比钢铁结实百倍，而且非常轻，将来我们有可能坐上“碳纳米管天梯”到太空旅行。在最先进的隐形战机上，用到一种纳米吸波材料，能够把探测雷达波吸收掉，所以雷达根本看不见它。\n197．这段话围绕“________”这句话，用三个例子讲了纳米技术在不同地方的运用。请你根据选文内容填写表格。\n纳米技术 | 优势\n | 杀菌、除臭，延长保鲜期\n神奇材料“"
+    },
+    {
+      "question_id": "P05-G4U-CN-0074",
+      "std_type": "llm_subjective",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_reading_passage"
+      ],
+      "stem": "细节概况：根据选文内容，选一选蟋蟀住宅的特点。（填序号）\n外部：（   ）、隐蔽、（   ）    内部：（   ）、干燥、（   ）"
+    },
+    {
+      "question_id": "P05-G4U-CN-0048",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:8!=9",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "“从那以后”指的是__________________。\n200．画“[[uline]]＿＿＿[[/uline]]”的句子是对孩子们________的描写，这句话一方面写出了孩子们________，另一方面也表现了巨人_______________。\n201．结合课文判断下列说法是否正确，正确的打“√”，错误的打“×”。\n（1）这是英国作家王尔德写的童话，课文最大的特点是运用对比的写法展开故事情节，揭示道理。(      )\n（2）选文中的“又成了孩子们的乐园”，照应了课文开"
+    },
+    {
+      "question_id": "P05-G4U-CN-0078",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:6!=9",
+        "mp_garbage_option_bare_letter"
+      ],
+      "stem": "对待流浪的少女，国王的做法是__________，农夫的做法是_________。这里运用了对比的写法，表现出农夫的________，突出国王________的性情。\n307．我们可以用(      )来形容文中的国王，用(      )来形容文中的农夫。"
+    },
+    {
+      "question_id": "P05-G4U-CN-0134",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:9!=12",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "阅读《宝葫芦的秘密》（节选），完成练习。\n①一直到我长大了，有时候还想起它来。我有几次对着一道算术题发愣，不知道要怎么列式子，就由“8”字想到了宝葫芦——假如我有这么一个，那可就省心了。\n②[[uline]]我和同学们比赛种向日葵，我家里的那几棵长得又瘦又长，上面顶着一个小脑袋，可怜巴巴的样儿，比谁的也比不上[[/uline]]。我就又想到了那个宝贝：  “那，我得要一棵最好最好的向日葵，长得不能再棒的向日葵。”可那只不过是幻想罢了。\n144．“我”想要宝葫芦，主要是为了__"
+    },
+    {
+      "question_id": "P05-G4U-CN-0137",
+      "std_type": "llm_subjective",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "explanation_leaked_as_stem"
+      ],
+      "stem": "这道题考查学生对修辞手法的理解和运用能力。结合句意大意，可知这里应用假设关系的连词，可用“就算……也……”。这里体现出白公鹅高傲、从容淡定的特点。\n154．本题考查学生对文章内容的理解和思想感情的掌握。既然是体现作者对白公鹅的喜爱的句子，那么应当是描述的较为正面的句子。通读文段，可知体现作者感情的是：①步伐气派，很有大将风采。②很爱干净，毛梳得整整齐齐，一尘不染。③通过车辙凌乱而泥泞的路时，它也那么有办法，身上的任何一根细翎都不沾上一点儿污泥。\n读故事《熊先生的灯具店》，完成"
+    },
+    {
+      "question_id": "P05-G4U-CN-0145",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:8!=9",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "“从那以后”指的是__________________。\n185．画“[[uline]]＿＿＿[[/uline]]”的句子是对孩子们________的描写，这句话一方面写出了孩子们________，另一方面也表现了巨人_______________。\n186．结合课文判断下列说法是否正确，正确的打“√”，错误的打“×”。\n（1）这是英国作家王尔德写的童话，课文最大的特点是运用对比的写法展开故事情节，揭示道理。(      )\n（2）选文中的“又成了孩子们的乐园”，照应了课文开"
+    },
+    {
+      "question_id": "P02-G4U-CN-0173",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_garbage_option_stray_pinyin"
+      ],
+      "stem": "查字典。\n“淘”，用音序查字法应先查(      )，再查(      )。部首是(      )，第五画叫(      )。给“淘”组一个表示动作的词(      )，再组一个形容词(      )。"
+    },
+    {
+      "question_id": "P06-G4U-CN-0253",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:12!=8"
+      ],
+      "stem": "通过本单元的学习，我们感受到了观察的乐趣。请你选择一个观察对象，认真观察，按要求完成下面的观察记录卡。\n观察记录卡 | 观察记录卡 | 观察记录卡 | 观察记录卡\n观察对象 | 时间 | 状态 | 我的发现\n___________ | ___________ | ___________ | ___________\n___________ | ___________ | ___________ | ___________\n___________ | ___________ | "
+    },
+    {
+      "question_id": "P06-G4U-CN-0263",
+      "std_type": "llm_subjective",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "explanation_leaked_as_stem"
+      ],
+      "stem": "“不识庐山真面目，只缘身在此山中。”的诗意是：我之所以认不清庐山真正的面目，是因为我人身处在庐山之中。选自苏轼的《题西林壁》。\n2．从正面、侧面看庐山山岭连绵起伏、山峰耸立，从远处、近处、高处、低处看庐山，庐山呈现各种不同的样子。选自苏轼的《题西林壁》。\n3．“梅须逊雪三分白，雪却输梅一段香。”的意思是人各有所长，也各有所短，我们要取人之长，补已之短。 选自卢梅坡的《雪梅·其一》\n故答案为：\n1．不识庐山真面目，只缘身在此山中。\n2．横看成岭侧成峰，远近高低各不同。\n3．梅须"
+    },
+    {
+      "question_id": "P06-G4U-CN-0295",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_garbage_option_bare_letter"
+      ],
+      "stem": "观察实践，读图，结合文中语句回答问题。\n![P06-G4U-CN-0295_img01](assets/images/P06-G4U-CN-0295_img01.png)\n（1）图中分别代表爬山虎的四个部位：脚、茎、叶、叶柄，其中a代表_____，b代表_____，d代表_____，e代表_____。\n（2）图中所画的_____（填字母）部分的叶子是错误的，因为_______________________________"
+    },
+    {
+      "question_id": "P06-G4U-CN-0366",
+      "std_type": "llm_subjective",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "unspecified_lesson_or_story"
+      ],
+      "stem": "（2025上·四年级课后作业）语言表达（选做题）\n本篇课文中比赛陀螺的场景描写生动，让人如临其境。你和同学们一起玩过什么呢？有这样的比赛场景吗？请写一写吧！\n______________________________"
+    },
+    {
+      "question_id": "P03-G4U-CN-0115",
+      "std_type": "llm_subjective",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "explanation_leaked_as_stem"
+      ],
+      "stem": "此病句为重复累赘，“任何”、“一切”删除任一一个即可。\n故答案为：\n1．人类的老祖宗盘古可真伟大啊！\n2．汗水变成了雨露。\n3．传说中，四季的风和飘动的云是盘古呼出的气息变成的。\n4．任何困难都吓不倒少先队员们。\n32．按要求写句子。\n（1）别人能办到的事，难道我们就办不到吗？（给句子换个说法，意思不变。）\n________________________\n（2）看见这只精致的小木船。我好像看见陈明站在我面前。（用关联词连成一句话）\n_____________________"
+    },
+    {
+      "question_id": "P06-G4U-CN-0191",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:1!=2"
+      ],
+      "stem": "王戎七岁，[[dot]]尝[[/dot]]与诸小儿游。   (     )"
+    },
+    {
+      "question_id": "P02-G4U-CN-0274",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:3!=2"
+      ],
+      "stem": "把画“_______”的部分改写成四字词语。\n（1）他面对[[uline]]因害怕慌张而举止失常，不知所措[[/uline]]的众人，镇定自若。(     )\n（2）人们[[uline]]很多年来一直[[/uline]]怀念着女娲，传颂着她的伟大功绩。(     )"
+    },
+    {
+      "question_id": "P05-G4U-CN-0015",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_reading_passage",
+        "unspecified_lesson_or_story",
+        "mp_no_blanks_in_stem",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "在文段中的横线里按课文填空，按顺序写在下面。"
+    },
+    {
+      "question_id": "P05-G4U-CN-0023",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "作者按照（    ）的顺序来描写钱塘江大潮．"
+    },
+    {
+      "question_id": "P05-G4U-CN-0035",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:1!=11",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "东坡的雪总比西坡的雪更大、更密的原因是（ ）"
+    },
+    {
+      "question_id": "P05-G4U-CN-0101",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:4!=10",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "观潮(节选）\n①午后一点左右，从远处传来隆隆的响声，好像闷雷滚动。顿时（      ），有人告诉我们，潮来了！我们踮着脚往东望去，江面还是（      ），看不出有什么变化。过了一会儿，响声越来越大，只见东边水天相接的地方出现了一条白线，人群又沸腾起来。\n②那条白线很快地向我们移来，逐渐拉长，变粗，横贯江面。再近些，只见白浪翻滚，形成一堵两丈多高的水墙。浪潮越来越近，犹如千万匹白色战马齐头并进，（      ）地飞奔而来；那声音如同（      ），好像大地都被震得颤动起来。"
+    },
+    {
+      "question_id": "P05-G4U-CN-0104",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:2!=10",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "纪录片里，钱塘潮声如狮吼，惊天动地。节目组想根据画“______”的部分为画面配一句诗，下面适合的是哪一项（   ）"
+    },
+    {
+      "question_id": "P05-G4U-CN-0108",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "本段按照由远及近的顺序，描写大潮奔涌而来的形态与声响，主要写了钱塘江大潮潮来时雄伟壮观的景象，概括出大潮潮来时的主要景象即可，答案不唯一。\n示例：这段话主要写了钱塘江大潮由远及近奔涌过来的磅礴气势。\n课内阅读。\n观潮（节选）\n①那条白线很快地向我们移来，逐渐拉长，变粗，横贯江面。再近些，只见白浪翻滚，形成一堵高高的水墙。浪潮越来越近，犹如千万匹白色战马齐头并进，浩浩荡荡地飞奔而来；[[uline]]那声音如同山崩地裂，好像大地都被震得颤动起来。[[/uline]]\n②霎时，潮"
+    },
+    {
+      "question_id": "P05-G4U-CN-0118",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:1!=6",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "阅读短文，回答问题。\n观潮（节选）\n午后一点左右，从远处传来隆隆的响声，好像闷雷滚动。顿时人声鼎沸，有人告诉我们，潮来了！我们踮着脚往东望去，江面还是风平浪静，看不出有什么变化。过了一会儿，响声越来越大，只见东边水天相接的地方出现了一条白线，人群又沸腾起来。\n那条白线很快向我们移来，逐渐拉长，变粗，横贯江面。再近些，只见白浪翻滚，形成一堵两长多高的水墙。浪潮越来越近，犹如千万匹白色战马齐头并进，浩浩荡荡地飞奔而来；那声音如同山崩地裂，好像大地都被震得颤动起来。\n73．作者是按"
+    },
+    {
+      "question_id": "P05-G4U-CN-0136",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:12!=6",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "课外阅读。\n要是可以把军衔授给禽类的话，这只白公鹅理当荣膺海军上将衔了。它板正的姿势啦，步态啦，和别的公鹅攀谈时的腔调啦，全是海军上将的派头。\n它走起路来慢条斯理，仔细糖量着每一步。落步之前，它总要________________把脚掌往上抬抬，__________________合上掌蹼，就像收起张开的扇面一样；__________________摆一会儿这个姿势，__________________不慌不忙地把脚掌放到地上。通过车辙凌乱而泥泞的路时，它也那么有办法，身上的"
+    },
+    {
+      "question_id": "P06-G4U-CN-0013",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下面句子中，加点词语运用不准确的一项是（  ）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0035",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下列句子中，加点词语使用不恰当的一项是（     ）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0119",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下面句子中加点的词语运用不恰当的一项是（  ）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0122",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下面句子中加点字的成语运用不恰当的一项是哪一项？（　　）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0165",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下列加点词语运用有误的一项是（  ）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0176",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下列加点词语使用不恰当的一项是（       ）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0257",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下列句子中，加点的词语使用不恰当的一项是（    ）"
+    },
+    {
+      "question_id": "P02-G4U-CN-0041",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:17!=20"
+      ],
+      "stem": "把下列词语补充完整，并按要求完成练习。\n①(      )流不(      )   ②(      )云(      )雾\n③(      )(      )不平   ④(      )(      )败坏\n⑤(      )头(      )臂   ⑥(      )(      )神通\n（1）解释②的意思：______________________\n（2）观察⑤中所填的两个字的特点，照样子再写两个词语：__________、__________。\n（3）上面词语中出自神"
+    },
+    {
+      "question_id": "P03-G4U-CN-0116",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:7!=8",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "读句子，完成后面的练习。\n啊，峰顶这么高，在云彩上面哩！我爬得上去吗？[[uline]]再看看笔陡的石级，石级边上的铁链，似乎是从天上挂下来的，真叫人发颤！[[/uline]]\n33．“笔陡”的意思是_____________，可以用词语_______来替换这个词语。\n34．“我爬得上去吗？”是_____________句，说明“我”在爬天都峰前产生了______________的心理，从侧面衬托了天都峰的“_______”。\n35．用画“_______”的句子所用的修辞手法"
+    },
+    {
+      "question_id": "P06-G4U-CN-0102",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下列句子中加点词语解释有误的一项是（   ）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0166",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:1!=2"
+      ],
+      "stem": "但使龙城飞将在，不教胡马度阴山。           (      )"
+    },
+    {
+      "question_id": "P08-G4U-CN-0025",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:3!=2"
+      ],
+      "stem": "【本次习作：《推荐一个好地方》】\n选一选，在下列关于本次习作方向的正确的说法后打“√”。\n（1）推荐美丽的家乡和家乡的特产，表达对家乡的赞美之情。（   ）\n（2）推荐的地方可以给我们带来很多快乐，让我们兴奋不已。（   ）\n（3）偏僻的、交通不便利的农村最好不要推荐，这样会给大家带来麻烦。（   ）"
+    },
+    {
+      "question_id": "P05-G4U-CN-0006",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:7!=10",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "写出下列词语的近义词。\n焦急    (     )       一瞬间     (     )\n23．将画“[[uline]]＿＿＿[[/uline]]”的句子用一个词语替换，使句意不变。\n24．本文是按什么顺序写的？\n25．课文《观潮》以总分结构独具特色，而这篇文章按照记叙文的______、_______、______，结尾与《观潮》的开头异曲同工，都是赞美钱塘江大潮是______。"
+    },
+    {
+      "question_id": "P05-G4U-CN-0032",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "梳理选段内容，补全下面的思维导图。\n![P05-G4U-CN-0032_img01](assets/images/P05-G4U-CN-0032_img01.png)\n136．选段从哪些方面来介绍恐龙家族？不正确的一项是（    ）"
+    },
+    {
+      "question_id": "P05-G4U-CN-0034",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:1!=5",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "下列对“科学家经过反复研究，终于揭开了蝙蝠能在夜里飞行的秘密”一句中“终于”的理解，正确的一项是（    ）"
+    },
+    {
+      "question_id": "P05-G4U-CN-0038",
+      "std_type": "llm_subjective",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_reading_passage",
+        "missing_mark_unanswerable"
+      ],
+      "stem": "文中画线句子运用了__________的说明方法，说明雅鲁藏布大峡谷___________。\n160．第二段主要写子（      ）"
+    },
+    {
+      "question_id": "P05-G4U-CN-0044",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_reading_passage",
+        "mp_blank_slot_mismatch:4!=11",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "人类从蝙蝠得到启示，发明了雷达。我还知道人类从（什么动物）\n___________________得到启示，发明了__________________。\n187．我会从选文内容、生活经验、写作方法、获得的启示等提出问题。\n读了选文，我想从_______________这个角度提出一个问题：_______________________"
+    },
+    {
+      "question_id": "P05-G4U-CN-0051",
+      "std_type": "llm_subjective",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_reading_passage"
+      ],
+      "stem": "选择恰当的词语填进文中的括号里。\n铺 搬 踏 扒 推 盖\n209．选文主要写了________________和________________。\n210．蟋蟀不吃洞口那丛草的原因是（   ）"
+    },
+    {
+      "question_id": "P05-G4U-CN-0053",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_garbage_option_bare_letter"
+      ],
+      "stem": "课内阅读。\n![P05-G4U-CN-0053_img01](assets/images/P05-G4U-CN-0053_img01.png)\n蟋蟀盖房子大多是在十月，秋天初寒的时候。它①用前足扒土，还用钳子搬掉较大的土块。它②用强有力的后足踏地。后腿上有两排锯，用它③将泥土推到后面，倾斜地铺开。\n工作做得很快。蟋蟀钻在土底下干活，如果感到疲劳，它就在未完工的家门口休息一会儿，头朝着外面，触须轻微地摆动。不大一会儿，它又进去继续工作。我一连看了两个钟头，看得有些不耐烦了。\n2"
+    },
+    {
+      "question_id": "P05-G4U-CN-0056",
+      "std_type": "llm_subjective",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_reading_passage"
+      ],
+      "stem": "联系上下文，我知道文中加点的“巴”的意思是（    ）"
+    },
+    {
+      "question_id": "P05-G4U-CN-0057",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:8!=10",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "课内阅读\n爬山虎刚长出来的叶子是嫩红的，不几天叶子长大，就变成嫩绿的。爬山虎的嫩叶，不大引人注意，引人注意的是长大了的叶子。那些叶子绿得那么新鲜，看着非常舒服。叶尖一顺儿朝下，在墙上铺得那么均匀，没有重叠起来的，也不留一点儿空隙。一阵风拂过，一墙的叶子就漾起波纹，好看得很。\n以前，我只知道这种植物叫爬山虎，可不知道它怎么能爬。今年，我注意了，原来爬山虎是有脚的。爬山虎的脚长在茎上。茎上长叶柄的地方，反面伸出枝状的六七根细丝，这些细丝很像蜗牛的触角。细丝跟新叶子一样，也是嫩红的"
+    },
+    {
+      "question_id": "P05-G4U-CN-0059",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_reading_passage",
+        "mp_blank_slot_mismatch:3!=11",
+        "mp_garbage_option_bare_letter"
+      ],
+      "stem": "文段中加点的第①个“它”指______，第②个“它”指______，第③个“它”指_______。 （请选择正确的答案序号）"
+    },
+    {
+      "question_id": "P05-G4U-CN-0061",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_reading_passage",
+        "mp_blank_slot_mismatch:2!=5",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "蟋蟀选择住址的条件是：____________________。\n249．从这段话中，我们知道了蟋蟀是一种 _______的昆虫。"
+    },
+    {
+      "question_id": "P05-G4U-CN-0067",
+      "std_type": "llm_subjective",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_reading_passage"
+      ],
+      "stem": "写出下列词语的近义词。\n隐藏(        )    修理(       )     简朴(        )\n272．在短文的括号里填上合适的关联词语。\n273．短文中画“______”的句子采用了____的修辞手法，这样写的好处是：_____。\n274．“隧道顺着地势弯弯曲曲，最多九寸深，一指宽，这便是蟋蟀的住宅。”这句话中的“最多”能不能去掉？为什么？\n_________"
+    },
+    {
+      "question_id": "P05-G4U-CN-0106",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:7!=10",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "写出下列词语的近义词。\n焦急    (     )       一瞬间     (     )\n16．将画“[[uline]]＿＿＿[[/uline]]”的句子用一个词语替换，使句意不变。\n17．本文是按什么顺序写的？\n18．课文《观潮》以总分结构独具特色，而这篇文章按照记叙文的______、_______、______，结尾与《观潮》的开头异曲同工，都是赞美钱塘江大潮是______。"
+    },
+    {
+      "question_id": "P05-G4U-CN-0146",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:4!=5"
+      ],
+      "stem": "课内阅读\n为了弄清楚这个问题，两百多年前，科学家做了一次实验。在一间屋子里横七竖八地拉了许多绳子，绳子上系着许多铃铛。他们把蝙蝠的眼睛蒙上，让它在屋子里飞。蝙蝠飞了几个钟头，铃铛一个也没响，那么多的绳子，它一根也没碰着。\n187．这段话选自课文《______》。\n188．联系上下文理解词语的意思。\n横七竖八：______。\n189．文中两个“许多”说明绳子和铃铛______。\n190．铃[[dot]]铛[[/dot]]（dàng   dang）在加点字正确读音下划上横线。\n1"
+    },
+    {
+      "question_id": "P05-G4U-CN-0151",
+      "std_type": "llm_subjective",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_reading_passage"
+      ],
+      "stem": "选文中画“——”的句子运用_________的手法，写出了_________的脚和_________的脚的变化。\n207．选文第1自然段是从哪三个方面来写爬山虎的脚的？\n____________\n208．写一写爬山虎是怎样往上爬的。\n_______________\n209．读选文，你觉得作者是怎样观察爬山虎的脚的？\n__________"
+    },
+    {
+      "question_id": "P05-G4U-CN-0153",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:7!=9",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "阅读理解\n蟋蟀的住宅（节选）\n①蟋蟀盖房子大多是在十月，秋天初寒的时候。它用前足[[dot]]扒[[/dot]]土，还用钳子似的大颚搬掉较大的土块。它用强有力的后足踏地。后腿上有两排锯，用它们将泥土推到后面，倾斜地[[dot]]铺[[/dot]]开。\n②工作做得很快。蟋蟀钻到土底下干活，如果感到疲劳，它就在未完工的家门口休息一会儿，头朝着外面，触须轻微地摆动。不大一会儿，它又进去继续工作。我一连看了两个钟头，看得有些不耐烦了。\n213．阅读第①自然段，抓住动词，梳理蟋蟀盖房的"
+    },
+    {
+      "question_id": "P05-G4U-CN-0156",
+      "std_type": "llm_subjective",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_reading_passage"
+      ],
+      "stem": "给选段中的加点字选择正确的义项，把序号填在选段中的括号里。\n①初生而柔嫩，娇嫩；  ②阅历浅，不老练；③（某些颜色）浅。\n222．选段中起过渡作用的是哪句话？用“[[uline]]＿＿＿[[/uline]]”画出来。\n223．爬山虎长大了的叶子的特点是_______。\n224．读选段中画“[[uline]]＿＿＿[[/uline]]”的句子，把你想象到的画面用优美的文字写下来。\n________________。"
+    },
+    {
+      "question_id": "P05-G4U-CN-0163",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:12!=15",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "课内阅读。\n①在朝着阳光的斜坡上，青草丛中隐藏着一条倾斜的隧道，（   ）有骤雨，这里（    ）立刻会干的。隧道顺着地势弯弯曲曲，最多九寸深，一指宽，这便是蟋蟀的住宅。出口的地方总有一丛草半掩着，就像一座门。蟋蟀出来吃周围的嫩草，绝不去碰这一丛草。那微斜的门口，经过仔细耙扫，收拾得很平坦。这就是蟋蟀的平台。当四周很安静的时候，蟋蟀就在这平台上弹琴。\n②屋子的内部没什么布置，（    ）墙壁很光滑。主人有的是时间，把粗糙的地方修理平整。大体上讲，住所是很简朴的，清洁、干燥，很"
+    },
+    {
+      "question_id": "P05-G4U-CN-0174",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:3!=11"
+      ],
+      "stem": "阅读语段，完成练习。\n蟋蟀盖房子大多是在十月，秋天初寒的时候。[[uline]]它用前足扒土，还用钳子搬掉较大的土块。它用强有力的后足踏地。后腿上有两排锯，用它将泥土推到后面，倾斜地铺开。[[/uline]]\n工作做得很快。蟋蟀钻到土底下干活，（    ）感到疲劳，它（    ）在未完工的家门口休息一会儿，头朝着外面，触须轻微地摆动。不大一会儿，它又进去继续工作。我一连看了两个钟头，看得有些不耐烦了。\n298．蟋蟀盖房子大多是在（    ）"
     },
     {
       "question_id": "P02-G4U-CN-0019",
       "std_type": "matching_pool",
       "grade": "四年级上册",
       "subject": "语文",
+      "reasons": [
+        "placeholder_no_img",
+        "mp_no_blanks_in_stem"
+      ],
       "stem": "（原卷第 19 题，请结合下方图片作答）"
+    },
+    {
+      "question_id": "P03-G4U-CN-0212",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_reading_passage"
+      ],
+      "stem": "课文中桃花水的声音真好听，我还能写出几个描写水声的词语：___________；桃花水真清，我还知道描写水清的词语有：____________。\n2．读了课文，我知道三月的桃花水，是春天的____：三月的桃花水，是春天的____________。\n3．“那纤细的低语，是在和刚刚从雪被里伸出头来的麦苗谈心”这句话是把桃花水当成____来写，这样写的好处是____________。"
     },
     {
       "question_id": "P04-G4U-CN-0083",
       "std_type": "llm_subjective",
       "grade": "四年级上册",
       "subject": "语文",
+      "reasons": [
+        "placeholder_no_img"
+      ],
       "stem": "（原卷第 53 题，请结合下方图片作答）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0024",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_reading_passage"
+      ],
+      "stem": "课文中前后出现四次的一句话是“我和阿妈走月亮”，这句话也是全文的线索，反复写的作用是（     ）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0072",
+      "std_type": "multi_choice_cloze",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "unspecified_lesson_or_story"
+      ],
+      "stem": "下列对课文内容的理解正确的是（多选）（    ）"
     },
     {
       "question_id": "P06-G4U-CN-0100",
       "std_type": "multi_choice_cloze",
       "grade": "四年级上册",
       "subject": "语文",
+      "reasons": [
+        "placeholder_no_img"
+      ],
       "stem": "（原卷第 100 题，请结合下方图片作答）"
     },
     {
@@ -160,63 +2167,790 @@
       "std_type": "matching_pool",
       "grade": "四年级上册",
       "subject": "语文",
+      "reasons": [
+        "placeholder_no_img",
+        "mp_no_blanks_in_stem"
+      ],
       "stem": "（原卷第 5 题，请结合下方图片作答）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0227",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "unspecified_lesson_or_story"
+      ],
+      "stem": "读了这篇课文，你有哪些疑问？请完成下面的表格。\n你的问题 | 你的答案\n_______ | _______\n_______ | _______"
     },
     {
       "question_id": "P06-G4U-CN-0260",
       "std_type": "matching_pool",
       "grade": "四年级上册",
       "subject": "语文",
+      "reasons": [
+        "placeholder_no_img",
+        "mp_no_blanks_in_stem"
+      ],
       "stem": "（原卷第 60 题，请结合下方图片作答）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0291",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_garbage_option_stray_pinyin"
+      ],
+      "stem": "住宅外部的特点是(      ) ，内部的特点是(     )（多选）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0388",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:4!=6",
+        "mp_garbage_option_bare_letter"
+      ],
+      "stem": "（2025上·全国�四年级专题练习）新情境  徐老师要在班上开历史人物故事会，你也来参加吧。\n1．选择和下面历史故事相匹配的人物，把选项写在括号里。\n（1）望梅止渴(     )   （2）负荆请罪(     )    （3）卧薪尝胆(     )    （4）三顾茅庐(     )"
+    },
+    {
+      "question_id": "P03-G4U-CN-0031",
+      "std_type": "single_choice",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下列句子中加点的词语使用不当的一项是（   ）"
+    },
+    {
+      "question_id": "P06-G4U-CN-0261",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_garbage_option_bare_letter"
+      ],
+      "stem": "选择恰当的谚语填空。（填字母，）\n（1）每年的初春和初秋，我们常能看见穿单衣和穿棉衣的人一起走在路上，真是“_________________”。\n（2）秋天来了，妈妈告诉我“________”，要我随着天气的变化及时增添衣服。"
+    },
+    {
+      "question_id": "P06-G4U-CN-0383",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:3!=4",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "边塞诗的共同特点是_____________________________________________。\n90．画“﹏﹏﹏”的部分把边塞诗分为四类，请为下列诗句归类别。（填序号）\n大漠孤烟直，长河落日圆。(     )    故园东望路漫漫，双袖龙钟泪不干。(     )"
+    },
+    {
+      "question_id": "P02-G4U-CN-0330",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:3!=7"
+      ],
+      "stem": "书写时注意“燃”“脆”“肃”的正确书写。\n133．书写时注意“振”的正确书写。\n造句要先读懂词语意思，“若有所思”是指好像在思考什么的样子，“为之一振”是指因为某件事一下子精神振奋起来。再结合生活场景写通顺完整的句子，不能有错别字，标点要正确。\n若有所思：爷爷坐在窗前，若有所思。\n为之一振：听到这个好消息，大家都为之一振。\n乐乐到延安游学，写下了一段见闻感受，读一读，完成练习。\n来到延安，我找到了（昔 惜）日先辈们生活的小院。那在时光中静立的土[[dot]]炕[[/dot]]"
+    },
+    {
+      "question_id": "P03-G4U-CN-0033",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:1!=4"
+      ],
+      "stem": "下列词语没有错别字的是_________。"
+    },
+    {
+      "question_id": "P03-G4U-CN-0184",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:2!=4"
+      ],
+      "stem": "按要求改写句子，强调“航天精神”的内核。\n航天精神是“两弹一星”精神、载人航天精神、新时代北斗精神……\n改成设问句：_______________________？_________________"
+    },
+    {
+      "question_id": "P05-G4U-CN-0200",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:6!=8",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "这本书的书名是_________________。\n401．世界神话中，为人类取火的是_____________，在中国古代神话中，则是______________钻木取火。\n402．神话故事的最大魅力便是神奇的人物。读读目录，回忆自己的阅读经历，把和人物相对应的特点或事迹填入横线中。（填序号）\n洛基_____________  俄耳甫斯_____________    赫拉克勒斯_____________\n①力大无穷       ②用音乐征服万物        ③爱恶作剧"
+    },
+    {
+      "question_id": "P02-G4U-CN-0004",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "画去不正确的读音或字。\n[[uline]]捕[[/uline]]捉（bǔ pǔ）      （揭  竭）开秘密       \n[[uline]]荧[[/uline]]光屏（yín  yínɡ）    障（碍  得）重重"
+    },
+    {
+      "question_id": "P02-G4U-CN-0008",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "给画线的字选择正确的读音，打上“√”。\n[[uline]]蛟[[/uline]]（jiāo  jiǎo）龙      弯[[uline]]曲[[/uline]]（qū  qǔ）      \n[[uline]]铺[[/uline]]（pū  pù）路         触[[uline]]着[[/uline]]墙（zhe  zháo）"
+    },
+    {
+      "question_id": "P07-G6X-CN-0085",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "观察下列每组词语的特点，再照样子各写两个。"
+    },
+    {
+      "question_id": "P07-G6X-CN-0098",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "mp_garbage_option_stray_pinyin"
+      ],
+      "stem": "小都说他最喜欢每周的社团活动，我们一起去他的社团看看吧。\n（1）小都最爱国画，以下最适合小都的社团是(     )\n（2）在社团里，小都认识了一位叫“高云天”的新朋友，这个名字让他想到了一个描写秋天的词语：__________。\n（3）两人合作完成了一幅国画作品，下列哪句诗适合题在画上？(     )\n（4）这幅画在学校艺术长廊展出，老师夸他们合作得好，真是“__________，其利断金”。期末，小都和高云天都被评为“优秀学员”，他俩高兴得___________。"
+    },
+    {
+      "question_id": "P07-G6X-CN-0028",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem",
+        "mp_garbage_option_stray_pinyin"
+      ],
+      "stem": "给“操”选择正确的解释。"
+    },
+    {
+      "question_id": "P07-G6X-CN-0004",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "我能选出多音字正确的读音，打“√”。\n（1）奶奶拿着[[dot]]扇[[/dot]]（shān  shàn）子给我[[dot]]扇[[/dot]]（shān  shàn）风。\n（2）河面上[[dot]]漂[[/dot]]（piāo  piào）着桃花，那桃花[[dot]]漂[[/dot]]（piāo  piào）亮极了。\n（3）我们用[[dot]]扫[[/dot]]（sǎo  sào）帚把教室打[[dot]]扫[[/dot]]（sǎo  sào）得干干净净。\n（4）[[dot"
+    },
+    {
+      "question_id": "P07-G6X-CN-0020",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "为带点的字选择正确的读音，用“√”表示。\n妈妈性格温[[dot]]柔[[/dot]]（yóu  róu），她非常喜欢美妙而舒缓的[[dot]]乐[[/dot]]（yuè  lè）曲，她最快[[dot]]乐[[/dot]]（yuè  lè）的事就是一边做家务，一边听音乐。"
+    },
+    {
+      "question_id": "P07-G6X-CN-0021",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:1!=6"
+      ],
+      "stem": "给加点字选择正确读音，用“[[uline]]＿＿＿[[/uline]]”标明。\n丑恶（è wù） | 户口簿（bó bù） | 一模一样（mú mó）\n和面（huó huò） | 蜷着腿（quán juǎn） | 安步当车（dāng dàng）"
+    },
+    {
+      "question_id": "P07-G6X-CN-0037",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "用“√”给加点字选择正确的读音。\n金秋十月，我们全班同学一起去郊外秋游。走在弯弯曲[[dot]]曲[[/dot]]（qū  qǔ）的小路上，耳边传来一阵阵鸟叫声，犹如一首首欢快的乐[[dot]]曲[[/dot]]（qū  qǔ）。路边的果树上结满了金黄的果子，农民伯伯正忙着采摘，[[dot]]舍[[/dot]]（shě  shè）不得花钱请人帮忙，自己弯腰忙活。休息时，大家围坐在草[[dot]]地[[/dot]]（dì  de）上，有同学还开心[[dot]]地[[/dot]]"
+    },
+    {
+      "question_id": "P07-G6X-CN-0081",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "给多音字选择正确的读音，在下面打“√”。\n（1）[[dot]]参[[/dot]]（cān shēn cēn）加战斗的战士，望着[[dot]]参[[/dot]]（cān shēn cēn）差起伏的群山，心中充满斗志。\n（2）《[[dot]]宿[[/dot]]（sù xiǔ xiù）建德江》这首诗写的是诗人夜[[dot]]宿[[/dot]]（sù xiǔ xiù）舟船的所见所感。\n（3）老班长为了[[dot]]供[[/dot]]（gōng gòng）给小战士食物，面对敌人也绝不["
+    },
+    {
+      "question_id": "P07-G6X-CN-0102",
+      "std_type": "single_choice",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下列带点字读音完全相同的是哪一组？（　　）"
+    },
+    {
+      "question_id": "P07-G6X-CN-0185",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "用“√”给加点字选择正确的读音。\n95．根据拼音和语境，在方格内填写正确的字词。\n96．上文中画“[[uline]]＿＿＿[[/uline]]”的句子使用了___________的说明方法，让我们感受到了航天员的专业素养和坚强意志。"
+    },
+    {
+      "question_id": "P07-G6X-CN-0041",
+      "std_type": "single_choice",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下列词语中加点字的解释有一个是错误的，将序号选出来。（　　）"
+    },
+    {
+      "question_id": "P07-G6X-CN-0049",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:1!=5",
+        "mp_garbage_option_stray_pinyin"
+      ],
+      "stem": "下列没有错别字的一项是(       )，把书写有误的词语更正在下面的横线上。"
     },
     {
       "question_id": "P07-G6X-CN-0178",
       "std_type": "multi_choice_cloze",
       "grade": "六年级/小升初",
       "subject": "语文",
+      "reasons": [
+        "placeholder_no_img"
+      ],
       "stem": "（原卷第 78 题，请结合下方图片作答）"
+    },
+    {
+      "question_id": "P07-G6X-CN-0009",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "给加点字选择正确读音并打“√”。\n影影绰绰（chuò chāo） | 绰起梢棒（chuò chāo） | 烟波浩渺（miǎo miào）\n小兵张嘎（gā gǎ） | 熠熠生辉（yì rì） | 附庸风雅（yǒng yōng）"
+    },
+    {
+      "question_id": "P07-G6X-CN-0017",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "给加点的字选择正确的读音。\n荆[[dot]]棘[[/dot]]（jīng  jí）    花[[dot]]瓣[[/dot]]（biàn  bàn）   晶[[dot]]莹[[/dot]]（yínɡ  yín）\n[[dot]]的[[/dot]]（de dí  dì）确   [[dot]]好[[/dot]]（hǎo hào）奇     [[dot]]磨[[/dot]]（mó mò）刀"
+    },
+    {
+      "question_id": "P07-G6X-CN-0018",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "用“√”给加点字选择正确读音。\n[[dot]]铸[[/dot]]成（zhù  zù）    不[[dot]]愧[[/dot]]（guǐ   kuì）      [[dot]]遐[[/dot]]想（xiá jiá）\n[[dot]]幽[[/dot]]思（yòu  yōu）   [[dot]]澄[[/dot]]澈（dèng chéng）     [[dot]]淤[[/dot]]泥（yū  wēi）\n无[[dot]]垠[[/dot]]（yín yíng）   镶[[dot]]嵌[[/"
+    },
+    {
+      "question_id": "P07-G6X-CN-0022",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "给加点字选择正确的读音。\n 一[[dot]]律[[/dot]]（lǜ lù）           [[dot]]陶[[/dot]]醉（táo tiáo）        朦[[dot]]胧[[/dot]]（léng lóng）\n[[dot]]处[[/dot]]士（chǔ chù）       一[[dot]]轴[[/dot]]（zhóu chōu）      [[dot]]凸[[/dot]]显（tū āo）\n微[[dot]]弱[[/dot]]（rò ruò）        飞["
+    },
+    {
+      "question_id": "P07-G6X-CN-0048",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "用“√”给下列加点字选择正确的读音。\n（1）[[dot]]纪[[/dot]]（jǐ  jì）昌非常虚心地向飞卫学习射箭的本领。\n（2）老师让我扮演老虎这个[[dot]]角[[/dot]]（jué  jiǎo）色，我非常高兴。\n（3）梅兰芳面对日本侵略者的无理要求，[[dot]]宁[[/dot]]（níng  nìng）可自己受委屈，也绝不登台为他们表演。\n（4）李广是一名英勇善战的[[dot]]将[[/dot]]（jiāng  jiàng）领。"
+    },
+    {
+      "question_id": "P07-G6X-CN-0055",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "用“√”画出加点字正确的读音。\n[[dot]]率[[/dot]]领（shuài  shài）   杜[[dot]]甫[[/dot]]（fǔ  pǔ）         蝴[[dot]]蝶[[/dot]]（dié déi）\n成[[dot]]绩[[/dot]]（jī  jì）       范[[dot]]仲[[/dot]]淹（zhòng  zhōng）  [[dot]]供[[/dot]]给（gōng gòng）\n[[dot]]揽[[/dot]]月（lǎn liǎn）  火[[dot"
+    },
+    {
+      "question_id": "P07-G6X-CN-0097",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "给加点的字选择正确的读音。\n[[dot]]湾[[/dot]]（wān wāng）岛   [[dot]]茂[[/dot]]（mào mò）密   [[dot]]胜[[/dot]]（shèng shèn）利   [[dot]]央[[/dot]]（yāng yān）求\n[[dot]]纱[[/dot]]（shā sā）巾   [[dot]]朦[[/dot]]（mén méng）胧   [[dot]]境[[/dot]]（jìng jìn）界   [[dot]]引[[/dot]]（yǐn"
+    },
+    {
+      "question_id": "P07-G6X-CN-0088",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "用“√”选择正确的同音字，组成词语。\n①山（锋    锋      峰）        ②（墓       慕       幕）布\n③爆（炒    抄      吵）        ④恩（清       情       晴）"
     },
     {
       "question_id": "P07-G6X-CN-0083",
       "std_type": "matching_pool",
       "grade": "六年级/小升初",
       "subject": "语文",
+      "reasons": [
+        "placeholder_no_img",
+        "mp_no_blanks_in_stem",
+        "mp_garbage_option_stray_pinyin"
+      ],
       "stem": "（原卷第 83 题，请结合下方图片作答）"
+    },
+    {
+      "question_id": "P07-G6X-CN-0117",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "mp_garbage_option_stray_pinyin"
+      ],
+      "stem": "下面是《成语词典》中对“万籁俱寂”的注释，阅读后回答问题。\n万籁俱寂 籁：从孔穴里发出的声音；万籁：自然界万物发出的声响；寂：静，一切声音都没有了。唐•常建《题破山寺后禅院》诗中有：“万籁此都寂，但余钟磐音。”\n（1）“万”字用音序查字法应先查字母 _____，用部首查字法应查部首 _____，这个字共有 _____画，其中第二画是 _____。\n（2）“万籁俱寂”这个成语出自 ______________。\n（3）“万籁俱寂”的意思是 ___________________"
+    },
+    {
+      "question_id": "P07-G6X-CN-0115",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "给语段中加点字选择正确的读音，正确的一项是（     ）"
     },
     {
       "question_id": "P07-G6X-CN-0126",
       "std_type": "matching_pool",
       "grade": "六年级/小升初",
       "subject": "语文",
+      "reasons": [
+        "placeholder_no_img",
+        "mp_no_blanks_in_stem"
+      ],
       "stem": "（原卷第 26 题，请结合下方图片作答）"
+    },
+    {
+      "question_id": "P07-G6X-CN-0152",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "missing_reading_passage",
+        "mp_blank_slot_mismatch:6!=9",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "慧慧遇到5个词语不会写，用拼音标出，请你帮助她写出来。\nliáo  kuò_______    shuāi  jiāo_______    xiàng  mào_______\ncù  yōng_______    shēng  chù_______\n59．下列词语中“誉”的意思与语段中的“誉”词义不同的一项是（   ）"
     },
     {
       "question_id": "P07-G6X-CN-0163",
       "std_type": "matching_pool",
       "grade": "六年级/小升初",
       "subject": "语文",
+      "reasons": [
+        "placeholder_no_img",
+        "mp_no_blanks_in_stem"
+      ],
       "stem": "（原卷第 63 题，请结合下方图片作答）"
+    },
+    {
+      "question_id": "P07-G6X-CN-0193",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "展厅中的多音字藏着陷阱，用“√”给加点字选择正确的读音。\n[[dot]]担[[/dot]]（dān   dàn）心    [[dot]]禁[[/dot]]（jīn   jìn）止    [[dot]]参[[/dot]]（cān   shēn）加\n110．展厅里的“螃、蟹”摆件藏着形声字秘密，它们的偏旁是“_______”，带有这个偏旁的字多与_______有关，由声旁表音规律可推测“蟹”的读音与“_______（解/虫）”相近。\n111．选择恰当的词语，填入文中的横线处，让展"
+    },
+    {
+      "question_id": "P07-G6X-CN-0007",
+      "std_type": "single_choice",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下面句子中加点词语使用不恰当的一项是（　　）"
+    },
+    {
+      "question_id": "P07-G6X-CN-0016",
+      "std_type": "single_choice",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下列句子中加点词语使用有误的一项是(     )。"
     },
     {
       "question_id": "P07-G6X-CN-0052",
       "std_type": "matching_pool",
       "grade": "六年级/小升初",
       "subject": "语文",
+      "reasons": [
+        "placeholder_no_img",
+        "mp_no_blanks_in_stem"
+      ],
       "stem": "（原卷第 52 题，请结合下方图片作答）"
+    },
+    {
+      "question_id": "P07-G6X-CN-0091",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "missing_figure_or_table"
+      ],
+      "stem": "读句子，照样子在横线处填上表示“非常逼真”的意思的四字词语。\n这个木雕大师的技艺十分高超。走进他的工作室，只见一匹骏马昂首奋蹄，好像在草原上奔驰，[[uline]]栩栩如生[[/uline]]；桌子上玉石雕刻的鸟兽虫鱼，_________________；最妙的是一组人物作品，她们或翩翩起舞，或放声高歌，________________。"
+    },
+    {
+      "question_id": "P07-G6X-CN-0092",
+      "std_type": "single_choice",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下列句中，加点词语使用有误的一项是（  ）"
+    },
+    {
+      "question_id": "P07-G6X-CN-0094",
+      "std_type": "single_choice",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下列加点的词语运用不恰当的一项是（　　）"
     },
     {
       "question_id": "P07-G6X-CN-0140",
       "std_type": "matching_pool",
       "grade": "六年级/小升初",
       "subject": "语文",
+      "reasons": [
+        "placeholder_no_img",
+        "mp_no_blanks_in_stem"
+      ],
       "stem": "（原卷第 40 题，请结合下方图片作答）"
+    },
+    {
+      "question_id": "P07-G6X-CN-0078",
+      "std_type": "single_choice",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "missing_mark_unanswerable"
+      ],
+      "stem": "下列句子中，画线部分不可以用括号里的词语替换的一项是（     ）"
     },
     {
       "question_id": "P07-G6X-CN-0147",
       "std_type": "matching_pool",
       "grade": "六年级/小升初",
       "subject": "语文",
+      "reasons": [
+        "placeholder_no_img",
+        "mp_no_blanks_in_stem"
+      ],
       "stem": "（原卷第 47 题，请结合下方图片作答）"
+    },
+    {
+      "question_id": "P07-G6X-CN-0040",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "missing_reading_passage",
+        "mp_no_blanks_in_stem",
+        "mp_garbage_option_bare_letter"
+      ],
+      "stem": "选择最恰当的词语填入下面的语段中（填序号）。"
+    },
+    {
+      "question_id": "P07-G6X-CN-0051",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "读一读，在恰当的词语下面画“√”。\n夏天的江安公园（呈现 展示） 出一片生机！路边鲜花（尽力 尽情）绽放，街边小店飘来烤鱼（迷人 诱人）的香味，人们在新（建设 修建）的亭子里聊着天。生活在这里的人们真幸福！"
+    },
+    {
+      "question_id": "P07-G6X-CN-0059",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "用“√”选出括号里使用恰当的词语。\n（1）通过开展垃圾分类活动，小区的环境卫生得到了明显（改变  改善）。\n（2）小文平时不认真学习，一味贪玩，果然在这次考试中（敲边鼓  栽跟头）了，成绩都没及格。\n（3）虽然老校长的表情总是那么（严肃  严格），但是同学们都知道他很爱护学生。"
+    },
+    {
+      "question_id": "P07-G6X-CN-0070",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "mp_blank_slot_mismatch:8!=6"
+      ],
+      "stem": "选词填空。（只填序号）\n①继续   ②连续    ③陆续\n（1）上课了，同学们(    )回到教室。\n（2）这雪已经(   )下了三天。\n①仍然    ②果然    ③居然\n（3）这衣服已经在这里挂了一个星期，她(   )没发现。\n（4）现在生活变好了，但奶奶(   )很节俭。\n①因为……所以……    ②尽管……还是……    ③无论……都……\n（5）(   )天下着毛毛雨，同学们（）去烈士墓敬献花圈。\n（6）(   )遇到什么困难，我们（）不能半途而废。"
+    },
+    {
+      "question_id": "P07-G6X-CN-0100",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "我会选择正确的答案，打“√”。\n（1）把粥[[dot]]盛[[/dot]]（shèng  chéng）出来，香气便[[dot]]朝[[/dot]]（cháo  zhāo）四处飘散。\n（2）这家店[[dot]]铺[[/dot]]（pū  pù）的门口[[dot]]铺[[/dot]]（pū  pù）了一张红色的地毯。 \n（3）庆元旦时，同学们穿（带  戴）整齐，会场里到处都是彩（带  戴）飘扬。"
+    },
+    {
+      "question_id": "P07-G6X-CN-0143",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "missing_reading_passage",
+        "mp_blank_slot_mismatch:10!=17",
+        "mp_garbage_option_numstub"
+      ],
+      "stem": "读上面的语段，圈出里面学过的生字：天、人、大、小、田、儿。\n47．选字填空（填序号）【①天   ②一家人   ③大人们   ④小朋友】\n（1）(      )上飘着朵朵白云。   （2）(      )蹲在画架前画画。\n（3）(      )来到河边游玩。     （4）(      )在一旁笑着欣赏。\n48．比一比，再组词\n人(     )   天(     )   口(     )   田(     )\n49．照样子，看图写词语（写 2 个）\n例：荷花   _______"
+    },
+    {
+      "question_id": "P09-G4U-MA-0183",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "数学",
+      "reasons": [
+        "mp_blank_slot_mismatch:4!=3"
+      ],
+      "stem": "（26-27·淮安·三年级上·阶段检测）我们已经学习了加、减、乘、除和混合运算。除此之外，还可以人为规定一些新的运算，例如将符号“◎”定义为一种新运算：\na◎b＝（a＋b）×a例如：3◎4＝（3＋4）×3＝7×3＝21。\n(1)7◎3＝(      )，4◎12＝(      )。\n(2)如果6◎★＝48，那么★表示的数是(      )。\n(3)计算：2◎（3◎4）＝(      )。"
+    },
+    {
+      "question_id": "P09-G4U-MA-0216",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "数学",
+      "reasons": [
+        "mp_blank_slot_mismatch:7!=2"
+      ],
+      "stem": "（26-27·全国·四年级上·周测）在（   ）里填上合适的计数单位。（答案不唯一，你能写出几种？）\n(1)900个(    )＋60个(    )＋4个(    )＝1亿\n(2)18个(    )＋(    )个(    )＝1亿"
+    },
+    {
+      "question_id": "P10-G4U-MA-0017",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "数学",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "（2026·全国·二年级上·专题练习）一个多位数，每一位上的数字各不相同，各数位上的数字之和是17。这个数最大是多少？最小是多少？"
+    },
+    {
+      "question_id": "P10-G4U-MA-0100",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "数学",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "（26-27·全国·四年级上·周测）从十二位数280371260985中取5个数字（先后顺序不变），组成一个五位数。\n(1)这个五位数最大是多少？省略万位后面的尾数是多少？\n(2)最小是多少？用“万”作单位，写出它的近似数。"
+    },
+    {
+      "question_id": "P09-G4U-MA-0031",
+      "std_type": "multi_choice_cloze",
+      "grade": "四年级上册",
+      "subject": "数学",
+      "reasons": [
+        "placeholder_no_img"
+      ],
+      "stem": "（原卷第 31 题，请结合下方图示作答）"
+    },
+    {
+      "question_id": "P09-G4U-MA-0186",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "数学",
+      "reasons": [
+        "mp_blank_slot_mismatch:6!=3"
+      ],
+      "stem": "（26-27·汕头·四年级上·阶段检测）用1、3、6、8和3个0组成七位数。\n(1)组成最小的七位数是(          )，读作(          )；\n(2)组成只读出两个“零”的最大七位数是(          )，读作(          )；\n(3)组成要读出三个“零”的最大七位数是(          )，组成一个“零”也不读的最小七位数是(          )。"
+    },
+    {
+      "question_id": "P10-G4U-MA-0028",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "数学",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "（26-27·全国·四年级上·单元测试）鸡兔同笼，一共有57只，鸡的腿数和兔的腿数一样多，笼子里有多少只鸡？多少只兔？"
+    },
+    {
+      "question_id": "P10-G4U-MA-0040",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "数学",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "（24-25·全国·四年级下·单元复习）在我国古代算书《九章算法比类大全》中记载着一则“哪吒战夜叉”的趣题。这道题在书中是这样叙述的：\n八臂一头号夜叉，三头六臂是哪吒。两出争强来斗争，不相胜负正相交。\n三十六头齐出动，一百八手乱相抓。旁边看者殷勤问，几个哪吒几夜叉？\n这道题的意思是夜叉有1个头和8个胳膊，哪吒有3个头和6个胳膊；哪吒与夜叉打得不可开交。只看见战场上有36个头和108只手在搏斗。旁边观看的人问：战场上有几个哪吒，几个夜叉？"
+    },
+    {
+      "question_id": "P10-G4U-MA-0046",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "数学",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "（2026·全国·四年级上·专题练习）鸡兔同笼，共有98只，鸡的脚数比兔的脚数的2倍少4只。鸡、兔各有多少只？"
+    },
+    {
+      "question_id": "P10-G4U-MA-0055",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "数学",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "（2026·全国·四年级上·专题练习）甲、乙、丙3种钢笔的单价分别是7元、3元、2元，3种钢笔一共买了47支，付了212元，且买的乙种钢笔数量是丙种钢笔的2倍，3种钢笔各买了多少支？"
+    },
+    {
+      "question_id": "P10-G4U-MA-0056",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "数学",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "（2026·全国·五年级上·专题练习）李叔叔家有鸡、兔若干只。已知鸡比兔多35只，鸡的脚数比兔的脚数多50只。鸡和兔各有多少只？"
+    },
+    {
+      "question_id": "P10-G4U-MA-0064",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "数学",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "（23-24·全国·四年级下·课后作业）三（1）班同学去划船，总共租了15条船，小船每条坐2人，大船每条坐4人，已知坐大船的人数比坐小船的多6人，问大船、小船各租了多少条？"
+    },
+    {
+      "question_id": "P10-G4U-MA-0065",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "数学",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "（2026·全国·四年级上·专题练习）老师拿10元钱买了20枚邮票，全是0.8元和0.3元的。这两种邮票各买了多少枚？"
+    },
+    {
+      "question_id": "P10-G4U-MA-0084",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "数学",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "（26-27·辽宁·五年级上·课后作业）某广告公司组织44名员工到东湖去游玩，他们一共租了9条船，其中每条大船可坐6人，每条小船可坐4人，座位刚好不多不少，那么他们租了几条大船？几条小船？"
+    },
+    {
+      "question_id": "P10-G4U-MA-0090",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "数学",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "（23-24·辽宁·五年级上·课后作业）月牙湖湖畔，活泼的青蛙正和鸭子们一起玩耍。数一数，一共有10个头，32只脚。青蛙和鸭子各有多少只？\n青蛙只数 |  |  |  |  | …\n鸭子只数 |  |  |  |  | …\n脚的总只数 |  |  |  |  | …"
+    },
+    {
+      "question_id": "P09-G4U-MA-0128",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "数学",
+      "reasons": [
+        "mp_blank_slot_mismatch:4!=2"
+      ],
+      "stem": "（2026·全国·四年级上·专题练习）用0、1、2、3、4、5这六个数字组成两个三位数。\n(1)使乘积最大：(     )×(     )\n(2)使乘积最小：(     )×(     )"
+    },
+    {
+      "question_id": "P09-G4U-MA-0107",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "数学",
+      "reasons": [
+        "mp_blank_slot_mismatch:1!=6"
+      ],
+      "stem": "（2026·重庆·小升初真题）一次象棋比赛共有10名选手参加，他们分别来自甲、乙、丙三个队，每个选手都与其余9名选手各赛1盘，每盘棋的胜者得1分，负者得0分，平局双方各得0.5分。结果，甲队选手平均得4.5分，乙队选手平均得3.6分，丙队选手平均得9分，那么，甲、乙、丙三队参加比赛的选手人数各为________。"
+    },
+    {
+      "question_id": "P10-G4U-MA-0006",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "数学",
+      "reasons": [
+        "mp_no_blanks_in_stem"
+      ],
+      "stem": "（21-22·潍坊·四年级上·期末）用竖式计算。（带※的要验算）\n（1）508×35＝        （2）816÷48＝       （3）※980÷26＝"
+    },
+    {
+      "question_id": "P09-G4U-MA-0127",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "数学",
+      "reasons": [
+        "mp_blank_slot_mismatch:1!=3"
+      ],
+      "stem": "（2025·重庆·小升初真题）有三个连续的自然数，它们的和的后四位是2011，则满足条件的最小的连续三个自然数是______。"
+    },
+    {
+      "question_id": "P09-G4U-MA-0177",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "数学",
+      "reasons": [
+        "mp_blank_slot_mismatch:5!=2"
+      ],
+      "stem": "（23-24·合肥·六年级下·期末）已知：在计算n＋（n＋1）＋（n＋2）的过程中，如果存在自然数n，使得各个数位均不产生进位，那么称这样的自然数n为“本位数”。\n例如：2是本位数，因为2＋3＋4＝9，没有进位；20是本位数，因为20＋21＋22＝63，各个数位均不产生进位；\n13不是本位数，因为13＋14＋15＝42，个位产生进位；90不是本位数，因为90＋91＋92＝273，十位产生进位。\n(1)请你根据以上信息，判断下面的数中如果是“本位数”请在后面的括号内打√，如果不"
     }
   ]
 }

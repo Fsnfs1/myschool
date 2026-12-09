@@ -32,6 +32,8 @@
     gameStartTs: 0,
     gameTimerId: null,
     gameEndTs: 0,
+    gameFinalized: false,
+    gameAutoFinishTimer: null,
     lastGameSessionId: null,
     mockMode: new URLSearchParams(window.location.search).get('mock') === '1',
     simulatedOffline: false,
@@ -63,19 +65,30 @@
 
   function saveCheckpoint(stage, overrideIndex) {
     try {
-      if (typeof localStorage === 'undefined' || !appState.roundQuestions || appState.roundQuestions.length === 0) return;
+      if (typeof localStorage === 'undefined') return;
+      const isGameStage = stage === 'game' && appState.activeGame;
+      if (!isGameStage && (!appState.roundQuestions || appState.roundQuestions.length === 0)) return;
       const idx = overrideIndex !== undefined ? overrideIndex : appState.currentIndex;
       const payload = {
         stage: stage || 'quiz',
         subject: (document.getElementById('filter-subject') && document.getElementById('filter-subject').value) || 'ALL',
         grade: (document.getElementById('filter-grade') && document.getElementById('filter-grade').value) || '四年级上册',
         roundId: appState.currentRoundId,
-        questionIds: appState.roundQuestions.map(function (q) { return q.question_id; }),
+        questionIds: (appState.roundQuestions || []).map(function (q) { return q.question_id; }),
         roundReasons: appState.roundReasons || {},
         currentIndex: idx,
         roundAttempts: appState.roundAttempts || [],
         rushedGuessIds: (appState.rushedGuessQueue || []).map(function (q) { return q.question_id; }),
         currentRoundSummary: appState.currentRoundSummary || null,
+        activeGame: appState.activeGame ? {
+          id: appState.activeGame.id,
+          title: appState.activeGame.title,
+          subject: appState.activeGame.subject,
+          path: appState.activeGame.path,
+          tags: appState.activeGame.tags || [],
+        } : null,
+        activeGameScore: appState.activeGameScore || 0,
+        gameStartTs: appState.gameStartTs || 0,
         savedAt: Date.now(),
       };
       localStorage.setItem(CHECKPOINT_KEY, JSON.stringify(payload));
@@ -101,7 +114,7 @@
       if (!raw) return false;
       const cp = JSON.parse(raw);
       // Expire checkpoints older than 12 hours
-      if (!cp || !Array.isArray(cp.questionIds) || cp.questionIds.length === 0 || Date.now() - (cp.savedAt || 0) > 12 * 3600 * 1000) {
+      if (!cp || Date.now() - (cp.savedAt || 0) > 12 * 3600 * 1000) {
         clearCheckpoint();
         return false;
       }
@@ -110,6 +123,23 @@
       const gradeSel = document.getElementById('filter-grade');
       if (subjSel && cp.subject) subjSel.value = cp.subject;
       if (gradeSel && cp.grade) gradeSel.value = cp.grade;
+
+      // Resume in-progress reward mini-game after accidental refresh or force exit
+      if (cp.stage === 'game' && cp.activeGame && cp.activeGame.path) {
+        appState.currentRoundId = cp.roundId || ('R_' + Date.now());
+        appState.currentRoundSummary = cp.currentRoundSummary || null;
+        launchMiniGameFullscreen(cp.activeGame, {
+          resumeScore: Number(cp.activeGameScore) || 0,
+          resumeStartTs: Number(cp.gameStartTs) || Date.now(),
+        });
+        logDiag('已自动恢复退出前的小游戏进度：' + (cp.activeGame.title || cp.activeGame.id));
+        return true;
+      }
+
+      if (!Array.isArray(cp.questionIds) || cp.questionIds.length === 0) {
+        clearCheckpoint();
+        return false;
+      }
 
       const pool = await window.BankLoader.loadShardsByFilter({
         subject: cp.subject || 'ALL',
@@ -514,6 +544,7 @@
       undo_count: evalOut.attempt.undo_count,
       drive_file_id: evalOut.attempt.drive_file_id,
       answer_text: evalOut.attempt.answer_text,
+      structured_answers: evalOut.attempt.structured_answers || undefined,
     });
 
     if (evalOut.quadrant.isRushedGuess) {
@@ -522,9 +553,28 @@
 
     const fb = document.getElementById('q-feedback-box');
     fb.classList.remove('hidden', 'ok', 'err', 'guess', 'pending');
+
+    function renderHighlightFeedbackHtml(hlRes) {
+      if (!hlRes || !Array.isArray(hlRes.details) || hlRes.details.length === 0) return '';
+      return hlRes.details.map(function (d) {
+        const icon = d.isCorrect ? '✓' : '✗';
+        const color = d.isCorrect ? 'var(--success)' : 'var(--danger)';
+        const refStr = (d.expectedSpans || []).join('；');
+        return (
+          '<div style="margin-top:4px;font-size:13.5px;color:' + color + ';">' +
+            '<strong>' + icon + ' [' + escapeHtml(d.id) + '] 当场机判：' + d.score + '分</strong>（' + escapeHtml(d.reason) + '）' +
+            (refStr ? '<div style="color:var(--text);font-size:13px;margin-top:2px;">参考划线：<u>' + escapeHtml(refStr) + '</u></div>' : '') +
+          '</div>'
+        );
+      }).join('');
+    }
+
     if (gradeResult.status === 'PENDING') {
       fb.classList.add('pending');
-      fb.innerHTML = '<strong>⏳ 已提交（AI 老师批改中）</strong><br>状态已记为 <code>PENDING</code>，将在本轮小游戏后自动同步批改得分。';
+      const hlHtml = renderHighlightFeedbackHtml(gradeResult.highlightResult);
+      fb.innerHTML =
+        (hlHtml ? '<div style="margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed #cbd5e1;"><strong>⚡ 划线部分已当场机判：</strong>' + hlHtml + '</div>' : '') +
+        '<strong>⏳ 已提交（文字部分由 AI 老师异步批改）</strong><br>状态已记为 <code>PENDING</code>，已按题号/空号分项记录，将在本轮小游戏后自动同步批改得分。';
     } else if (evalOut.quadrant.isRushedGuess) {
       fb.classList.add('guess');
       fb.innerHTML =
@@ -536,12 +586,15 @@
       fb.innerHTML =
         '<strong>✓ 回答正确！</strong> 四象限判定：' + escapeHtml(evalOut.quadrant.label) +
         (gradeResult.geometryResult ? '<br>' + escapeHtml(gradeResult.geometryResult.reason) : '') +
+        renderHighlightFeedbackHtml(gradeResult.highlightResult) +
         '<div style="margin-top:6px;"><strong>解析：</strong>' + escapeHtml(q.explanation || '') + '</div>';
     } else {
       fb.classList.add('err');
       fb.innerHTML =
-        '<strong>✗ 暂未答对</strong>（正确答案：<code>' + escapeHtml((q.answer && q.answer.machine_key) || '见解析') + '</code>）' +
+        '<strong>✗ 暂未答对</strong>' +
+        (gradeResult.highlightResult ? '' : '（正确答案：<code>' + escapeHtml((q.answer && q.answer.machine_key) || '见解析') + '</code>）') +
         (gradeResult.geometryResult ? '<br>' + escapeHtml(gradeResult.geometryResult.reason) : '') +
+        renderHighlightFeedbackHtml(gradeResult.highlightResult) +
         '<div style="margin-top:6px;"><strong>解析：</strong>' + escapeHtml(q.explanation || '') + '</div>';
     }
 
@@ -701,40 +754,53 @@
     });
   }
 
-  function launchMiniGameFullscreen(g) {
-    clearCheckpoint();
+  function launchMiniGameFullscreen(g, opts) {
+    const o = opts || {};
+    if (appState.gameAutoFinishTimer) {
+      clearTimeout(appState.gameAutoFinishTimer);
+      appState.gameAutoFinishTimer = null;
+    }
     appState.activeGame = g;
-    appState.activeGameScore = 0;
-    appState.gameStartTs = Date.now();
+    appState.activeGameScore = Number(o.resumeScore) || 0;
+    appState.gameStartTs = Number(o.resumeStartTs) || Date.now();
+    appState.gameFinalized = false;
 
     showOnlyScreen('fullscreen-game-overlay');
     document.getElementById('active-game-title').textContent = '🎮 ' + g.title;
-    document.getElementById('active-game-score-pill').textContent = '当前得分: 0';
-    document.getElementById('active-game-timer-pill').textContent = '游玩 0s';
-    document.getElementById('game-iframe').src = g.path + '?v=20261209h';
+    document.getElementById('active-game-score-pill').textContent = '当前得分: ' + appState.activeGameScore;
+    const initSec = Math.max(0, Math.floor((Date.now() - appState.gameStartTs) / 1000));
+    document.getElementById('active-game-timer-pill').textContent = '游玩 ' + initSec + 's';
+    const finBtn = document.getElementById('finish-game-next-btn');
+    if (finBtn) finBtn.textContent = '结束游戏 · 同步得分并开启下一轮刷题 →';
+    document.getElementById('game-iframe').src = g.path + '?v=20261209m';
 
+    saveCheckpoint('game');
     tryEnterFullscreen();
 
     if (appState.gameTimerId) clearInterval(appState.gameTimerId);
     appState.gameTimerId = setInterval(function () {
-      const sec = Math.floor((Date.now() - appState.gameStartTs) / 1000);
+      const sec = Math.max(0, Math.floor((Date.now() - appState.gameStartTs) / 1000));
       document.getElementById('active-game-timer-pill').textContent = '游玩 ' + sec + 's';
     }, 500);
   }
 
-  async function finishMiniGameAndPrepareNext() {
-    if (appState.gameTimerId) clearInterval(appState.gameTimerId);
+  async function persistActiveGameSessionOnce(forcedScore) {
+    if (appState.gameFinalized || !appState.activeGame) return null;
+    appState.gameFinalized = true;
+    if (appState.gameTimerId) {
+      clearInterval(appState.gameTimerId);
+      appState.gameTimerId = null;
+    }
     appState.gameEndTs = Date.now();
     const durationMs = Math.max(1000, appState.gameEndTs - (appState.gameStartTs || appState.gameEndTs));
     const durationSec = Math.round(durationMs / 1000);
 
-    // Use real postMessage score if reported, otherwise award engagement score based on play time
+    if (typeof forcedScore === 'number' && !isNaN(forcedScore)) {
+      appState.activeGameScore = Math.max(appState.activeGameScore, Math.round(forcedScore));
+    }
     const finalScore = appState.activeGameScore > 0
       ? appState.activeGameScore
       : Math.min(100, Math.max(20, durationSec * 2));
-
-    document.getElementById('game-iframe').src = 'about:blank';
-    document.getElementById('fullscreen-game-overlay').classList.add('hidden');
 
     const gameSession = {
       round_id: appState.currentRoundId || '',
@@ -745,9 +811,23 @@
       ts: Date.now(),
     };
     await window.AdaptiveDB.saveGameSession(gameSession);
-
     await enqueueChannel1Event('game_session', gameSession);
+    clearCheckpoint();
     await flushChannel1();
+    return gameSession;
+  }
+
+  async function finishMiniGameAndPrepareNext() {
+    if (appState.gameAutoFinishTimer) {
+      clearTimeout(appState.gameAutoFinishTimer);
+      appState.gameAutoFinishTimer = null;
+    }
+    await persistActiveGameSessionOnce();
+
+    document.getElementById('game-iframe').src = 'about:blank';
+    document.getElementById('fullscreen-game-overlay').classList.add('hidden');
+    const finBtn = document.getElementById('finish-game-next-btn');
+    if (finBtn) finBtn.textContent = '结束游戏 · 同步得分并开启下一轮刷题 →';
 
     // Channel 3: exact 1 low-frequency read on game exit before starting next quiz round
     if (!appState.simulatedOffline && navigator.onLine) {
@@ -880,13 +960,35 @@
     });
     document.getElementById('finish-game-next-btn').addEventListener('click', finishMiniGameAndPrepareNext);
 
-    // Listen for live score postMessages from embedded games
+    // Listen for live score & completion postMessages from embedded games
     window.addEventListener('message', function (ev) {
       const data = ev && ev.data;
-      if (data && data.type === 'GAME_SCORE' && typeof data.score === 'number') {
+      if (!data || typeof data !== 'object') return;
+      if (data.type === 'GAME_SCORE' && typeof data.score === 'number') {
         appState.activeGameScore = Math.max(appState.activeGameScore, Math.round(data.score));
         const pill = document.getElementById('active-game-score-pill');
         if (pill) pill.textContent = '当前得分: ' + appState.activeGameScore;
+        if (!appState.gameFinalized && appState.activeGame) {
+          saveCheckpoint('game');
+        }
+      } else if (data.type === 'GAME_COMPLETE') {
+        if (typeof data.score === 'number') {
+          appState.activeGameScore = Math.max(appState.activeGameScore, Math.round(data.score));
+        }
+        const pill = document.getElementById('active-game-score-pill');
+        if (pill) pill.textContent = '通关得分: ' + appState.activeGameScore + ' ✓';
+        const finBtn = document.getElementById('finish-game-next-btn');
+        if (finBtn) finBtn.textContent = '🎉 已通关并保存！立即开启下一轮刷题 →';
+        // Immediately persist game session so even a force-exit right now keeps the record
+        persistActiveGameSessionOnce(data.score).then(function () {
+          if (data.immediate) {
+            finishMiniGameAndPrepareNext();
+          } else if (!appState.gameAutoFinishTimer) {
+            appState.gameAutoFinishTimer = setTimeout(function () {
+              finishMiniGameAndPrepareNext();
+            }, 2000);
+          }
+        });
       }
     });
 
@@ -942,6 +1044,9 @@
     });
     window.addEventListener('offline', updateStatusPills);
     window.addEventListener('pagehide', function () {
+      if (appState.activeGame && !appState.gameFinalized) {
+        saveCheckpoint('game');
+      }
       flushChannel1({ useBeacon: true });
     });
 

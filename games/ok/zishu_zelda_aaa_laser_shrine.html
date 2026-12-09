@@ -30,7 +30,7 @@ html, body {
       box-shadow: 0 0 14px rgba(56, 189, 248, 0.9);
     }
   </style>
-  <script src="lang_toggle.js"></script>
+  <script src="lang_toggle.js?v=20261209m"></script>
 </head>
 <body>
   <div id="wrap">
@@ -504,7 +504,29 @@ html, body {
     let mirrorObjs = [];
     let targetCrystalObj = null;
     let levelSolved = false;
+    const clearedLevels = LEVELS.map(() => false);
+    const GAME_KEY = "laser_shrine";
     const BEAM_Y = 1.45;
+
+    function findNextUncleared(fromIdx) {
+      for (let step = 1; step <= LEVELS.length; step++) {
+        const idx = (fromIdx + step) % LEVELS.length;
+        if (!clearedLevels[idx]) return idx;
+      }
+      return -1;
+    }
+
+    function persistProgress() {
+      const clearedCount = clearedLevels.filter(Boolean).length;
+      const score = Math.round((clearedCount / LEVELS.length) * 100);
+      if (window.AQSGameBridge) {
+        window.AQSGameBridge.saveProgress(GAME_KEY, {
+          curLevelIdx,
+          cleared: clearedLevels.slice(),
+          score,
+        });
+      }
+    }
 
     function buildLevel(lvIdx) {
       curLevelIdx = lvIdx;
@@ -689,13 +711,30 @@ html, body {
 
       if (hitTarget && !levelSolved) {
         levelSolved = true;
+        clearedLevels[curLevelIdx] = true;
+        const clearedCount = clearedLevels.filter(Boolean).length;
+        const allCleared = clearedCount >= LEVELS.length;
+        persistProgress();
         targetCrystalObj.gem.material = makeCelMat(0x10b981, 0x6ee7b7, 1.8, 0.9);
         impactLight.color.setHex(0x34d399);
         sfxShrineUnlock();
         $("win-detail").textContent = displayedAngle !== null
-          ? `你透過真實光路反射建構出了 ${displayedAngle}°（${angleTypeLabel(displayedAngle)}），成功激活古代水晶！`
-          : "雙鏡連環光路精準導通，古代神廟試煉通過！";
+          ? `你透過真實光路反射建構出了 ${displayedAngle}°（${angleTypeLabel(displayedAngle)}），成功激活古代水晶！（已完成 ${clearedCount}/${LEVELS.length} 關）`
+          : `雙鏡連環光路精準導通，古代神廟試煉通過！（已完成 ${clearedCount}/${LEVELS.length} 關）`;
+        $("btn-next-chamber").textContent = allCleared
+          ? "🏆 全部 3 關通關！保存成績並進入下一輪 →"
+          : "進入下一座神廟試煉 →";
         $("win-banner").classList.remove("hidden");
+        if (allCleared && window.AQSGameBridge) {
+          setTimeout(() => {
+            window.AQSGameBridge.reportComplete(GAME_KEY, {
+              score: 100,
+              totalLevels: LEVELS.length,
+              clearedLevels: clearedCount,
+              message: "你已透過真實光路反射完成全部 3 座希卡量角神廟試煉！",
+            });
+          }, 900);
+        }
       } else if (!hitTarget) {
         impactLight.color.setHex(0x38bdf8);
       }
@@ -774,7 +813,22 @@ html, body {
     $("mirror-slider").addEventListener("input", e => setMirrorAngle(+e.target.value));
     $("btn-rot-left").addEventListener("click", () => { sfxTick(); setMirrorAngle(mirrorObjs[activeMirrorIdx].angleDeg - 5); });
     $("btn-rot-right").addEventListener("click", () => { sfxTick(); setMirrorAngle(mirrorObjs[activeMirrorIdx].angleDeg + 5); });
-    $("btn-next-chamber").addEventListener("click", () => buildLevel((curLevelIdx + 1) % LEVELS.length));
+    $("btn-next-chamber").addEventListener("click", () => {
+      const nextIdx = findNextUncleared(curLevelIdx);
+      if (nextIdx === -1) {
+        if (window.AQSGameBridge) {
+          window.AQSGameBridge.reportComplete(GAME_KEY, {
+            score: 100,
+            totalLevels: LEVELS.length,
+            clearedLevels: LEVELS.length,
+            message: "你已透過真實光路反射完成全部 3 座希卡量角神廟試煉！",
+          });
+        }
+        return;
+      }
+      buildLevel(nextIdx);
+      persistProgress();
+    });
     document.querySelectorAll(".lv-btn").forEach(b => b.addEventListener("click", () => buildLevel(+b.getAttribute("data-lv"))));
     $("btn-mute").addEventListener("click", () => { muted = !muted; $("btn-mute").textContent = muted ? "🔇" : "🔊"; });
 
@@ -808,7 +862,14 @@ html, body {
 
     window.addEventListener("load", () => {
       resize();
-      buildLevel(0);
+      let startIdx = 0;
+      const saved = window.AQSGameBridge && window.AQSGameBridge.loadProgress(GAME_KEY);
+      if (saved && Array.isArray(saved.cleared)) {
+        saved.cleared.forEach((v, i) => { if (i < clearedLevels.length) clearedLevels[i] = Boolean(v); });
+        const firstPending = clearedLevels.findIndex(v => !v);
+        startIdx = firstPending >= 0 ? firstPending : Math.min(LEVELS.length - 1, Number(saved.curLevelIdx) || 0);
+      }
+      buildLevel(startIdx);
       requestAnimationFrame(animate);
     });
   })();
