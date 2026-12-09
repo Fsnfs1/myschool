@@ -1291,8 +1291,14 @@
 
     if (rec.comment) {
       const commentEl = document.createElement('div');
+      commentEl.className = 'review-comment-box';
       commentEl.style.cssText = 'font-size:13.5px;color:#1e3a8a;background:#eff6ff;padding:8px 10px;border-radius:10px;margin-bottom:8px;';
-      commentEl.innerHTML = '<strong>💬 AI 老师总评：</strong>' + escapeHtml(rec.comment);
+      commentEl.innerHTML =
+        '<div class="review-comment-header">' +
+          '<strong>💬 AI 老师总评：</strong>' +
+          '<button type="button" class="btn-secondary btn-sm review-comment-tts-btn">🔊 朗读总评</button>' +
+        '</div>' +
+        '<div class="review-comment-text">' + escapeHtml(rec.comment) + '</div>';
       card.appendChild(commentEl);
     }
     if (rubricHtml) {
@@ -1306,6 +1312,31 @@
     stepBox.className = 'review-step-box';
     const dotsEl = document.createElement('div');
     dotsEl.className = 'review-step-dots';
+
+    const ttsBarEl = document.createElement('div');
+    ttsBarEl.className = 'review-tts-bar';
+    ttsBarEl.innerHTML =
+      '<button type="button" class="btn-secondary btn-sm tts-play-btn">🔊 朗读第 1 步</button>' +
+      '<button type="button" class="btn-secondary btn-sm tts-chain-btn">▶ 连播全步</button>' +
+      '<button type="button" class="btn-secondary btn-sm tts-auto-toggle">🔄 切步同步朗读</button>' +
+      '<button type="button" class="btn-secondary btn-sm tts-rate-btn" title="切换语速">标准 1.0×</button>' +
+      '<button type="button" class="btn-secondary btn-sm tts-settings-btn" title="语音设置与平台提示">⚙️</button>';
+
+    const ttsStatusEl = document.createElement('div');
+    ttsStatusEl.className = 'review-tts-status hidden';
+
+    const ttsDrawerEl = document.createElement('div');
+    ttsDrawerEl.className = 'review-tts-drawer hidden';
+    ttsDrawerEl.innerHTML =
+      '<div class="tts-drawer-row">' +
+        '<span class="tts-support-summary"></span>' +
+      '</div>' +
+      '<div class="tts-drawer-row">' +
+        '<label>音色选择：</label>' +
+        '<select class="tts-voice-select"><option value="">自动推荐最佳中文音色</option></select>' +
+      '</div>' +
+      '<div class="tts-drawer-tip"></div>';
+
     const titleEl = document.createElement('div');
     titleEl.className = 'review-step-title';
     const contentEl = document.createElement('div');
@@ -1334,6 +1365,9 @@
     navEl.appendChild(stepStatusEl);
     navEl.appendChild(nextBtn);
     stepBox.appendChild(dotsEl);
+    stepBox.appendChild(ttsBarEl);
+    stepBox.appendChild(ttsStatusEl);
+    stepBox.appendChild(ttsDrawerEl);
     stepBox.appendChild(titleEl);
     stepBox.appendChild(contentEl);
     stepBox.appendChild(analogyEl);
@@ -1372,6 +1406,231 @@
     let selectedRating = 0;
     let isArchived = false;
 
+    const TTS = window.AdaptiveTTS || null;
+    const playBtn = ttsBarEl.querySelector('.tts-play-btn');
+    const chainBtn = ttsBarEl.querySelector('.tts-chain-btn');
+    const autoToggleBtn = ttsBarEl.querySelector('.tts-auto-toggle');
+    const rateBtn = ttsBarEl.querySelector('.tts-rate-btn');
+    const settingsBtn = ttsBarEl.querySelector('.tts-settings-btn');
+    const voiceSelect = ttsDrawerEl.querySelector('.tts-voice-select');
+    const supportSummaryEl = ttsDrawerEl.querySelector('.tts-support-summary');
+    const drawerTipEl = ttsDrawerEl.querySelector('.tts-drawer-tip');
+    const commentTtsBtn = card.querySelector('.review-comment-tts-btn');
+
+    let stepTtsMode = 'idle'; // 'idle' | 'speaking' | 'paused' | 'blocked'
+    let chainPlayActive = false;
+    let chainTimer = null;
+    let commentTtsActive = false;
+    let unsubVoices = null;
+
+    const RATE_PRESETS = [
+      { value: 0.85, label: '慢速 0.85×' },
+      { value: 0.95, label: '标准 1.0×' },
+      { value: 1.15, label: '稍快 1.15×' },
+    ];
+
+    function clearChainTimer() {
+      if (chainTimer) {
+        clearTimeout(chainTimer);
+        chainTimer = null;
+      }
+    }
+
+    function clearHighlights() {
+      stepBox.classList.remove('is-speaking');
+      titleEl.classList.remove('tts-reading');
+      contentEl.classList.remove('tts-reading');
+      analogyEl.classList.remove('tts-reading');
+    }
+
+    function setTtsStatus(text, tone) {
+      if (!text) {
+        ttsStatusEl.classList.add('hidden');
+        ttsStatusEl.textContent = '';
+        ttsStatusEl.classList.remove('warn');
+        return;
+      }
+      ttsStatusEl.classList.remove('hidden');
+      ttsStatusEl.textContent = text;
+      ttsStatusEl.classList.toggle('warn', tone === 'warn');
+    }
+
+    function updatePlayBtnUi() {
+      if (!playBtn) return;
+      playBtn.classList.remove('is-playing', 'needs-tap');
+      if (stepTtsMode === 'speaking') {
+        playBtn.classList.add('is-playing');
+        playBtn.textContent = '⏸ 暂停';
+      } else if (stepTtsMode === 'paused') {
+        playBtn.textContent = '▶ 继续朗读';
+      } else if (stepTtsMode === 'blocked') {
+        playBtn.classList.add('needs-tap');
+        playBtn.textContent = '👆 点击朗读第 ' + (stepIdx + 1) + ' 步';
+      } else {
+        playBtn.textContent = '🔊 朗读第 ' + (stepIdx + 1) + ' 步';
+      }
+    }
+
+    function updateChainBtnUi() {
+      if (!chainBtn) return;
+      chainBtn.classList.toggle('active', chainPlayActive);
+      chainBtn.textContent = chainPlayActive ? '⏹ 停止连播' : '▶ 连播全步';
+    }
+
+    function updateAutoToggleUi() {
+      if (!autoToggleBtn) return;
+      const on = TTS ? TTS.getPrefs().autoReadOnStep : false;
+      autoToggleBtn.classList.toggle('active', on);
+      autoToggleBtn.textContent = on ? '🔄 切步同步朗读: 开' : '🔄 切步同步朗读: 关';
+    }
+
+    function updateRateBtnUi() {
+      if (!rateBtn) return;
+      const r = TTS ? TTS.getPrefs().rate : 0.95;
+      let label = '标准 1.0×';
+      if (r <= 0.89) label = '慢速 0.85×';
+      else if (r >= 1.08) label = '稍快 1.15×';
+      rateBtn.textContent = label;
+    }
+
+    function updateCommentBtnUi() {
+      if (!commentTtsBtn) return;
+      commentTtsBtn.classList.toggle('is-playing', commentTtsActive);
+      commentTtsBtn.textContent = commentTtsActive ? '⏹ 停止朗读' : '🔊 朗读总评';
+    }
+
+    function populateVoiceDrawer() {
+      if (!TTS) return;
+      const info = TTS.getDeviceSupportInfo();
+      const prefs = TTS.getPrefs();
+      if (supportSummaryEl) {
+        supportSummaryEl.textContent =
+          '当前系统：' + info.os.toUpperCase() + ' (' + info.browser + ') · 当前引擎：' + info.activeVoiceName;
+      }
+      if (drawerTipEl) {
+        drawerTipEl.textContent = info.tip;
+      }
+      if (voiceSelect) {
+        const voices = TTS.getChineseVoices();
+        const prevVal = prefs.voiceURI || '';
+        voiceSelect.innerHTML = '<option value="">自动推荐最佳中文音色</option>';
+        voices.forEach(function (v) {
+          const opt = document.createElement('option');
+          opt.value = v.voiceURI || v.name;
+          opt.textContent = v.name + (v.lang ? ' (' + v.lang + ')' : '');
+          voiceSelect.appendChild(opt);
+        });
+        voiceSelect.value = prevVal;
+      }
+    }
+
+    function stopStepTts(keepChain) {
+      clearChainTimer();
+      if (!keepChain) {
+        chainPlayActive = false;
+        updateChainBtnUi();
+      }
+      stepTtsMode = 'idle';
+      clearHighlights();
+      updatePlayBtnUi();
+      setTtsStatus('');
+      if (TTS) TTS.stop();
+    }
+
+    function stopAllCardTts() {
+      commentTtsActive = false;
+      updateCommentBtnUi();
+      stopStepTts(false);
+    }
+
+    function buildCurrentStepSegments(idx, st) {
+      const rawTitle = String((st && st.title) || '').trim();
+      const spokenTitle = /^第\s*\d+\s*步/.test(rawTitle) ? rawTitle : ('第 ' + (idx + 1) + ' 步，' + rawTitle);
+      const segs = [{ section: 'title', text: spokenTitle }];
+      if (st && st.content) {
+        segs.push({ section: 'content', text: st.content });
+      }
+      if (st && st.analogy) {
+        segs.push({ section: 'analogy', text: '生活小比喻，' + st.analogy });
+      }
+      return segs;
+    }
+
+    function speakCurrentStep(speakOpts) {
+      if (!TTS) return;
+      const sOpts = speakOpts || {};
+      const st = steps[stepIdx] || { step: 1, title: '批改讲解', content: rec.comment || '', analogy: '' };
+      const segs = buildCurrentStepSegments(stepIdx, st);
+      const targetStepIdx = stepIdx;
+      commentTtsActive = false;
+      updateCommentBtnUi();
+      clearChainTimer();
+
+      TTS.speakSegments(segs, {
+        userInitiated: Boolean(sOpts.userInitiated),
+        onChunkStart: function (chunk) {
+          stepTtsMode = 'speaking';
+          updatePlayBtnUi();
+          setTtsStatus('🔊 正在朗读第 ' + (targetStepIdx + 1) + ' 步…');
+          stepBox.classList.add('is-speaking');
+          titleEl.classList.toggle('tts-reading', chunk.section === 'title');
+          contentEl.classList.toggle('tts-reading', chunk.section === 'content');
+          analogyEl.classList.toggle('tts-reading', chunk.section === 'analogy');
+        },
+        onPause: function () {
+          stepTtsMode = 'paused';
+          clearHighlights();
+          updatePlayBtnUi();
+          setTtsStatus('⏸ 已暂停（第 ' + (targetStepIdx + 1) + ' 步）');
+        },
+        onStop: function () {
+          if (stepTtsMode !== 'blocked') {
+            stepTtsMode = 'idle';
+            clearHighlights();
+            updatePlayBtnUi();
+            setTtsStatus('');
+          }
+        },
+        onBlocked: function () {
+          chainPlayActive = false;
+          updateChainBtnUi();
+          stepTtsMode = 'blocked';
+          clearHighlights();
+          updatePlayBtnUi();
+          setTtsStatus('👆 轻触“朗读第 ' + (targetStepIdx + 1) + ' 步”开启老师声音', 'warn');
+        },
+        onError: function (err) {
+          chainPlayActive = false;
+          updateChainBtnUi();
+          stepTtsMode = 'idle';
+          clearHighlights();
+          updatePlayBtnUi();
+          setTtsStatus('⚠️ ' + ((err && err.tip) || '当前浏览器暂不支持语音朗读'), 'warn');
+        },
+        onEnd: function (info) {
+          clearHighlights();
+          stepTtsMode = 'idle';
+          updatePlayBtnUi();
+          if (chainPlayActive && info && info.completed && !info.empty) {
+            if (targetStepIdx < steps.length - 1) {
+              setTtsStatus('⏭ 即将自动讲解第 ' + (targetStepIdx + 2) + ' 步…');
+              chainTimer = setTimeout(function () {
+                if (chainPlayActive && appState.reviewModalOpen) {
+                  renderStep(targetStepIdx + 1, { triggerSpeech: true, userInitiated: false, keepChain: true });
+                }
+              }, 450);
+            } else {
+              chainPlayActive = false;
+              updateChainBtnUi();
+              setTtsStatus('✅ 本题全部步骤讲解朗读完毕');
+            }
+          } else {
+            setTtsStatus('');
+          }
+        },
+      });
+    }
+
     function unlockRatingIfReady() {
       if (!reachedEnd || isArchived) return;
       compPanel.classList.remove('locked');
@@ -1382,7 +1641,13 @@
       });
     }
 
-    function renderStep(idx) {
+    function renderStep(idx, opts) {
+      const rOpts = opts || {};
+      clearChainTimer();
+      if (!rOpts.keepChain) {
+        chainPlayActive = false;
+        updateChainBtnUi();
+      }
       stepIdx = Math.max(0, Math.min(steps.length - 1, idx));
       visited[stepIdx] = true;
       if (stepIdx >= steps.length - 1) {
@@ -1397,7 +1662,7 @@
         dot.className = 'review-step-dot' + (i === stepIdx ? ' active' : (visited[i] ? ' visited' : ''));
         dot.textContent = '第 ' + (i + 1) + ' 步';
         dot.addEventListener('click', function () {
-          renderStep(i);
+          renderStep(i, { triggerSpeech: true, userInitiated: true });
         });
         dotsEl.appendChild(dot);
       });
@@ -1416,10 +1681,150 @@
       prevBtn.disabled = stepIdx <= 0;
       nextBtn.disabled = stepIdx >= steps.length - 1;
       nextBtn.textContent = stepIdx >= steps.length - 1 ? '已到最后一步 ✓' : '下一步 →';
+
+      clearHighlights();
+      stepTtsMode = 'idle';
+      updatePlayBtnUi();
+      setTtsStatus('');
+
+      if (rOpts.triggerSpeech && TTS) {
+        const autoOn = TTS.getPrefs().autoReadOnStep;
+        if (autoOn || rOpts.forceSpeak) {
+          speakCurrentStep({ userInitiated: Boolean(rOpts.userInitiated) });
+        } else {
+          TTS.stop();
+        }
+      }
     }
 
-    prevBtn.addEventListener('click', function () { renderStep(stepIdx - 1); });
-    nextBtn.addEventListener('click', function () { renderStep(stepIdx + 1); });
+    prevBtn.addEventListener('click', function () {
+      renderStep(stepIdx - 1, { triggerSpeech: true, userInitiated: true });
+    });
+    nextBtn.addEventListener('click', function () {
+      renderStep(stepIdx + 1, { triggerSpeech: true, userInitiated: true });
+    });
+
+    if (TTS) {
+      updateAutoToggleUi();
+      updateRateBtnUi();
+      updateChainBtnUi();
+      populateVoiceDrawer();
+      unsubVoices = TTS.onVoicesChange(function () {
+        populateVoiceDrawer();
+      });
+
+      if (playBtn) {
+        playBtn.addEventListener('click', function () {
+          if (stepTtsMode === 'speaking') {
+            chainPlayActive = false;
+            updateChainBtnUi();
+            TTS.pause();
+          } else if (stepTtsMode === 'paused') {
+            TTS.resume();
+          } else {
+            speakCurrentStep({ userInitiated: true });
+          }
+        });
+      }
+
+      if (chainBtn) {
+        chainBtn.addEventListener('click', function () {
+          if (chainPlayActive) {
+            stopStepTts(false);
+            return;
+          }
+          chainPlayActive = true;
+          updateChainBtnUi();
+          if (stepIdx >= steps.length - 1) {
+            renderStep(0, { triggerSpeech: true, forceSpeak: true, userInitiated: true, keepChain: true });
+          } else {
+            speakCurrentStep({ userInitiated: true });
+          }
+        });
+      }
+
+      if (autoToggleBtn) {
+        autoToggleBtn.addEventListener('click', function () {
+          const cur = TTS.getPrefs().autoReadOnStep;
+          TTS.setPrefs({ autoReadOnStep: !cur });
+          updateAutoToggleUi();
+        });
+      }
+
+      if (rateBtn) {
+        rateBtn.addEventListener('click', function () {
+          const cur = TTS.getPrefs().rate;
+          let idx = 1;
+          if (cur <= 0.89) idx = 0;
+          else if (cur >= 1.08) idx = 2;
+          const next = RATE_PRESETS[(idx + 1) % RATE_PRESETS.length];
+          TTS.setPrefs({ rate: next.value });
+          updateRateBtnUi();
+          if (stepTtsMode === 'speaking') {
+            speakCurrentStep({ userInitiated: true });
+          }
+        });
+      }
+
+      if (settingsBtn) {
+        settingsBtn.addEventListener('click', function () {
+          populateVoiceDrawer();
+          ttsDrawerEl.classList.toggle('hidden');
+        });
+      }
+
+      if (voiceSelect) {
+        voiceSelect.addEventListener('change', function () {
+          TTS.setPrefs({ voiceURI: voiceSelect.value || '' });
+          populateVoiceDrawer();
+          if (stepTtsMode === 'speaking') {
+            speakCurrentStep({ userInitiated: true });
+          }
+        });
+      }
+
+      if (commentTtsBtn && rec.comment) {
+        commentTtsBtn.addEventListener('click', function () {
+          if (commentTtsActive) {
+            stopAllCardTts();
+            return;
+          }
+          stopStepTts(false);
+          commentTtsActive = true;
+          updateCommentBtnUi();
+          const resetComment = function () {
+            commentTtsActive = false;
+            updateCommentBtnUi();
+          };
+          TTS.speakSegments([{ section: 'comment', text: rec.comment }], {
+            userInitiated: true,
+            onEnd: resetComment,
+            onStop: resetComment,
+            onError: resetComment,
+            onBlocked: resetComment,
+          });
+        });
+      }
+    } else {
+      ttsBarEl.classList.add('hidden');
+      if (commentTtsBtn) commentTtsBtn.classList.add('hidden');
+    }
+
+    card._stopTts = function () {
+      stopAllCardTts();
+    };
+    card._disposeTts = function () {
+      stopAllCardTts();
+      if (typeof unsubVoices === 'function') {
+        unsubVoices();
+        unsubVoices = null;
+      }
+    };
+    card._onCardShown = function () {
+      if (TTS && TTS.getPrefs().autoReadOnStep && !isArchived) {
+        speakCurrentStep({ userInitiated: false });
+      }
+    };
 
     const rateBtns = compPanel.querySelectorAll('.comp-rate-btn');
     const descEl = compPanel.querySelector('.comp-label-desc');
@@ -1442,6 +1847,7 @@
     if (archiveBtn) {
       archiveBtn.addEventListener('click', async function () {
         if (isArchived || selectedRating < 1) return;
+        stopAllCardTts();
         archiveBtn.disabled = true;
         archiveBtn.textContent = '⏳ 正在封存并同步…';
         const label = (SF && SF.COMPREHENSION_SCALE_LABELS && SF.COMPREHENSION_SCALE_LABELS[selectedRating]) || (selectedRating + '分');
@@ -1485,7 +1891,7 @@
       });
     }
 
-    renderStep(0);
+    renderStep(0, { triggerSpeech: false });
     return card;
   }
 
@@ -1575,6 +1981,11 @@
   }
 
   function closePostGameReviewModal() {
+    if (typeof appState.stopActiveReviewTts === 'function') {
+      appState.stopActiveReviewTts();
+    } else if (window.AdaptiveTTS) {
+      window.AdaptiveTTS.stop();
+    }
     const modal = document.getElementById('post-game-review-modal');
     if (modal) modal.classList.add('hidden');
     appState.reviewModalOpen = false;
@@ -1645,6 +2056,21 @@
         const cardCache = new Array(totalSubj).fill(null);
         let currentSubjIdx = 0;
 
+        function stopActiveCardTts() {
+          const curCard = cardCache[currentSubjIdx];
+          if (curCard && typeof curCard._stopTts === 'function') {
+            curCard._stopTts();
+          } else if (window.AdaptiveTTS) {
+            window.AdaptiveTTS.stop();
+          }
+        }
+        appState.stopActiveReviewTts = function () {
+          cardCache.forEach(function (c) {
+            if (c && typeof c._disposeTts === 'function') c._disposeTts();
+          });
+          if (window.AdaptiveTTS) window.AdaptiveTTS.stop();
+        };
+
         const pagerBar = document.createElement('div');
         pagerBar.className = 'review-subj-pager';
         pagerBar.innerHTML =
@@ -1684,6 +2110,7 @@
         }
 
         function showSubjectiveIndex(idx) {
+          stopActiveCardTts();
           currentSubjIdx = Math.max(0, Math.min(totalSubj - 1, idx));
           if (!cardCache[currentSubjIdx]) {
             const rec = unarchivedSubj[currentSubjIdx];
@@ -1721,6 +2148,13 @@
 
           singleSlot.innerHTML = '';
           singleSlot.appendChild(cardCache[currentSubjIdx]);
+
+          if (!modal.classList.contains('hidden')) {
+            const activeCard = cardCache[currentSubjIdx];
+            if (activeCard && typeof activeCard._onCardShown === 'function') {
+              activeCard._onCardShown();
+            }
+          }
 
           const doneCount = archivedFlags.filter(Boolean).length;
           if (pagerLabel) {
@@ -1775,6 +2209,10 @@
 
     updateReviewModalFooter();
     modal.classList.remove('hidden');
+    const firstSlotCard = modal.querySelector('.review-subj-single-slot .review-subj-card');
+    if (firstSlotCard && typeof firstSlotCard._onCardShown === 'function') {
+      firstSlotCard._onCardShown();
+    }
     return true;
   }
 
@@ -1866,6 +2304,11 @@
     if (typeof window !== 'undefined' && typeof window.confirm === 'function') {
       const ok = window.confirm('是否退出当前账号（' + label + '）？');
       if (!ok) return;
+    }
+    if (typeof appState.stopActiveReviewTts === 'function') {
+      appState.stopActiveReviewTts();
+    } else if (window.AdaptiveTTS) {
+      window.AdaptiveTTS.stop();
     }
     if (appState.timerId) clearInterval(appState.timerId);
     if (typeof clearCheckpoint === 'function') clearCheckpoint();

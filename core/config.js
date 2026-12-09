@@ -206,6 +206,19 @@
       sessionStorageKey: 'AQS_V1_DEVICE_AUTH',
     },
 
+    // === Cross-Platform TTS Engine Config (Android / iOS / Desktop) ===
+    tts: {
+      enabled: true,
+      defaultLang: 'zh-CN',
+      defaultRate: 0.95,
+      defaultAutoRead: true,
+      engineMode: 'auto', // 'auto' | 'system' | 'cloud'
+      cloudEndpoint: '',  // Optional HTTPS proxy (e.g. Cloudflare Worker -> Azure/Edge/OpenAI TTS) returning audio/mpeg
+      cloudMethod: 'POST',
+      cloudVoice: 'zh-CN-XiaoxiaoNeural',
+      cloudTimeoutMs: 4500,
+    },
+
     // === Storage Keys ===
     storageKeys: {
       dbName: 'MathPlatformV2DB',
