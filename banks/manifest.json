@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "totalQuestions": 4045,
+  "totalQuestions": 4014,
   "v3Count": 3540,
   "v4Count": 505,
   "shardCount": 15,
@@ -377,17 +377,17 @@
       "file": "banks/g4u_cn.json",
       "subject": "语文",
       "grade": "四年级上册",
-      "count": 1596,
-      "sizeBytes": 4606673,
+      "count": 1572,
+      "sizeBytes": 4540470,
       "types": {
         "single_choice": 697,
-        "matching_pool": 422,
-        "llm_subjective": 360,
-        "multi_choice_cloze": 117
+        "matching_pool": 406,
+        "llm_subjective": 356,
+        "multi_choice_cloze": 113
       },
       "difficulties": {
-        "L2-进阶": 899,
-        "L1-基础": 444,
+        "L2-进阶": 883,
+        "L1-基础": 436,
         "L3-挑战": 252,
         "L4-拓展": 1
       },
@@ -395,15 +395,15 @@
         "看拼音写汉字",
         "病句辨析",
         "说明文",
-        "课内文章理解",
         "神话故事",
-        "口语交际",
+        "课内文章理解",
         "散文",
+        "口语交际",
         "字音",
         "汉字书写",
         "字形易错字",
         "音节",
-        "古诗"
+        "记叙文"
       ]
     },
     {
@@ -445,32 +445,32 @@
       "file": "banks/g6_cn.json",
       "subject": "语文",
       "grade": "六年级/小升初",
-      "count": 184,
-      "sizeBytes": 465959,
+      "count": 177,
+      "sizeBytes": 450767,
       "types": {
-        "matching_pool": 94,
-        "multi_choice_cloze": 7,
+        "matching_pool": 88,
+        "multi_choice_cloze": 6,
         "single_choice": 66,
         "llm_subjective": 17
       },
       "difficulties": {
-        "L2-进阶": 159,
+        "L2-进阶": 153,
         "L3-挑战": 3,
-        "L1-基础": 22
+        "L1-基础": 21
       },
       "topKnowledgePoints": [
         "字音",
-        "看拼音写汉字",
         "选字",
+        "看拼音写汉字",
         "词语搭配",
         "字形易错字",
         "多音字",
         "词语排列归类",
         "近义词",
-        "查字典",
         "汉字造字法及演变",
         "补全词语",
-        "关联词"
+        "关联词",
+        "多义字"
       ]
     }
   ]

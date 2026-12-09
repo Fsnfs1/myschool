@@ -363,7 +363,29 @@ def main():
 
     v3_items = parse_bank_file(RAW_DIR / "master_atomic_question_bank_v3.md", "v3")
     v4_items = parse_bank_file(RAW_DIR / "master_atomic_question_bank_v4.md", "v4")
-    all_items = v3_items + v4_items
+    raw_all_items = v3_items + v4_items
+
+    # Filter out broken placeholder stems that have no attached images
+    all_items = []
+    excluded_broken = []
+    for q in raw_all_items:
+        stem_clean = re.sub(r"\s+", "", q.get("stem") or "")
+        has_img = bool(q.get("all_images")) or bool(q.get("media_files"))
+        if (("请结合下方图片作答" in stem_clean or len(stem_clean) < 4) and not has_img):
+            excluded_broken.append({
+                "question_id": q["question_id"],
+                "std_type": q["std_type"],
+                "grade": q["grade"],
+                "subject": q["subject"],
+                "stem": q.get("stem", ""),
+            })
+            continue
+        all_items.append(q)
+
+    (EXPORTS_DIR / "excluded_broken_stems.json").write_text(
+        json.dumps({"count": len(excluded_broken), "items": excluded_broken}, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
 
     # Verify image existence
     missing_images = []

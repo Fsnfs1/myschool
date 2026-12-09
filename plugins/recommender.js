@@ -277,7 +277,15 @@
 
   async function buildNextRound(sid, poolQuestions, options) {
     const opts = options || {};
-    const pool = Array.isArray(poolQuestions) ? poolQuestions.slice() : [];
+    const pool = (Array.isArray(poolQuestions) ? poolQuestions : []).filter(function (q) {
+      const stem = String((q && q.stem) || '').replace(/\s+/g, '');
+      const hasImg = (Array.isArray(q && q.all_images) && q.all_images.length > 0) ||
+        (Array.isArray(q && q.media_files) && q.media_files.length > 0);
+      if ((stem.indexOf('请结合下方图片作答') >= 0 || stem.length < 4) && !hasImg) {
+        return false;
+      }
+      return true;
+    });
     if (pool.length === 0) {
       return { questions: [], composition: {}, roundSize: 0, roundSizeReason: '', policy: null };
     }
