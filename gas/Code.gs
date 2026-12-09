@@ -84,15 +84,39 @@ function doGet(e) {
 
     if (action === 'verify_key') {
       const targetSys = String(params.system || '小学刷题系统').trim();
-      const targetStu = String(params.student_id || 'USER01').trim().toUpperCase();
-      const targetKey = String(params.key || '').trim().toUpperCase();
-      const matched = rows.some(function (r) {
+      const targetKey = String(params.key || '').trim();
+      const startMs = params.start_iso ? Date.parse(params.start_iso) : NaN;
+      const endMs = params.end_iso ? Date.parse(params.end_iso) : NaN;
+      let matchedRow = null;
+      for (let i = 0; i < rows.length; i++) {
+        const r = rows[i];
         const cls = String(r.classID || r['班级/系统'] || '').trim();
-        const stu = String(r.studentID || r['学号'] || '').trim().toUpperCase();
-        const scoreCol = String(r.score || r.key || r['键值/口令'] || '').trim().toUpperCase();
-        return (cls.indexOf(targetSys) >= 0 || stu === targetStu) && scoreCol.indexOf(targetKey) >= 0;
-      });
-      return jsonResponse({ ok: true, verified: matched });
+        if (targetSys && cls !== targetSys) continue;
+        const dt = String(r.dateID || '').trim();
+        if (dt.indexOf('V2_BATCH') === 0) continue;
+        if (!isNaN(startMs) && !isNaN(endMs)) {
+          const tsVal = r.Timestamp || r.timestamp || r['时间戳'] || r['時間戳'] || '';
+          const tsMs = tsVal instanceof Date ? tsVal.getTime() : Date.parse(String(tsVal));
+          if (isNaN(tsMs) || tsMs < startMs || tsMs > endMs) continue;
+        }
+        const rawCell = r.score !== undefined && r.score !== null && String(r.score).trim() !== ''
+          ? r.score
+          : (r.key || r.passkey || r['键值/口令'] || '');
+        const cellVal = String(rawCell).trim();
+        if (targetKey && cellVal === targetKey) {
+          matchedRow = r;
+          break;
+        }
+      }
+      if (matchedRow) {
+        return jsonResponse({
+          ok: true,
+          verified: true,
+          classID: String(matchedRow.classID || targetSys).trim(),
+          studentID: String(matchedRow.studentID || matchedRow['学号'] || 'USER01').trim(),
+        });
+      }
+      return jsonResponse({ ok: true, verified: false });
     }
 
     // Default: get_scores -> filter status == DONE for student_id

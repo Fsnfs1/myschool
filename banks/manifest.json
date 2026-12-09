@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "totalQuestions": 3762,
+  "totalQuestions": 3764,
   "v3Count": 3540,
   "v4Count": 505,
   "shardCount": 15,
@@ -377,16 +377,16 @@
       "file": "banks/g4u_cn.json",
       "subject": "语文",
       "grade": "四年级上册",
-      "count": 1377,
-      "sizeBytes": 3978379,
+      "count": 1379,
+      "sizeBytes": 3985674,
       "types": {
-        "single_choice": 661,
-        "matching_pool": 268,
-        "llm_subjective": 336,
+        "single_choice": 662,
+        "matching_pool": 267,
+        "llm_subjective": 338,
         "multi_choice_cloze": 112
       },
       "difficulties": {
-        "L2-进阶": 743,
+        "L2-进阶": 745,
         "L1-基础": 395,
         "L3-挑战": 238,
         "L4-拓展": 1
@@ -403,7 +403,7 @@
         "音节",
         "字音",
         "散文",
-        "古诗"
+        "名篇名句默写与理解"
       ]
     },
     {
@@ -412,7 +412,7 @@
       "subject": "数学",
       "grade": "四年级上册",
       "count": 669,
-      "sizeBytes": 1759018,
+      "sizeBytes": 1759080,
       "types": {
         "multi_choice_cloze": 222,
         "single_choice": 163,
@@ -446,7 +446,7 @@
       "subject": "语文",
       "grade": "六年级/小升初",
       "count": 141,
-      "sizeBytes": 366986,
+      "sizeBytes": 367348,
       "types": {
         "matching_pool": 59,
         "multi_choice_cloze": 6,

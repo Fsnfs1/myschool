@@ -413,6 +413,135 @@
     return slots;
   }
 
+  /**
+   * Evaluate matching_pool user assignments against expected slots,
+   * supporting unordered_groups (order-independent sets of blanks) and
+   * unordered_pair_groups (order-independent unordered pairs of blanks).
+   */
+  function evaluateMatchingPool(q, userMap) {
+    const ansObj = q.answer || {};
+    const expectedSlots = parsePairMapSlots(ansObj.machine_key);
+    const expectedMap = {};
+    expectedSlots.forEach(function (s) {
+      expectedMap[s.slot] = s.key;
+    });
+
+    const slotResults = {}; // slotId -> { ok: boolean, expectedKey: string }
+    const handledSlots = {};
+
+    // 1. Handle unordered_pair_groups (e.g. synonym/antonym pairs)
+    const pairGroups = Array.isArray(ansObj.unordered_pair_groups) ? ansObj.unordered_pair_groups : [];
+    pairGroups.forEach(function (pairGroup) {
+      if (!Array.isArray(pairGroup)) return;
+      const expectedPairs = [];
+      pairGroup.forEach(function (pair) {
+        if (!Array.isArray(pair) || pair.length !== 2) return;
+        const s1 = String(pair[0]);
+        const s2 = String(pair[1]);
+        const k1 = expectedMap[s1] || '';
+        const k2 = expectedMap[s2] || '';
+        const norm = [k1, k2].sort().join('|');
+        expectedPairs.push({ norm: norm, k1: k1, k2: k2, used: false });
+      });
+
+      const unmatchedUserPairs = [];
+      pairGroup.forEach(function (pair) {
+        if (!Array.isArray(pair) || pair.length !== 2) return;
+        const s1 = String(pair[0]);
+        const s2 = String(pair[1]);
+        handledSlots[s1] = true;
+        handledSlots[s2] = true;
+        const u1 = userMap[s1] || '';
+        const u2 = userMap[s2] || '';
+        const uNorm = [u1, u2].sort().join('|');
+        const match = u1 && u2 && expectedPairs.find(function (ep) {
+          return !ep.used && ep.norm === uNorm;
+        });
+        if (match) {
+          match.used = true;
+          slotResults[s1] = { ok: true, expectedKey: u1 };
+          slotResults[s2] = { ok: true, expectedKey: u2 };
+        } else {
+          unmatchedUserPairs.push([s1, s2]);
+        }
+      });
+
+      const remainingPairs = expectedPairs.filter(function (ep) { return !ep.used; });
+      unmatchedUserPairs.forEach(function (pair, idx) {
+        const fallback = remainingPairs[idx] || { k1: expectedMap[pair[0]] || '', k2: expectedMap[pair[1]] || '' };
+        slotResults[pair[0]] = { ok: false, expectedKey: fallback.k1 };
+        slotResults[pair[1]] = { ok: false, expectedKey: fallback.k2 };
+      });
+    });
+
+    // 2. Handle unordered_groups (e.g. parallel blanks in any order)
+    const groups = Array.isArray(ansObj.unordered_groups) ? ansObj.unordered_groups : [];
+    groups.forEach(function (group) {
+      if (!Array.isArray(group) || group.length === 0) return;
+      const remainingCounts = {};
+      group.forEach(function (rawSlot) {
+        const sId = String(rawSlot);
+        const k = expectedMap[sId] || '';
+        if (k) remainingCounts[k] = (remainingCounts[k] || 0) + 1;
+      });
+
+      const wrongSlots = [];
+      group.forEach(function (rawSlot) {
+        const sId = String(rawSlot);
+        if (handledSlots[sId]) return;
+        handledSlots[sId] = true;
+        const uKey = userMap[sId] || '';
+        if (uKey && remainingCounts[uKey] > 0) {
+          remainingCounts[uKey]--;
+          slotResults[sId] = { ok: true, expectedKey: uKey };
+        } else {
+          wrongSlots.push(sId);
+        }
+      });
+
+      // Collect unused expected keys in original slot order for helpful feedback
+      const unusedKeys = [];
+      group.forEach(function (rawSlot) {
+        const k = expectedMap[String(rawSlot)] || '';
+        if (k && remainingCounts[k] > 0) {
+          unusedKeys.push(k);
+          remainingCounts[k]--;
+        }
+      });
+      wrongSlots.forEach(function (sId, idx) {
+        slotResults[sId] = {
+          ok: false,
+          expectedKey: unusedKeys[idx] || expectedMap[sId] || '',
+        };
+      });
+    });
+
+    // 3. Handle remaining strictly ordered slots
+    expectedSlots.forEach(function (s) {
+      if (handledSlots[s.slot]) return;
+      const uKey = userMap[s.slot] || '';
+      const ok = Boolean(uKey && uKey === s.key);
+      slotResults[s.slot] = { ok: ok, expectedKey: s.key };
+    });
+
+    let right = 0;
+    expectedSlots.forEach(function (s) {
+      if (slotResults[s.slot] && slotResults[s.slot].ok) right++;
+    });
+    const total = expectedSlots.length || 1;
+    const isCorrect = right === total;
+    const score = Math.round((right / total) * 100);
+
+    return {
+      expectedSlots: expectedSlots,
+      slotResults: slotResults,
+      right: right,
+      total: total,
+      isCorrect: isCorrect,
+      score: score,
+    };
+  }
+
   const matchingPoolHandler = {
     render: function (q, container, ctx) {
       const ansObj = q.answer || {};
@@ -440,6 +569,19 @@
       poolRow.className = 'q-pool-grid';
 
       let isLocked = false;
+
+      function buildKeyToSlots() {
+        const map = {};
+        for (let i = 0; i < slotCount; i++) {
+          const sId = slotIds[i];
+          const k = assignments[sId];
+          if (k) {
+            if (!map[k]) map[k] = [];
+            map[k].push(sId);
+          }
+        }
+        return map;
+      }
 
       function clearSlot(sId) {
         if (isLocked) return;
@@ -490,27 +632,35 @@
           slotRow.appendChild(card);
         }
 
+        const filledCount = slotIds.filter(function (sId) { return Boolean(assignments[sId]); }).length;
         poolBanner.textContent = isLocked
           ? '📋 已提交批改：绿色 ✓ 为正确，红色 ✗ 为错误（已标出正确答案）'
-          : '👇 当前正在为【空 ' + activeSlot + '】选择答案：点词卡自动上题干，点已填词卡可撤回下线';
+          : filledCount >= slotCount
+            ? '✅ 全部 ' + slotCount + ' 空已填完：点词卡可替换【空 ' + activeSlot + '】，点已填的【空✕】可撤回重选'
+            : '👇 当前正在为【空 ' + activeSlot + '】选择答案：点词卡填入（同一词卡可重复选），点已填的【空✕】可撤回';
 
-        // Map option key -> slot id where it is currently placed
-        const keyToSlot = {};
-        Object.keys(assignments).forEach(function (sId) {
-          if (assignments[sId]) keyToSlot[assignments[sId]] = sId;
-        });
+        // Map option key -> array of slot ids where it is currently placed (supports option reuse)
+        const keyToSlots = buildKeyToSlots();
 
         poolRow.querySelectorAll('.q-pool-btn').forEach(function (b) {
           const k = b.getAttribute('data-key');
-          const placedSlot = keyToSlot[k];
-          b.classList.toggle('used-in-slot', Boolean(placedSlot));
+          const placedSlots = keyToSlots[k] || [];
+          const isUsed = placedSlots.length > 0;
+          b.classList.toggle('used-in-slot', isUsed);
+          b.classList.toggle('active-slot-choice', !isLocked && assignments[activeSlot] === k);
           let tag = b.querySelector('.opt-status-tag');
           if (!tag) {
             tag = document.createElement('span');
             tag.className = 'opt-status-tag';
             b.appendChild(tag);
           }
-          tag.textContent = placedSlot ? '已上空' + placedSlot + ' (点此下线)' : '';
+          if (!isUsed) {
+            tag.textContent = '';
+          } else if (placedSlots.length <= 3) {
+            tag.textContent = '已填 空' + placedSlots.join('、空');
+          } else {
+            tag.textContent = '已填 ' + placedSlots.length + '空 (空' + placedSlots.slice(0, 2).join('、') + '…)';
+          }
         });
 
         // Sync inline numbered blank badges inside the stem
@@ -553,20 +703,14 @@
           '<span class="opt-body">' + formatRichText(opt.text) + '</span>';
         btn.addEventListener('click', function () {
           if (isLocked) return;
-          // If this option is already placed in a slot, clicking it returns it to pool ("下线")
-          const existingSlot = Object.keys(assignments).find(function (sId) {
-            return assignments[sId] === opt.key;
-          });
-          if (existingSlot) {
-            clearSlot(existingSlot);
-            return;
-          }
-
+          // Always allow assigning (and reusing) any pool option into activeSlot.
+          // To clear a filled slot, click the filled inline blank badge or slot chip (✕).
           if (assignments[activeSlot] && assignments[activeSlot] !== opt.key) changeCount++;
           assignments[activeSlot] = opt.key;
-          // Auto-advance to next unfilled slot
-          for (let i = 0; i < slotCount; i++) {
-            const sId = expectedSlots[i] ? expectedSlots[i].slot : String(i + 1);
+          // Auto-advance to next unfilled slot (searching forward from activeSlot, wrapping around)
+          const curIdx = Math.max(0, slotIds.indexOf(activeSlot));
+          for (let offset = 1; offset <= slotCount; offset++) {
+            const sId = slotIds[(curIdx + offset) % slotCount];
             if (!assignments[sId]) {
               activeSlot = sId;
               break;
@@ -607,8 +751,8 @@
         showReview: function () {
           isLocked = true;
           refreshUI();
-          const expectedMap = {};
-          expectedSlots.forEach(function (s) { expectedMap[s.slot] = s.key; });
+          const evalRes = evaluateMatchingPool(q, assignments);
+          const slotResults = evalRes.slotResults;
           const optMap = {};
           (q.options || []).forEach(function (o) { optMap[o.key] = o.text; });
 
@@ -616,8 +760,9 @@
           container.querySelectorAll('[data-inline-slot]').forEach(function (badge) {
             const sId = badge.getAttribute('data-inline-slot');
             const uKey = assignments[sId] || '';
-            const cKey = expectedMap[sId] || '';
-            const ok = Boolean(uKey && uKey === cKey);
+            const res = slotResults[sId] || { ok: false, expectedKey: '' };
+            const cKey = res.expectedKey || '';
+            const ok = res.ok;
             badge.classList.remove('active', 'filled');
             badge.classList.add(ok ? 'review-correct' : 'review-wrong');
             if (ok) {
@@ -633,8 +778,9 @@
           slotRow.querySelectorAll('[data-slot-chip]').forEach(function (chip) {
             const sId = chip.getAttribute('data-slot-chip');
             const uKey = assignments[sId] || '';
-            const cKey = expectedMap[sId] || '';
-            const ok = Boolean(uKey && uKey === cKey);
+            const res = slotResults[sId] || { ok: false, expectedKey: '' };
+            const cKey = res.expectedKey || '';
+            const ok = res.ok;
             chip.classList.remove('active', 'filled');
             chip.classList.add(ok ? 'review-correct' : 'review-wrong');
             chip.innerHTML = ok
@@ -642,20 +788,40 @@
               : '<span class="slot-num">✗ 空' + escapeHtml(sId) + '</span><span class="slot-val">选' + escapeHtml(uKey || '空') + ' → 应为 ' + escapeHtml(cKey + '. ' + (optMap[cKey] || '')) + '</span>';
           });
 
-          // 3. Mark option cards in pool with ✓ / ✗ next to original option
-          const keyToSlot = {};
-          Object.keys(assignments).forEach(function (sId) {
-            if (assignments[sId]) keyToSlot[assignments[sId]] = sId;
-          });
+          // 3. Mark option cards in pool with ✓ / ✗ next to original option (supports multi-slot reuse)
+          const keyToSlots = buildKeyToSlots();
           poolRow.querySelectorAll('.q-pool-btn').forEach(function (b) {
             const k = b.getAttribute('data-key');
-            const placedSlot = keyToSlot[k];
+            const placedSlots = keyToSlots[k] || [];
             const tag = b.querySelector('.opt-status-tag');
-            if (placedSlot) {
-              const ok = expectedMap[placedSlot] === k;
-              b.classList.remove('used-in-slot');
-              b.classList.add(ok ? 'review-correct' : 'review-wrong');
-              if (tag) tag.textContent = ok ? '✓ 空' + placedSlot + ' 正确' : '✗ 空' + placedSlot + ' 误选';
+            b.classList.remove('used-in-slot', 'active-slot-choice', 'review-correct', 'review-wrong', 'review-partial');
+            if (placedSlots.length > 0) {
+              const okSlots = placedSlots.filter(function (sId) {
+                return Boolean(slotResults[sId] && slotResults[sId].ok);
+              });
+              const badSlots = placedSlots.filter(function (sId) {
+                return !(slotResults[sId] && slotResults[sId].ok);
+              });
+              if (badSlots.length === 0) {
+                b.classList.add('review-correct');
+                if (tag) {
+                  tag.textContent = placedSlots.length <= 3
+                    ? '✓ 空' + placedSlots.join('、空') + ' 正确'
+                    : '✓ 已填' + placedSlots.length + '空 全对';
+                }
+              } else if (okSlots.length === 0) {
+                b.classList.add('review-wrong');
+                if (tag) {
+                  tag.textContent = placedSlots.length <= 3
+                    ? '✗ 空' + placedSlots.join('、空') + ' 误选'
+                    : '✗ 已填' + placedSlots.length + '空 误选';
+                }
+              } else {
+                b.classList.add('review-partial');
+                if (tag) {
+                  tag.textContent = '✓空' + okSlots.join('、') + ' / ✗空' + badSlots.join('、');
+                }
+              }
             } else if (tag) {
               tag.textContent = '';
             }
@@ -665,27 +831,20 @@
     },
     grade: function (q, userAnswer) {
       const ansObj = q.answer || {};
-      const expectedSlots = parsePairMapSlots(ansObj.machine_key);
       const rawStr = userAnswer && typeof userAnswer === 'object' ? userAnswer.value : userAnswer;
       const userSlots = parsePairMapSlots(rawStr);
       const userMap = {};
       userSlots.forEach(function (s) {
         userMap[s.slot] = s.key;
       });
-      let right = 0;
-      expectedSlots.forEach(function (s) {
-        if (userMap[s.slot] === s.key) right++;
-      });
-      const total = expectedSlots.length || 1;
-      const isCorrect = right === total;
-      const score = Math.round((right / total) * 100);
+      const evalRes = evaluateMatchingPool(q, userMap);
       return {
-        isCorrect: isCorrect,
-        score: score,
+        isCorrect: evalRes.isCorrect,
+        score: evalRes.score,
         status: 'GRADED',
         selectedKey: rawStr,
         correctKey: ansObj.machine_key,
-        selectedDistractor: isCorrect ? null : rawStr,
+        selectedDistractor: evalRes.isCorrect ? null : rawStr,
       };
     },
   };
@@ -1145,16 +1304,14 @@
         return '<span class="q-inline-choice-group" data-choice-group="' + escapeHtml(c.id) + '" data-subq="' + escapeHtml(c.subq) + '">（' + btnsHtml + '）</span>';
       });
 
-      // 7. Restore inline blank inputs
+      // 7. Restore inline blank badges (matching_pool-style: click slot -> type -> confirm -> answer goes up onto stem line)
       html = html.replace(/@@BLANK(\d+)@@/g, function (_m, i) {
         const b = blankTokens[Number(i)];
         if (!b) return '';
-        const inp =
-          '<input type="text" class="q-inline-blank-input" data-blank-id="' + escapeHtml(b.id) +
-          '" data-subq="' + escapeHtml(b.subq) +
-          '" placeholder="' + escapeHtml(b.id) +
-          '" style="width:' + b.widthCh + 'ch" autocomplete="off" />';
-        return b.isParen ? '（' + inp + '）' : inp;
+        const badge =
+          '<button type="button" class="inline-blank-badge q-subj-blank-badge" data-blank-id="' + escapeHtml(b.id) +
+          '" data-subq="' + escapeHtml(b.subq) + '">' + escapeHtml(b.id) + '</button>';
+        return b.isParen ? '（' + badge + '）' : badge;
       });
 
       return html;
@@ -1296,14 +1453,51 @@
     const fileInput = subWrap.querySelector('.q-photo-input');
     const photoStatus = subWrap.querySelector('.q-photo-status');
 
-    // Collect references to inline blanks, inline choices, subq textareas
-    hdr.querySelectorAll('.q-inline-blank-input').forEach(function (inp) {
+    // Collect references to inline blank badges, inline choices, subq textareas
+    const blankValues = {}; // id -> confirmed string
+    hdr.querySelectorAll('.q-subj-blank-badge').forEach(function (badge) {
+      const bid = badge.getAttribute('data-blank-id');
+      blankValues[bid] = '';
       blankEntries.push({
-        id: inp.getAttribute('data-blank-id'),
-        subq: inp.getAttribute('data-subq') || '',
-        el: inp,
+        id: bid,
+        subq: badge.getAttribute('data-subq') || '',
+        el: badge,
       });
     });
+
+    // Inject matching_pool-style per-slot composer when there are inline blanks
+    let activeBlankId = blankEntries.length > 0 ? blankEntries[0].id : null;
+    let slotChipsRow = null;
+    let slotBannerEl = null;
+    let slotInputEl = null;
+    let slotConfirmBtn = null;
+    let slotClearBtn = null;
+
+    if (blankEntries.length > 0) {
+      const composerWrap = document.createElement('div');
+      composerWrap.className = 'q-subj-slot-composer';
+      composerWrap.innerHTML =
+        '<div class="q-slots-row q-subj-slots-row"></div>' +
+        '<div class="q-pool-banner q-subj-slot-banner"></div>' +
+        '<div class="q-subj-slot-input-wrap">' +
+          '<textarea class="q-subj-textarea q-subj-slot-input" rows="2" placeholder="请在此输入当前小题/空格的答案..."></textarea>' +
+          '<div class="q-subj-slot-actions">' +
+            '<button type="button" class="btn-secondary btn-sm q-subj-slot-clear">清空本空</button>' +
+            '<button type="button" class="btn-primary btn-sm q-subj-slot-confirm">✓ 确认上题干</button>' +
+          '</div>' +
+        '</div>';
+      const bannerNode = subWrap.querySelector('.q-subj-banner');
+      if (bannerNode && bannerNode.nextSibling) {
+        subWrap.insertBefore(composerWrap, bannerNode.nextSibling);
+      } else {
+        subWrap.insertBefore(composerWrap, subWrap.firstChild);
+      }
+      slotChipsRow = composerWrap.querySelector('.q-subj-slots-row');
+      slotBannerEl = composerWrap.querySelector('.q-subj-slot-banner');
+      slotInputEl = composerWrap.querySelector('.q-subj-slot-input');
+      slotConfirmBtn = composerWrap.querySelector('.q-subj-slot-confirm');
+      slotClearBtn = composerWrap.querySelector('.q-subj-slot-clear');
+    }
 
     hdr.querySelectorAll('.q-inline-choice-group').forEach(function (grp) {
       const cid = grp.getAttribute('data-choice-group');
@@ -1349,7 +1543,12 @@
         items.push({ id: c.id, subq: c.subq || '', kind: 'choice', value: c.value || '' });
       });
       blankEntries.forEach(function (b) {
-        items.push({ id: b.id, subq: b.subq || '', kind: 'blank', value: b.el.value.trim() });
+        let val = String(blankValues[b.id] || '').trim();
+        // Auto-commit unsaved text in composer for active slot so nothing is lost on submit
+        if (b.id === activeBlankId && slotInputEl && slotInputEl.value.trim() && !val) {
+          val = slotInputEl.value.trim();
+        }
+        items.push({ id: b.id, subq: b.subq || '', kind: 'blank', value: val });
       });
       subqBoxEntries.forEach(function (s) {
         items.push({ id: s.id, subq: s.subq || '', kind: 'subq_text', value: s.el.value.trim() });
@@ -1514,13 +1713,130 @@
       });
     });
 
-    // Inline blank input listeners
-    blankEntries.forEach(function (entry) {
-      entry.el.addEventListener('input', function () {
-        entry.el.classList.toggle('filled', entry.el.value.trim().length > 0);
-        refreshSummaryUI();
+    // Per-slot subjective blank composer (matching_pool-style: select slot -> type -> confirm -> answer goes up onto stem line)
+    function refreshBlankSlotsUI() {
+      if (blankEntries.length === 0) return;
+
+      // 1. Sync inline blank badges inside stem
+      blankEntries.forEach(function (b) {
+        const val = String(blankValues[b.id] || '').trim();
+        b.el.classList.toggle('active', !isLocked && activeBlankId === b.id);
+        b.el.classList.toggle('filled', Boolean(val));
+        b.el.textContent = val ? b.id + '：' + val : b.id;
       });
-    });
+
+      // 2. Render slot chips row
+      if (slotChipsRow) {
+        slotChipsRow.innerHTML = '';
+        blankEntries.forEach(function (b) {
+          const val = String(blankValues[b.id] || '').trim();
+          const preview = val.length > 10 ? val.slice(0, 10) + '…' : val;
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'q-slot-chip' + (!isLocked && activeBlankId === b.id ? ' active' : '') + (val ? ' filled' : '');
+          chip.innerHTML =
+            '<span class="slot-num">' + escapeHtml(b.id) + '</span>' +
+            '<span class="slot-val">' + (val ? escapeHtml(preview) + ' ✓' : '待填') + '</span>';
+          chip.addEventListener('click', function () {
+            if (isLocked) return;
+            selectBlankSlot(b.id, true);
+          });
+          slotChipsRow.appendChild(chip);
+        });
+      }
+
+      // 3. Update banner & placeholder
+      if (slotBannerEl) {
+        slotBannerEl.textContent = isLocked
+          ? '📋 已提交批改：各小题答案已按题号记录并同步至题干横线'
+          : '👇 当前正在为【' + activeBlankId + '】作答：输入后点「确认上题干」，答案即显示在上方横线上';
+      }
+      if (slotInputEl && activeBlankId) {
+        slotInputEl.placeholder = '请在此输入【' + activeBlankId + '】的答案，写完点击「确认上题干」...';
+      }
+    }
+
+    function selectBlankSlot(bid, shouldFocus) {
+      if (isLocked || !bid) return;
+      activeBlankId = bid;
+      if (slotInputEl) {
+        slotInputEl.value = blankValues[bid] || '';
+        if (shouldFocus) {
+          slotInputEl.focus();
+          if (typeof slotInputEl.scrollIntoView === 'function') {
+            slotInputEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        }
+      }
+      refreshBlankSlotsUI();
+    }
+
+    function commitActiveBlank(advanceToNext) {
+      if (isLocked || !activeBlankId || !slotInputEl) return;
+      const newVal = slotInputEl.value.trim();
+      if (blankValues[activeBlankId] !== newVal) {
+        changeCount++;
+      }
+      blankValues[activeBlankId] = newVal;
+
+      if (advanceToNext) {
+        // Advance to next unfilled blank (wrapping around)
+        const curIdx = blankEntries.findIndex(function (b) { return b.id === activeBlankId; });
+        let nextBlank = null;
+        for (let step = 1; step < blankEntries.length; step++) {
+          const cand = blankEntries[(curIdx + step) % blankEntries.length];
+          if (!String(blankValues[cand.id] || '').trim()) {
+            nextBlank = cand;
+            break;
+          }
+        }
+        if (nextBlank) {
+          activeBlankId = nextBlank.id;
+          slotInputEl.value = blankValues[activeBlankId] || '';
+          slotInputEl.focus();
+        }
+      }
+      refreshBlankSlotsUI();
+      refreshSummaryUI();
+    }
+
+    if (blankEntries.length > 0) {
+      blankEntries.forEach(function (entry) {
+        entry.el.addEventListener('click', function () {
+          if (isLocked) return;
+          selectBlankSlot(entry.id, true);
+        });
+      });
+
+      if (slotConfirmBtn) {
+        slotConfirmBtn.addEventListener('click', function () {
+          commitActiveBlank(true);
+        });
+      }
+      if (slotClearBtn) {
+        slotClearBtn.addEventListener('click', function () {
+          if (isLocked || !activeBlankId || !slotInputEl) return;
+          slotInputEl.value = '';
+          blankValues[activeBlankId] = '';
+          changeCount++;
+          refreshBlankSlotsUI();
+          refreshSummaryUI();
+          slotInputEl.focus();
+        });
+      }
+      if (slotInputEl) {
+        slotInputEl.addEventListener('keydown', function (e) {
+          if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+            e.preventDefault();
+            commitActiveBlank(true);
+          }
+        });
+        slotInputEl.addEventListener('input', function () {
+          refreshSummaryUI();
+        });
+      }
+      refreshBlankSlotsUI();
+    }
 
     // Per-subquestion open textarea listeners
     subqBoxEntries.forEach(function (entry) {
@@ -1590,6 +1906,10 @@
       showReview: function (gradeResult) {
         isLocked = true;
         blankEntries.forEach(function (b) { b.el.disabled = true; });
+        if (slotInputEl) slotInputEl.disabled = true;
+        if (slotConfirmBtn) slotConfirmBtn.disabled = true;
+        if (slotClearBtn) slotClearBtn.disabled = true;
+        refreshBlankSlotsUI();
         subqBoxEntries.forEach(function (s) { s.el.disabled = true; });
         if (extraNoteEl) extraNoteEl.disabled = true;
         hdr.querySelectorAll('.q-inline-choice-btn, .q-hl-pen-btn, .q-hl-undo-btn, .q-hl-clear-btn').forEach(function (b) {

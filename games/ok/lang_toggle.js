@@ -474,11 +474,11 @@
             '本局得分：' + score + ' 分' +
           '</div>' +
           '<div style="font-size:12.5px;color:#93c5fd;margin-bottom:14px;">' +
-            (inIframe ? "成绩已自动保存到浏览器，2 秒后自动开启下一轮刷题…" : "所有关卡已通关，记录已保存！") +
+            (inIframe ? "成绩已自动保存到浏览器，2 秒后弹出游戏评分问卷…" : "所有关卡已通关，记录已保存！") +
           '</div>' +
           '<button id="aqs-complete-action-btn" type="button" style="width:100%;padding:12px 18px;border:none;border-radius:14px;' +
           'background:linear-gradient(90deg,#34d399,#38bdf8);color:#0f172a;font-weight:800;font-size:15px;cursor:pointer;">' +
-            (inIframe ? "立即开启下一轮刷题 →" : "重新挑战本游戏") +
+            (inIframe ? "去给这款游戏打分 →" : "重新挑战本游戏") +
           '</button>' +
         '</div>';
       document.body.appendChild(wrap);

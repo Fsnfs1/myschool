@@ -358,9 +358,19 @@ body {
 }
 
 .q-opt-btn.used-in-slot {
-  border-color: #cbd5e1;
-  background: #f1f5f9;
-  opacity: 0.65;
+  border-color: #93c5fd;
+  background: #eff6ff;
+  opacity: 1;
+}
+
+.q-opt-btn.used-in-slot:hover {
+  border-color: var(--primary);
+  background: #dbeafe;
+}
+
+.q-opt-btn.active-slot-choice {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
 }
 
 .opt-status-tag {
@@ -387,8 +397,17 @@ body {
   opacity: 1 !important;
 }
 
+.review-partial {
+  border-style: solid !important;
+  border-color: #d97706 !important;
+  background: #fef3c7 !important;
+  color: #92400e !important;
+  opacity: 1 !important;
+}
+
 .review-correct .opt-status-tag { color: #166534; }
 .review-wrong .opt-status-tag { color: #991b1b; }
+.review-partial .opt-status-tag { color: #92400e; }
 
 .inline-blank-badge {
   display: inline-flex;
@@ -672,6 +691,153 @@ body {
   height: calc(100vh - 56px);
   border: none;
   background: #0f172a;
+}
+
+/* Favorite Games Reward Section & Post-Game Modal */
+.favorite-reward-box {
+  margin: 16px 0 22px;
+  padding: 16px 18px;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+  border: 2px solid #f59e0b;
+  text-align: left;
+}
+
+.favorite-reward-box.locked {
+  background: #f8fafc;
+  border: 1.5px dashed #cbd5e1;
+}
+
+.favorite-threshold-bar {
+  margin-top: 8px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.72);
+  border: 1px solid rgba(217, 119, 6, 0.25);
+  font-size: 12.5px;
+  color: #78350f;
+  line-height: 1.55;
+}
+
+.favorite-reward-box.locked .favorite-threshold-bar {
+  background: #ffffff;
+  border-color: #e2e8f0;
+  color: #475569;
+}
+
+.reward-game-card.favorite-card {
+  border-color: #f59e0b;
+  background: linear-gradient(180deg, #ffffff 0%, #fffbeb 100%);
+}
+
+.reward-game-card.favorite-card:hover {
+  border-color: #d97706;
+  box-shadow: 0 12px 28px rgba(245, 158, 11, 0.22);
+}
+
+.reward-game-card.favorite-card.locked-card {
+  border-color: #cbd5e1;
+  background: #f8fafc;
+  opacity: 0.78;
+}
+
+.reward-game-card.favorite-card.locked-card:hover {
+  transform: none;
+  border-color: #cbd5e1;
+  box-shadow: none;
+}
+
+.game-fav-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.game-fav-modal-backdrop.hidden {
+  display: none;
+}
+
+.game-fav-modal-card {
+  width: 100%;
+  max-width: 460px;
+  background: #ffffff;
+  color: var(--text);
+  border-radius: 20px;
+  padding: 24px 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.35);
+  text-align: center;
+}
+
+.game-rating-stars {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin: 18px 0 10px;
+}
+
+.star-rating-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 10px 4px;
+  border-radius: 14px;
+  border: 2px solid var(--border);
+  background: #f8fafc;
+  color: #94a3b8;
+  cursor: pointer;
+  transition: transform .12s, border-color .15s, background .15s, color .15s;
+}
+
+.star-rating-btn:hover {
+  transform: translateY(-2px);
+  border-color: #f59e0b;
+  background: #fffbeb;
+  color: #f59e0b;
+}
+
+.star-rating-btn.active {
+  border-color: #f59e0b;
+  background: #fef3c7;
+  color: #d97706;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.22);
+}
+
+.star-rating-btn .star-glyph {
+  font-size: 28px;
+  line-height: 1;
+}
+
+.star-rating-btn .star-num {
+  font-size: 12px;
+  font-weight: 800;
+  color: #475569;
+}
+
+.star-rating-btn.active .star-num {
+  color: #b45309;
+}
+
+.game-rating-label {
+  min-height: 22px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #b45309;
+  margin-bottom: 4px;
+}
+
+.game-fav-modal-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 14px;
 }
 
 /* Detailed Assessment Ledger Tables */
@@ -1072,4 +1238,298 @@ body {
 
 .q-subj-structured-panel {
   margin-top: 12px;
+}
+
+/* Per-Slot Subjective Blank Composer (matching_pool-style) */
+.q-subj-blank-badge {
+  max-width: 100%;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.45;
+  vertical-align: baseline;
+}
+
+.q-subj-slot-composer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  background: #f8fafc;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 12px;
+}
+
+.q-subj-slot-input-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.q-subj-slot-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  align-items: center;
+}
+
+/* Post-Game Consolidation & Subjective Step-by-Step Feedback Modal */
+.review-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 260;
+  background: rgba(15, 23, 42, 0.78);
+  backdrop-filter: blur(5px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.review-modal-backdrop.hidden {
+  display: none;
+}
+
+.review-modal-card {
+  width: 100%;
+  max-width: 840px;
+  max-height: 92vh;
+  overflow-y: auto;
+  background: #ffffff;
+  color: var(--text);
+  border-radius: 20px;
+  padding: 22px 24px;
+  box-shadow: 0 28px 68px rgba(0, 0, 0, 0.38);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.review-modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border);
+}
+
+.review-section {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.review-section-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 16px;
+  font-weight: 800;
+  color: var(--text);
+}
+
+.review-subj-card {
+  border: 1.5px solid #bfdbfe;
+  background: #f8fafc;
+  border-radius: 16px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+}
+
+.review-subj-card.archived {
+  border-color: #86efac;
+  background: #f0fdf4;
+}
+
+.review-subj-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.review-score-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-weight: 800;
+  font-size: 14px;
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.review-score-badge.high { background: #dcfce7; color: #166534; }
+.review-score-badge.low { background: #fee2e2; color: #991b1b; }
+
+.review-stem-box {
+  background: #ffffff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 12px;
+  font-size: 14px;
+  line-height: 1.6;
+  margin-bottom: 10px;
+}
+
+.review-rubric-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 8px 0 10px;
+}
+
+.review-step-box {
+  background: #ffffff;
+  border: 1.5px solid #93c5fd;
+  border-radius: 14px;
+  padding: 14px 16px;
+  margin-top: 10px;
+}
+
+.review-step-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
+.review-step-dot {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid #cbd5e1;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.review-step-dot.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #ffffff;
+}
+
+.review-step-dot.visited {
+  background: #dbeafe;
+  border-color: #60a5fa;
+  color: #1d4ed8;
+}
+
+.review-step-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #1e3a8a;
+  margin-bottom: 6px;
+}
+
+.review-step-content {
+  font-size: 14.5px;
+  line-height: 1.7;
+  white-space: pre-wrap;
+  color: var(--text);
+}
+
+.review-analogy-box {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #fffbeb;
+  border: 1px solid #fcd34d;
+  font-size: 13.5px;
+  color: #92400e;
+  line-height: 1.6;
+}
+
+.review-step-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.comprehension-panel {
+  margin-top: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+}
+
+.comprehension-panel.locked {
+  opacity: 0.72;
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+}
+
+.comprehension-scale-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin: 10px 0 8px;
+}
+
+.comp-rate-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 8px 4px;
+  border-radius: 12px;
+  border: 2px solid #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform .12s, border-color .15s, background .15s, color .15s;
+}
+
+.comp-rate-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  border-color: var(--primary);
+}
+
+.comp-rate-btn.active {
+  border-color: var(--primary);
+  background: #dbeafe;
+  color: #1e40af;
+}
+
+.comp-rate-btn .comp-num {
+  font-size: 16px;
+  font-weight: 800;
+}
+
+.comp-rate-btn .comp-tag {
+  font-size: 11px;
+}
+
+.review-wrong-card {
+  border: 1.5px solid #fed7aa;
+  background: #fff7ed;
+  border-radius: 16px;
+  padding: 16px 18px;
+  margin-bottom: 14px;
+}
+
+.review-wrong-card.passed {
+  border-color: #86efac;
+  background: #f0fdf4;
+}
+
+.review-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
 }

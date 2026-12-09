@@ -120,6 +120,30 @@ def parse_options(opt_text: str):
     return options
 
 
+def clean_glued_stem(stem: str) -> str:
+    """Strip leaked previous-question answers/explanations glued before the real question."""
+    if not stem:
+        return stem
+    leaked_prefix_re = re.compile(
+        r"(此病句为|故答案为|本题主要考查|本题主要是对|本题考查|找主干，看搭配是否恰当|篱笆；蝴蝶的一种|因此，上面图一|这道题考查)"
+    )
+    if not leaked_prefix_re.search(stem[:400]):
+        return stem
+    # Look for a clean new question boundary after the leaked prefix
+    boundary_patterns = [
+        re.compile(r"\n(判断下列说法是否正确[^\n]*)"),
+        re.compile(r"\n(\d{2,3}\s*[．\.]\s*(?:按要求|填空题|读|看|选择|判断|填空|修改|根据|照样子|用|把|将|下列|下面|白居易))"),
+    ]
+    for pat in boundary_patterns:
+        m = pat.search(stem)
+        if m:
+            candidate = stem[m.start(1):].strip()
+            # Only accept if the remaining stem has real content and no leaked explanation marker
+            if len(candidate) >= 15 and not re.search(r"(本题主要考查|本题主要是对|本题考查|故答案为|这道题考查)", candidate):
+                return candidate
+    return stem
+
+
 def parse_objective_answer(ans_text: str):
     """Extract machine_key, full_answer, normalization, and accepted_variants."""
     machine_key = ""
@@ -620,6 +644,10 @@ def parse_bank_file(md_path: Path, source_tag: str, docx_index: dict = None):
                 loaded = yaml.safe_load(m_byaml.group(1))
                 llm_bundle = loaded.get("llm_grading_bundle", loaded) if isinstance(loaded, dict) else None
 
+        stem = clean_glued_stem(stem)
+        if isinstance(llm_bundle, dict) and llm_bundle.get("stem"):
+            llm_bundle["stem"] = clean_glued_stem(str(llm_bundle["stem"]))
+
         q = {
             "question_id": str(meta.get("question_id") or session_id),
             "legacy_id": meta.get("legacy_id"),
@@ -784,7 +812,7 @@ def audit_question_quality(q: dict):
         reasons.append("placeholder_no_img")
 
     # 2. Explanation / answer leaked into stem
-    if re.search(r"(本题主要考查|本题考查|故答案为|因此，.*的做法是|参考答案|【解析】|【详解】)", stem):
+    if re.search(r"(本题主要考查|本题主要是对|本题考查|故答案为|因此，.*的做法是|参考答案|【解析】|【详解】|找主干，看搭配是否恰当)", stem):
         reasons.append("explanation_leaked_as_stem")
 
     # 3. Still missing composition topic
@@ -884,6 +912,42 @@ def audit_question_quality(q: dict):
     return reasons
 
 
+UNORDERED_MATCHING_GROUPS = {
+    "P06-G4U-CN-0328": {"unordered_groups": [["1", "2"], ["3", "4"], ["5", "6", "7", "8"], ["9", "10", "11", "12"], ["13", "14", "15", "16"]]},
+    "P04-G4U-CN-0060": {"unordered_groups": [["2", "3", "4"]]},
+    "P08-G4U-CN-0050": {"unordered_groups": [["1", "2"]]},
+    "P04-G4U-CN-0074": {"unordered_groups": [["5", "6"]]},
+    "P03-G4U-CN-0210": {"unordered_groups": [["1", "2"], ["3", "4"], ["5", "6"]]},
+    "P04-G4U-CN-0072": {"unordered_groups": [["1", "2", "3"], ["4", "5", "6", "7"]]},
+    "P03-G4U-CN-0211": {"unordered_groups": [["1", "2", "3"]]},
+    "P02-G4U-CN-0268": {"unordered_groups": [["5", "6", "7"]]},
+    "P02-G4U-CN-0281": {"unordered_groups": [["6", "7"]]},
+    "P04-G4U-CN-0067": {"unordered_groups": [["3", "4"], ["5", "6"]]},
+    "P06-G4U-CN-0271": {"unordered_groups": [["1", "2"]]},
+    "P04-G4U-CN-0070": {"unordered_groups": [["4", "5", "6"]]},
+    "P06-G4U-CN-0276": {"unordered_pair_groups": [[["1", "2"], ["3", "4"], ["5", "6"]], [["7", "8"], ["9", "10"], ["11", "12"]]]},
+    "P09-G4U-MA-0192": {"unordered_groups": [["1", "2"]]},
+    "P09-G4U-MA-0143": {"unordered_groups": [["1", "2"]]},
+    "P07-G6X-CN-0082": {"unordered_groups": [["1", "2"], ["3", "4"]]},
+    "P07-G6X-CN-0045": {"unordered_groups": [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], ["10", "11", "12"]]},
+    "P07-G6X-CN-0063": {"unordered_groups": [["1", "2", "3"], ["4", "5", "6"], ["7", "8", "9"], ["10", "11", "12"], ["13", "14", "15", "16"]]},
+    "P07-G6X-CN-0127": {"unordered_groups": [["11", "12"]]},
+    "P07-G6X-CN-0005": {"unordered_groups": [["1", "2"], ["3", "4"], ["5", "6"]]},
+    "P07-G6X-CN-0047": {"unordered_groups": [["1", "2", "3"], ["4", "5"], ["6", "7"]]},
+}
+
+
+def apply_unordered_groups(q):
+    cfg = UNORDERED_MATCHING_GROUPS.get(q.get("question_id"))
+    if not cfg:
+        return
+    ans = q.setdefault("answer", {})
+    if "unordered_groups" in cfg:
+        ans["unordered_groups"] = cfg["unordered_groups"]
+    if "unordered_pair_groups" in cfg:
+        ans["unordered_pair_groups"] = cfg["unordered_pair_groups"]
+
+
 def main():
     BANKS_DIR.mkdir(parents=True, exist_ok=True)
     EXPORTS_DIR.mkdir(parents=True, exist_ok=True)
@@ -922,6 +986,7 @@ def main():
                 "stem": (q.get("stem") or "")[:240],
             })
             continue
+        apply_unordered_groups(q)
         all_items.append(q)
 
     (EXPORTS_DIR / "excluded_broken_stems.json").write_text(

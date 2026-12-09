@@ -20,8 +20,15 @@
 | `total_score` | Gemini 批改回写 | 总分（`0–100`） |
 | `rubric_scores` | Gemini 批改回写 | JSON 字符串，如 `{"要点完整度":38,"表达清晰度":28,"规范与书写":26}` |
 | `comment` | Gemini 批改回写 | 面向四年级学生的简明批改评语 |
+| `step_by_step_explanation` | Gemini 批改回写 | JSON 数组字符串，供游戏后弹窗一步步展示讲解 `[{"step":1,"title":"...","content":"...","analogy":"..."}]` |
+| `explanation_detail_level` | Gemini 批改回写 | 自适应详细度判定（`ultra_detailed` / `detailed` / `standard` / `concise`） |
+| `needs_more_detail` | Gemini 批改回写 | 布尔值：根据同类题 1–5 分量表判断是否需要更详细讲解 |
+| `needs_new_analogy` | Gemini 批改回写 | 布尔值：根据同类题 1–5 分量表判断是否需要更换生活比喻形式讲解 |
+| `analogy_theme` | Gemini 批改回写 | 本次使用的生活比喻主题关键词（供下次同类题避免重复旧比喻） |
 | `confidence` | Gemini 批改回写 | 置信度（`0.00–1.00`，低于 `0.70` 标记人工复核） |
 | `graded_at` | Gemini 批改回写 | ISO 8601 批改时间 |
+
+> 注：前端提交主观题（`action: "question_attempt"`, `status: "PENDING"`）时，会在 `score` 批次 JSON 内自动打包 `grading_rubric_pack`、`similar_comprehension_scale`（同类/相似/相近题 1–5 分听懂量表）与 `adaptive_explanation_prompt`；学生在游戏后弹窗看完一步步讲解并打 1–5 分封存时，会以 `action: "subjective_comprehension_archive"` 事件 POST 到 Google Form。
 
 ---
 

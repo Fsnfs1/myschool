@@ -273,12 +273,18 @@
       await DB.savePendingSubjective({
         attempt_uid: attemptRecord.attempt_uid,
         question_id: q.question_id,
+        subject: q.subject || '',
+        variant_group: q.variant_group || '',
+        knowledge_points: Array.isArray(q.knowledge_points) ? q.knowledge_points.slice() : [primaryKp],
         stem: q.stem,
         primary_kp: primaryKp,
+        reference_answer:
+          (q.llm_grading_bundle && q.llm_grading_bundle.reference_answer) || q.explanation || '',
         answer_text: attemptRecord.answer_text,
         structured_answers: attemptRecord.structured_answers,
         drive_file_id: attemptRecord.drive_file_id,
         status: 'PENDING',
+        archived: false,
         ts: attemptRecord.ts,
       });
     }

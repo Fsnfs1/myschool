@@ -195,9 +195,10 @@
         'ba5b0568d6150391766590c1d05a30857367a62cb07643b541787eedd6f97dbd',
       ],
       passkeyRecordWindow: {
-        startIso: '2026-12-09T16:00:00+08:00',
-        endIso: '2026-12-09T17:00:00+08:00',
+        startIso: '2026-12-09T22:00:00+08:00',
+        endIso: '2026-12-09T23:00:00+08:00',
       },
+      passkeyFetchTimeoutMs: 45000,
       banksManifestUrl: 'banks/manifest.json',
       gamesCatalogUrl: 'games/catalog.json',
       defaultRoundSize: 10,

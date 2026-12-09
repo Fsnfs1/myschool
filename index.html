@@ -7,7 +7,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css" />
-  <link rel="stylesheet" href="styles/app.css?v=20261209j" />
+  <link rel="stylesheet" href="styles/app.css?v=20261209r" />
 </head>
 <body>
   <!-- Single-Input Passkey Gate -->
@@ -30,12 +30,13 @@
       <div class="brand">
         <span>🎯</span>
         <span>自适应学习系统</span>
-        <span class="pill" id="user-badge">USER01</span>
+        <span class="pill" id="user-badge" style="cursor:pointer;" title="点击退出当前账号">USER01</span>
       </div>
       <div class="status-pills">
         <span class="pill online" id="net-pill">🟢 在线同步</span>
         <span class="pill" id="outbox-pill">待同步 0 笔</span>
         <span class="pill" id="gas-write-pill">GAS 写入: 0 次</span>
+        <button type="button" class="btn-secondary btn-sm" id="logout-btn">切换用户</button>
         <button type="button" class="btn-secondary btn-sm" id="toggle-diag-btn">诊断 / 调试</button>
       </div>
     </header>
@@ -238,6 +239,7 @@
             <input type="checkbox" id="diag-mock-toggle" /> Mock 通道模式（不污染线上 Sheet）
           </label>
           <button type="button" class="btn-secondary btn-sm" id="diag-sim-done-btn">模拟 Sheet 回写 DONE 主观题成绩</button>
+          <button type="button" class="btn-secondary btn-sm" id="diag-open-review-btn">预览赛后巩固与主观题讲解弹窗</button>
           <button type="button" class="btn-secondary btn-sm" id="diag-reset-btn">清空本地测试档案</button>
         </div>
         <div id="diag-log" style="margin-top:10px;font-size:12px;color:#93c5fd;"></div>
@@ -300,6 +302,7 @@
         </div>
 
         <div id="game-unlock-area">
+          <div id="favorite-games-section" class="favorite-reward-box hidden"></div>
           <h3 id="game-picker-title">🎁 奖励时刻：从下面挑选 1 款小游戏放松一下吧！</h3>
           <div style="margin:12px 0;">
             <button type="button" class="btn-success" id="random-pick-game-btn">🎲 帮我随机选一个直接开玩！</button>
@@ -324,7 +327,79 @@
       </div>
     </div>
     <iframe id="game-iframe" class="fs-game-iframe" title="全屏小游戏" allowfullscreen></iframe>
+
+    <!-- Post-Game 1-5 Star Rating Survey Modal -->
+    <div id="game-favorite-modal" class="game-fav-modal-backdrop hidden">
+      <div class="game-fav-modal-card">
+        <div id="game-fav-modal-icon" style="font-size:40px;line-height:1;">⭐</div>
+        <h3 id="game-fav-modal-title" style="margin:10px 0 6px;font-size:20px;">喜欢这款游戏吗？</h3>
+        <p id="game-fav-modal-desc" style="margin:0;font-size:14px;color:var(--muted);line-height:1.5;"></p>
+        <div id="game-rating-stars" class="game-rating-stars" role="radiogroup" aria-label="游戏满意度评分（1至5分）">
+          <button type="button" class="star-rating-btn" data-rating="1" aria-label="1分">
+            <span class="star-glyph">★</span>
+            <span class="star-num">1分</span>
+          </button>
+          <button type="button" class="star-rating-btn" data-rating="2" aria-label="2分">
+            <span class="star-glyph">★</span>
+            <span class="star-num">2分</span>
+          </button>
+          <button type="button" class="star-rating-btn" data-rating="3" aria-label="3分">
+            <span class="star-glyph">★</span>
+            <span class="star-num">3分</span>
+          </button>
+          <button type="button" class="star-rating-btn" data-rating="4" aria-label="4分">
+            <span class="star-glyph">★</span>
+            <span class="star-num">4分</span>
+          </button>
+          <button type="button" class="star-rating-btn" data-rating="5" aria-label="5分">
+            <span class="star-glyph">★</span>
+            <span class="star-num">5分</span>
+          </button>
+        </div>
+        <div id="game-rating-label" class="game-rating-label">请点击上方星星打分（打 5 分自动加入「我的最爱的游戏」！）</div>
+        <div class="game-fav-modal-actions">
+          <button type="button" class="btn-primary" id="game-rating-submit-btn" disabled>提交评分并开启下一轮刷题 →</button>
+          <button type="button" class="btn-secondary btn-sm" id="game-fav-skip-btn" style="color:var(--muted);">暂不评分，直接下一轮 →</button>
+        </div>
+      </div>
+    </div>
   </section>
+
+  <!-- POST-GAME CONSOLIDATION & SUBJECTIVE STEP-BY-STEP FEEDBACK MODAL -->
+  <div id="post-game-review-modal" class="review-modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="review-modal-title">
+    <div class="review-modal-card">
+      <div class="review-modal-header">
+        <div>
+          <h2 id="review-modal-title" style="margin:0;font-size:20px;">🎓 赛后巩固与 AI 主观题批改讲解</h2>
+          <p id="review-modal-subtitle" style="margin:4px 0 0;font-size:13.5px;color:var(--muted);"></p>
+        </div>
+        <span class="pill" id="review-modal-progress-pill">待巩固</span>
+      </div>
+
+      <!-- Part A: Subjective AI Grading Step-by-Step Walkthrough & 1-5 Comprehension Archive -->
+      <div id="review-subjective-section" class="review-section hidden">
+        <div class="review-section-title">
+          <span>✍️ AI 主观题批改反馈 · 一步步讲解</span>
+          <span class="pill" id="review-subj-counter">0 / 0 已封存</span>
+        </div>
+        <div id="review-subjective-list"></div>
+      </div>
+
+      <!-- Part B: High-Frequency Wrong Questions Redo Consolidation -->
+      <div id="review-wrong-section" class="review-section hidden">
+        <div class="review-section-title">
+          <span>🔥 高频错题重做巩固</span>
+          <span class="pill" id="review-wrong-counter">0 / 0 已巩固</span>
+        </div>
+        <div id="review-wrong-list"></div>
+      </div>
+
+      <div class="review-modal-footer">
+        <div id="review-footer-hint" style="font-size:13px;color:var(--muted);"></div>
+        <button type="button" class="btn-primary" id="post-game-review-continue-btn">开启下一轮刷题 →</button>
+      </div>
+    </div>
+  </div>
 
   <!-- Third-party pure-frontend libraries (CDN) -->
   <script src="https://cdn.jsdelivr.net/npm/dexie@4.0.8/dist/dexie.min.js"></script>
@@ -336,7 +411,7 @@
   <script src="https://cdn.jsdelivr.net/npm/ts-fsrs@4.4.0/dist/index.umd.js"></script>
 
   <!-- Reused mathplatform core -->
-  <script src="core/config.js?v=20261209j"></script>
+  <script src="core/config.js?v=20261209s"></script>
   <script src="core/crypto.js?v=20261209j"></script>
   <script src="core/registry.js?v=20261209j"></script>
   <script src="core/storage.js?v=20261209j"></script>
@@ -347,14 +422,15 @@
   <script src="core/engine.js?v=20261209j"></script>
 
   <!-- Adaptive system modules & plugins -->
-  <script src="core/db.js?v=20261209j"></script>
+  <script src="core/db.js?v=20261209s"></script>
   <script src="core/bank-loader.js?v=20261209j"></script>
-  <script src="plugins/auth-gate.js?v=20261209j"></script>
+  <script src="plugins/auth-gate.js?v=20261209s"></script>
   <script src="plugins/question-types.js?v=20261209j"></script>
-  <script src="plugins/evaluator.js?v=20261209j"></script>
+  <script src="plugins/subjective-feedback.js?v=20261209r"></script>
+  <script src="plugins/evaluator.js?v=20261209r"></script>
   <script src="plugins/recommender.js?v=20261209j"></script>
-  <script src="plugins/dashboard.js?v=20261209j"></script>
-  <script src="plugins/games-hub.js?v=20261209j"></script>
-  <script src="app.js?v=20261209n"></script>
+  <script src="plugins/dashboard.js?v=20261209r"></script>
+  <script src="plugins/games-hub.js?v=20261209s"></script>
+  <script src="app.js?v=20261209s"></script>
 </body>
 </html>

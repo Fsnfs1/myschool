@@ -36,6 +36,15 @@
     finishingGame: false,
     gameAutoFinishTimer: null,
     lastGameSessionId: null,
+    lastFavoriteGate: null,
+    favoritePromptOpen: false,
+    pendingGameRating: 0,
+    reviewModalOpen: false,
+    reviewModalOnComplete: null,
+    reviewPendingSubjCount: 0,
+    reviewTotalSubjCount: 0,
+    reviewPassedWrongCount: 0,
+    reviewTotalWrongCount: 0,
     mockMode: new URLSearchParams(window.location.search).get('mock') === '1',
     simulatedOffline: false,
     cloudStatus: 'checking', // 'online' | 'unreachable' | 'offline' | 'checking'
@@ -81,6 +90,7 @@
         roundAttempts: appState.roundAttempts || [],
         rushedGuessIds: (appState.rushedGuessQueue || []).map(function (q) { return q.question_id; }),
         currentRoundSummary: appState.currentRoundSummary || null,
+        lastFavoriteGate: appState.lastFavoriteGate || null,
         activeGame: appState.activeGame ? {
           id: appState.activeGame.id,
           title: appState.activeGame.title,
@@ -161,6 +171,7 @@
       appState.roundAttempts = Array.isArray(cp.roundAttempts) ? cp.roundAttempts : [];
       appState.rushedGuessQueue = (cp.rushedGuessIds || []).map(function (id) { return byId[id]; }).filter(Boolean);
       appState.currentRoundSummary = cp.currentRoundSummary || null;
+      appState.lastFavoriteGate = cp.lastFavoriteGate || null;
 
       if (cp.stage === 'reward' || cp.currentIndex >= restoredQs.length) {
         if (appState.currentRoundSummary) {
@@ -288,10 +299,15 @@
     if (window.AdaptiveDB) {
       window.AdaptiveDB.getPendingOutbox().then(function (list) {
         const quizPending = list.filter(function (e) {
-          return e.action === 'question_attempt' || e.action === 'round_complete';
+          return (
+            e.action === 'question_attempt' ||
+            e.action === 'round_complete' ||
+            e.action === 'subjective_comprehension_archive' ||
+            e.action === 'wrong_question_consolidation'
+          );
         }).length;
         const gamePending = list.filter(function (e) {
-          return e.action === 'game_session' || e.action === 'game_to_next_round';
+          return e.action === 'game_session' || e.action === 'game_to_next_round' || e.action === 'game_rating';
         }).length;
         const totalPending = list.length;
 
@@ -536,11 +552,18 @@
     appState.roundAttempts.push(evalOut.attempt);
     await window.AdaptiveRecommender.recordFsrsOutcome(q, gradeResult.score, evalOut.quadrant.quadrant);
 
-    await enqueueChannel1Event('question_attempt', {
+    let subjectivePkg = null;
+    if (gradeResult.status === 'PENDING' && window.SubjectiveFeedback) {
+      const allSubjRecords = await window.AdaptiveDB.getSubjectiveRecords();
+      subjectivePkg = window.SubjectiveFeedback.buildSubjectiveSubmissionPackage(q, allSubjRecords);
+    }
+
+    const attemptPayload = {
       attempt_uid: evalOut.attempt.attempt_uid,
       question_id: q.question_id,
       std_type: q.std_type,
       primary_kp: evalOut.attempt.primary_kp,
+      variant_group: q.variant_group || undefined,
       status: gradeResult.status,
       score: gradeResult.score,
       isCorrect: gradeResult.isCorrect,
@@ -554,7 +577,15 @@
       drive_file_id: evalOut.attempt.drive_file_id,
       answer_text: evalOut.attempt.answer_text,
       structured_answers: evalOut.attempt.structured_answers || undefined,
-    });
+    };
+
+    if (subjectivePkg) {
+      attemptPayload.grading_rubric_pack = subjectivePkg.grading_rubric_pack;
+      attemptPayload.similar_comprehension_scale = subjectivePkg.similar_comprehension_scale;
+      attemptPayload.adaptive_explanation_prompt = subjectivePkg.adaptive_explanation_prompt;
+    }
+
+    await enqueueChannel1Event('question_attempt', attemptPayload);
 
     if (evalOut.quadrant.isRushedGuess) {
       appState.rushedGuessQueue.push(q);
@@ -581,9 +612,16 @@
     if (gradeResult.status === 'PENDING') {
       fb.classList.add('pending');
       const hlHtml = renderHighlightFeedbackHtml(gradeResult.highlightResult);
+      const scaleInfo = subjectivePkg && subjectivePkg.similar_comprehension_scale;
+      const scaleHint = scaleInfo && scaleInfo.matched_count > 0
+        ? '<div style="margin-top:6px;font-size:12.5px;color:#1d4ed8;">📊 已同步打包评分规则与同类题听懂量表（近 ' +
+          scaleInfo.matched_count + ' 题均分 ' + scaleInfo.avg_rating + '/5），AI 老师将按需调整讲解详细度' +
+          (scaleInfo.needs_new_analogy ? '并更换新的生活比喻' : '') + '。</div>'
+        : '<div style="margin-top:6px;font-size:12.5px;color:#1d4ed8;">📦 已同步打包评分规则与自适应讲解 Prompt，批改完成后将在游戏结束弹窗中一步步展示讲解。</div>';
       fb.innerHTML =
         (hlHtml ? '<div style="margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed #cbd5e1;"><strong>⚡ 划线部分已当场机判：</strong>' + hlHtml + '</div>' : '') +
-        '<strong>⏳ 已提交（文字部分由 AI 老师异步批改）</strong><br>状态已记为 <code>PENDING</code>，已按题号/空号分项记录，将在本轮小游戏后自动同步批改得分。';
+        '<strong>⏳ 已提交（文字部分由 AI 老师异步批改）</strong><br>状态已记为 <code>PENDING</code>，已按题号/空号分项记录，将在本轮小游戏后自动同步并弹出一步步讲解。' +
+        scaleHint;
     } else if (evalOut.quadrant.isRushedGuess) {
       fb.classList.add('guess');
       fb.innerHTML =
@@ -636,6 +674,15 @@
     document.getElementById('round-summary-text').textContent =
       '本轮完成 ' + summary.total_questions + ' 题 · 答题得分 ' + summary.quiz_score + ' 分 · 正确率 ' + summary.accuracy +
       '% · 耐心指数 ' + summary.patience_score + ' 分 · 下轮动态适配为 ' + summary.recommended_next_size + ' 题（' + summary.round_size_reason + '）';
+
+    const recentRounds = await window.AdaptiveDB.getRounds(10);
+    const favGate = window.AdaptiveGamesHub.evaluateFavoriteGate(
+      appState.session ? appState.session.sid : 'USER01',
+      summary,
+      appState.rushedGuessQueue.length,
+      recentRounds
+    );
+    appState.lastFavoriteGate = favGate;
 
     renderRushedGuessGate();
     await renderRewardGamePicker();
@@ -744,6 +791,93 @@
       titleEl.textContent = '🎁 奖励时刻：' + (choiceCount === 2 ? '二选一' : '三选一') + '（或点随机选一），点击立即全屏开玩！';
     }
 
+    // Render extra row: "我的最爱的游戏" (5-star games with dynamic unlock threshold)
+    const favSection = document.getElementById('favorite-games-section');
+    if (favSection && window.AdaptiveGamesHub && typeof window.AdaptiveGamesHub.getFavoriteState === 'function') {
+      const sid = appState.session ? appState.session.sid : 'USER01';
+      const favState = window.AdaptiveGamesHub.getFavoriteState(sid);
+      const favGames = (favState.favorites || [])
+        .map(function (id) {
+          return appState.gamesCatalog.find(function (g) { return g.id === id; });
+        })
+        .filter(Boolean);
+
+      const gate = appState.lastFavoriteGate || {
+        unlocked: false,
+        currentThreshold: {
+          minAccuracy: favState.threshold.minAccuracy,
+          minPatience: favState.threshold.minPatience,
+        },
+        nextThreshold: favState.threshold,
+        actual: appState.currentRoundSummary ? {
+          accuracy: appState.currentRoundSummary.accuracy,
+          patience: appState.currentRoundSummary.patience_score,
+          rushed: appState.rushedGuessQueue.length,
+        } : null,
+        reason: '本轮需达到动态门槛（正确率 ≥ ' + favState.threshold.minAccuracy + '%、耐心 ≥ ' + favState.threshold.minPatience + ' 且无赶场瞎猜）即可进入「我的最爱的游戏」',
+      };
+
+      const isUnlocked = Boolean(gate.unlocked);
+      const curTh = gate.currentThreshold || favState.threshold;
+      const nextTh = gate.nextThreshold || favState.threshold;
+      const dirIcon = nextTh.direction === 'up' ? '📈' : (nextTh.direction === 'down' ? '📉' : '⚖️');
+
+      favSection.classList.remove('hidden', 'locked');
+      if (!isUnlocked || favGames.length === 0) {
+        favSection.classList.add('locked');
+      }
+      favSection.innerHTML = '';
+
+      const hdr = document.createElement('div');
+      hdr.innerHTML =
+        '<div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;">' +
+          '<strong style="font-size:16px;color:' + (isUnlocked ? '#b45309' : 'var(--text)') + ';">⭐ 我的最爱的游戏（5 星收藏 · 共 ' + favGames.length + ' 款）</strong>' +
+          (isUnlocked
+            ? '<span class="pill" style="background:#fef08a;color:#854d0e;border-color:#f59e0b;font-weight:700;">🔓 已达动态门槛 · 本轮已解锁</span>'
+            : '<span class="pill" style="background:#e2e8f0;color:#475569;border-color:#cbd5e1;font-weight:700;">🔒 未达动态门槛 · 暂不可进入</span>') +
+        '</div>' +
+        '<div class="favorite-threshold-bar">' +
+          '<div><strong>' + escapeHtml(gate.reason) + '</strong></div>' +
+          '<div style="margin-top:3px;">🎯 本轮动态门槛：正确率 ≥ <strong>' + curTh.minAccuracy + '%</strong> · 耐心 ≥ <strong>' + curTh.minPatience + '</strong> · 无赶场瞎猜' +
+            (gate.actual ? ' ｜ 本轮实测：正确率 <strong>' + gate.actual.accuracy + '%</strong> · 耐心 <strong>' + gate.actual.patience + '</strong>' : '') +
+          '</div>' +
+          '<div style="margin-top:3px;">' + dirIcon + ' 动态调整：' + escapeHtml(nextTh.lastAdjustment || ('下轮门槛：正确率 ≥ ' + nextTh.minAccuracy + '%、耐心 ≥ ' + nextTh.minPatience)) + '</div>' +
+        '</div>';
+      favSection.appendChild(hdr);
+
+      if (favGames.length > 0) {
+        const favGrid = document.createElement('div');
+        favGrid.id = 'favorite-games-grid';
+        favGrid.className = 'reward-picker-grid';
+        favGrid.style.margin = '12px 0 4px';
+        favGames.forEach(function (g) {
+          const card = document.createElement('div');
+          card.className = 'reward-game-card favorite-card' + (isUnlocked ? '' : ' locked-card');
+          card.innerHTML =
+            '<div>' +
+              '<div style="font-size:12px;color:' + (isUnlocked ? '#d97706' : '#64748b') + ';font-weight:700;">⭐⭐⭐⭐⭐ 5星最爱 · ' + escapeHtml(g.subject) + '</div>' +
+              '<h4 style="margin:6px 0;font-size:18px;">🎮 ' + escapeHtml(g.title) + '</h4>' +
+              '<div style="font-size:12.5px;color:var(--muted);">标签：' + escapeHtml((g.tags || []).join(' / ')) + '</div>' +
+            '</div>' +
+            (isUnlocked
+              ? '<button type="button" class="btn-primary" style="width:100%;background:#d97706;border-color:#d97706;">⭐ 进入我的最爱开玩</button>'
+              : '<button type="button" class="btn-secondary" style="width:100%;" disabled>🔒 达到动态门槛后可进入</button>');
+          if (isUnlocked) {
+            card.querySelector('button').addEventListener('click', function () {
+              launchMiniGameFullscreen(g);
+            });
+          }
+          favGrid.appendChild(card);
+        });
+        favSection.appendChild(favGrid);
+      } else {
+        const emptyHint = document.createElement('div');
+        emptyHint.style.cssText = 'margin-top:10px;font-size:13px;color:var(--muted);';
+        emptyHint.textContent = '💡 还没有 5 星收藏游戏哦！游玩下方推荐游戏结束后，在评分弹窗打出 ⭐⭐⭐⭐⭐（5分），就会出现在「我的最爱的游戏」这一列！';
+        favSection.appendChild(emptyHint);
+      }
+    }
+
     const grid = document.getElementById('recommended-games-grid');
     if (!grid) return;
     grid.innerHTML = '';
@@ -774,6 +908,9 @@
     appState.activeGameScore = Number(o.resumeScore) || 0;
     appState.gameStartTs = Number(o.resumeStartTs) || Date.now();
     appState.gameFinalized = false;
+    appState.favoritePromptOpen = false;
+    const favModal = document.getElementById('game-favorite-modal');
+    if (favModal) favModal.classList.add('hidden');
 
     showOnlyScreen('fullscreen-game-overlay');
     document.getElementById('active-game-title').textContent = '🎮 ' + g.title;
@@ -782,7 +919,7 @@
     document.getElementById('active-game-timer-pill').textContent = '游玩 ' + initSec + 's';
     const finBtn = document.getElementById('finish-game-next-btn');
     if (finBtn) finBtn.textContent = '结束游戏 · 同步得分并开启下一轮刷题 →';
-    document.getElementById('game-iframe').src = g.path + '?v=20261209m';
+    document.getElementById('game-iframe').src = g.path + '?v=20261209p';
 
     saveCheckpoint('game');
     tryEnterFullscreen();
@@ -828,9 +965,525 @@
     return gameSession;
   }
 
-  async function finishMiniGameAndPrepareNext() {
+  const RATING_LABELS = {
+    1: '1分 · 不太喜欢，下次多推荐其他类型',
+    2: '2分 · 一般般，还可以再改进',
+    3: '3分 · 还不错，偶尔玩玩挺有趣',
+    4: '4分 · 很喜欢，下次还会想玩！',
+    5: '5分 · 超喜欢！将加入「我的最爱的游戏」⭐',
+  };
+
+  function updateRatingModalSelection(stars) {
+    const val = Math.max(0, Math.min(5, Number(stars) || 0));
+    appState.pendingGameRating = val;
+    document.querySelectorAll('#game-rating-stars .star-rating-btn').forEach(function (btn) {
+      const r = Number(btn.getAttribute('data-rating')) || 0;
+      btn.classList.toggle('active', r <= val && val > 0);
+      btn.setAttribute('aria-checked', r === val ? 'true' : 'false');
+    });
+    const labelEl = document.getElementById('game-rating-label');
+    if (labelEl) {
+      labelEl.textContent = val > 0
+        ? RATING_LABELS[val]
+        : '请点击上方星星打分（打 5 分自动加入「我的最爱的游戏」！）';
+    }
+    const submitBtn = document.getElementById('game-rating-submit-btn');
+    if (submitBtn) {
+      submitBtn.disabled = val <= 0;
+      submitBtn.textContent = val === 5
+        ? '⭐ 提交 5 星并加入「我的最爱」→ 下一轮刷题'
+        : (val > 0 ? '提交 ' + val + ' 分并开启下一轮刷题 →' : '请先选择 1~5 分评价');
+    }
+  }
+
+  async function openPostGameFavoritePrompt() {
+    if (appState.favoritePromptOpen || appState.finishingGame) return;
+    if (appState.gameAutoFinishTimer) {
+      clearTimeout(appState.gameAutoFinishTimer);
+      appState.gameAutoFinishTimer = null;
+    }
+    const saved = await persistActiveGameSessionOnce();
+    const g = appState.activeGame;
+    const modal = document.getElementById('game-favorite-modal');
+    if (!g || !modal || !window.AdaptiveGamesHub) {
+      await proceedFromGameToNextRound();
+      return;
+    }
+
+    appState.favoritePromptOpen = true;
+    const sid = appState.session ? appState.session.sid : 'USER01';
+    const prevRating = window.AdaptiveGamesHub.getGameRating(sid, g.id);
+    const scoreVal = saved ? saved.score : (appState.activeGameScore || 0);
+
+    const iconEl = document.getElementById('game-fav-modal-icon');
+    const titleEl = document.getElementById('game-fav-modal-title');
+    const descEl = document.getElementById('game-fav-modal-desc');
+
+    if (iconEl) iconEl.textContent = '🎮';
+    if (titleEl) titleEl.textContent = '你喜欢《' + g.title + '》吗？';
+    if (descEl) {
+      const prevHint = prevRating && prevRating.score
+        ? '（上次评分：' + prevRating.score + ' 分）'
+        : '';
+      descEl.textContent = '本局得分 ' + scoreVal + ' 分' + prevHint + '！请给这款游戏打 1~5 分，打 5 星的游戏会自动出现在「我的最爱的游戏」橱窗列哦！';
+    }
+
+    updateRatingModalSelection(0);
+    modal.classList.remove('hidden');
+  }
+
+  function updateReviewModalFooter() {
+    const subjCounter = document.getElementById('review-subj-counter');
+    if (subjCounter) {
+      const doneCnt = Math.max(0, appState.reviewTotalSubjCount - appState.reviewPendingSubjCount);
+      subjCounter.textContent = doneCnt + ' / ' + appState.reviewTotalSubjCount + ' 已封存';
+    }
+    const wrongCounter = document.getElementById('review-wrong-counter');
+    if (wrongCounter) {
+      wrongCounter.textContent = appState.reviewPassedWrongCount + ' / ' + appState.reviewTotalWrongCount + ' 已巩固';
+    }
+    const progPill = document.getElementById('review-modal-progress-pill');
+    if (progPill) {
+      if (appState.reviewPendingSubjCount > 0) {
+        progPill.textContent = '待封存主观题 ' + appState.reviewPendingSubjCount + ' 题';
+      } else if (appState.reviewTotalWrongCount > appState.reviewPassedWrongCount) {
+        progPill.textContent = '高频错题待重做 ' + (appState.reviewTotalWrongCount - appState.reviewPassedWrongCount) + ' 题';
+      } else {
+        progPill.textContent = '✓ 全部巩固完成';
+      }
+    }
+
+    const hintEl = document.getElementById('review-footer-hint');
+    const contBtn = document.getElementById('post-game-review-continue-btn');
+    if (contBtn) {
+      if (appState.reviewPendingSubjCount > 0) {
+        contBtn.disabled = true;
+        contBtn.textContent = '请先看完主观题讲解并打分封存（剩余 ' + appState.reviewPendingSubjCount + ' 题）';
+        if (hintEl) hintEl.textContent = '💡 看完每道主观题的一步步讲解后，给「听明白了吗」打 1~5 分并封存同步即可继续。';
+      } else {
+        contBtn.disabled = false;
+        contBtn.textContent = appState.reviewModalContinueLabel || '✅ 巩固完成，开启下一轮刷题 →';
+        if (hintEl) {
+          hintEl.textContent = appState.reviewTotalWrongCount > appState.reviewPassedWrongCount
+            ? '🔥 建议先把上面的高频错题重做通过再进入下一轮（也可以直接继续）。'
+            : '🎉 太棒了！所有批改反馈与错题均已巩固，准备迎接下一轮挑战吧！';
+        }
+      }
+    }
+  }
+
+  function renderSubjectiveReviewCard(rec, index, total) {
+    const SF = window.SubjectiveFeedback;
+    const steps = SF ? SF.normalizeStepByStepExplanation(rec) : [];
+    const card = document.createElement('div');
+    card.className = 'review-subj-card';
+    card.setAttribute('data-attempt-uid', rec.attempt_uid || '');
+
+    const scoreVal = Number(rec.score);
+    const scoreCls = scoreVal >= 85 ? 'high' : (scoreVal < 60 ? 'low' : '');
+    const detailLabel = (SF && SF.DETAIL_LEVEL_LABELS && SF.DETAIL_LEVEL_LABELS[rec.explanation_detail_level]) || '';
+    const analogyBadge = rec.analogy_theme
+      ? '<span class="pill" style="background:#fef3c7;color:#92400e;border-color:#fcd34d;">🌟 生活比喻：' + escapeHtml(rec.analogy_theme) + '</span>'
+      : '';
+    const detailBadge = detailLabel
+      ? '<span class="pill" style="background:#eff6ff;color:#1d4ed8;border-color:#93c5fd;">📖 ' + escapeHtml(detailLabel) + '</span>'
+      : '';
+
+    let rubricHtml = '';
+    if (rec.rubric_scores) {
+      let obj = rec.rubric_scores;
+      if (typeof obj === 'string') {
+        try { obj = JSON.parse(obj); } catch (_) { obj = null; }
+      }
+      if (obj && typeof obj === 'object') {
+        rubricHtml = '<div class="review-rubric-pills">' +
+          Object.keys(obj).map(function (k) {
+            return '<span class="pill">' + escapeHtml(k) + '：<strong>' + escapeHtml(obj[k]) + '分</strong></span>';
+          }).join('') +
+          '</div>';
+      }
+    }
+
+    const stemPreview = rec.stem ? String(rec.stem).replace(/!\[[^\]]*\]\([^)]*\)/g, '[图]').slice(0, 220) : '';
+    const ansPreview = rec.answer_text ? String(rec.answer_text).slice(0, 180) : '（图片/手写作答）';
+
+    card.innerHTML =
+      '<div class="review-subj-meta">' +
+        '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">' +
+          '<strong>主观题 ' + (index + 1) + ' / ' + total + ' · ' + escapeHtml(rec.question_id || '') + '</strong>' +
+          (rec.primary_kp ? '<span class="pill">' + escapeHtml(rec.primary_kp) + '</span>' : '') +
+          detailBadge +
+          analogyBadge +
+        '</div>' +
+        '<span class="review-score-badge ' + scoreCls + '">AI 批改：' + (isNaN(scoreVal) ? '-' : scoreVal) + ' / 100 分</span>' +
+      '</div>' +
+      (stemPreview ? '<div class="review-stem-box"><strong>题目：</strong>' + escapeHtml(stemPreview) + (String(rec.stem || '').length > 220 ? '…' : '') + '</div>' : '') +
+      '<div style="font-size:13px;color:var(--muted);margin-bottom:6px;"><strong>你的作答：</strong>' + escapeHtml(ansPreview) + '</div>' +
+      (rec.comment ? '<div style="font-size:13.5px;color:#1e3a8a;background:#eff6ff;padding:8px 10px;border-radius:10px;margin-bottom:8px;"><strong>💬 AI 老师总评：</strong>' + escapeHtml(rec.comment) + '</div>' : '') +
+      rubricHtml;
+
+    // Step-by-step interactive walkthrough box
+    const stepBox = document.createElement('div');
+    stepBox.className = 'review-step-box';
+    const dotsEl = document.createElement('div');
+    dotsEl.className = 'review-step-dots';
+    const titleEl = document.createElement('div');
+    titleEl.className = 'review-step-title';
+    const contentEl = document.createElement('div');
+    contentEl.className = 'review-step-content';
+    const analogyEl = document.createElement('div');
+    analogyEl.className = 'review-analogy-box hidden';
+    const navEl = document.createElement('div');
+    navEl.className = 'review-step-nav';
+
+    const prevBtn = document.createElement('button');
+    prevBtn.type = 'button';
+    prevBtn.className = 'btn-secondary btn-sm';
+    prevBtn.textContent = '← 上一步';
+
+    const stepStatusEl = document.createElement('span');
+    stepStatusEl.style.fontSize = '12.5px';
+    stepStatusEl.style.color = 'var(--muted)';
+    stepStatusEl.style.fontWeight = '700';
+
+    const nextBtn = document.createElement('button');
+    nextBtn.type = 'button';
+    nextBtn.className = 'btn-primary btn-sm';
+    nextBtn.textContent = '下一步 →';
+
+    navEl.appendChild(prevBtn);
+    navEl.appendChild(stepStatusEl);
+    navEl.appendChild(nextBtn);
+    stepBox.appendChild(dotsEl);
+    stepBox.appendChild(titleEl);
+    stepBox.appendChild(contentEl);
+    stepBox.appendChild(analogyEl);
+    stepBox.appendChild(navEl);
+    card.appendChild(stepBox);
+
+    // 1-5 Comprehension Rating & Archive Panel
+    const compPanel = document.createElement('div');
+    compPanel.className = 'comprehension-panel' + (steps.length > 1 ? ' locked' : '');
+    const shortTags = { 1: '没听懂', 2: '有点晕', 3: '大概懂', 4: '基本懂', 5: '全明白' };
+    compPanel.innerHTML =
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
+        '<strong style="font-size:14px;">🙋 看完一步步讲解后，你听明白了吗？（1~5分）</strong>' +
+        '<span class="comp-unlock-tip" style="font-size:12px;color:var(--muted);">' +
+          (steps.length > 1 ? '请先点「下一步」看完所有步骤后打分封存' : '请选择 1~5 分后封存同步') +
+        '</span>' +
+      '</div>' +
+      '<div class="comprehension-scale-grid">' +
+        [1, 2, 3, 4, 5].map(function (n) {
+          return (
+            '<button type="button" class="comp-rate-btn" data-comp-score="' + n + '"' + (steps.length > 1 ? ' disabled' : '') + '>' +
+              '<span class="comp-num">' + n + '分</span>' +
+              '<span class="comp-tag">' + shortTags[n] + '</span>' +
+            '</button>'
+          );
+        }).join('') +
+      '</div>' +
+      '<div class="comp-label-desc" style="font-size:13px;color:#1e40af;min-height:20px;margin-bottom:8px;">请点击上方 1~5 分评价（系统将据此自动调整下次同类题的讲解详细度与生活比喻）</div>' +
+      '<div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">' +
+        '<span class="comp-archive-status" style="font-size:12.5px;color:var(--muted);">未封存</span>' +
+        '<button type="button" class="btn-success btn-sm comp-archive-btn" disabled>📦 封存本题讲解并同步到 Google Form</button>' +
+      '</div>';
+    card.appendChild(compPanel);
+
+    let stepIdx = 0;
+    const visited = { 0: true };
+    let reachedEnd = steps.length <= 1;
+    let selectedRating = 0;
+    let isArchived = false;
+
+    function unlockRatingIfReady() {
+      if (!reachedEnd || isArchived) return;
+      compPanel.classList.remove('locked');
+      const tip = compPanel.querySelector('.comp-unlock-tip');
+      if (tip) tip.textContent = '✓ 已看完全部步骤，现在可以打 1~5 分并封存！';
+      compPanel.querySelectorAll('.comp-rate-btn').forEach(function (b) {
+        b.disabled = false;
+      });
+    }
+
+    function renderStep(idx) {
+      stepIdx = Math.max(0, Math.min(steps.length - 1, idx));
+      visited[stepIdx] = true;
+      if (stepIdx >= steps.length - 1) {
+        reachedEnd = true;
+        unlockRatingIfReady();
+      }
+      const st = steps[stepIdx] || { step: 1, title: '批改讲解', content: rec.comment || '', analogy: '' };
+      dotsEl.innerHTML = '';
+      steps.forEach(function (s, i) {
+        const dot = document.createElement('button');
+        dot.type = 'button';
+        dot.className = 'review-step-dot' + (i === stepIdx ? ' active' : (visited[i] ? ' visited' : ''));
+        dot.textContent = '第 ' + (i + 1) + ' 步';
+        dot.addEventListener('click', function () {
+          renderStep(i);
+        });
+        dotsEl.appendChild(dot);
+      });
+
+      titleEl.textContent = '第 ' + (stepIdx + 1) + ' 步：' + st.title;
+      contentEl.textContent = st.content || '';
+      if (st.analogy) {
+        analogyEl.classList.remove('hidden');
+        analogyEl.innerHTML = '<strong>🌟 生活小比喻：</strong>' + escapeHtml(st.analogy);
+      } else {
+        analogyEl.classList.add('hidden');
+        analogyEl.innerHTML = '';
+      }
+
+      stepStatusEl.textContent = '步骤 ' + (stepIdx + 1) + ' / ' + steps.length;
+      prevBtn.disabled = stepIdx <= 0;
+      nextBtn.disabled = stepIdx >= steps.length - 1;
+      nextBtn.textContent = stepIdx >= steps.length - 1 ? '已到最后一步 ✓' : '下一步 →';
+    }
+
+    prevBtn.addEventListener('click', function () { renderStep(stepIdx - 1); });
+    nextBtn.addEventListener('click', function () { renderStep(stepIdx + 1); });
+
+    const rateBtns = compPanel.querySelectorAll('.comp-rate-btn');
+    const descEl = compPanel.querySelector('.comp-label-desc');
+    const archiveBtn = compPanel.querySelector('.comp-archive-btn');
+    const statusEl = compPanel.querySelector('.comp-archive-status');
+
+    rateBtns.forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (isArchived || !reachedEnd) return;
+        selectedRating = Number(btn.getAttribute('data-comp-score')) || 0;
+        rateBtns.forEach(function (b) {
+          b.classList.toggle('active', Number(b.getAttribute('data-comp-score')) === selectedRating);
+        });
+        const label = (SF && SF.COMPREHENSION_SCALE_LABELS && SF.COMPREHENSION_SCALE_LABELS[selectedRating]) || (selectedRating + '分');
+        if (descEl) descEl.textContent = label;
+        if (archiveBtn) archiveBtn.disabled = selectedRating < 1;
+      });
+    });
+
+    if (archiveBtn) {
+      archiveBtn.addEventListener('click', async function () {
+        if (isArchived || selectedRating < 1) return;
+        archiveBtn.disabled = true;
+        archiveBtn.textContent = '⏳ 正在封存并同步…';
+        const label = (SF && SF.COMPREHENSION_SCALE_LABELS && SF.COMPREHENSION_SCALE_LABELS[selectedRating]) || (selectedRating + '分');
+
+        const archivedRec = await window.AdaptiveDB.archiveSubjectiveFeedback(rec.attempt_uid, {
+          rating: selectedRating,
+          label: label,
+        });
+
+        await enqueueChannel1Event('subjective_comprehension_archive', {
+          attempt_uid: rec.attempt_uid || '',
+          question_id: rec.question_id || '',
+          subject: (archivedRec && archivedRec.subject) || rec.subject || '',
+          primary_kp: (archivedRec && archivedRec.primary_kp) || rec.primary_kp || '',
+          knowledge_points: (archivedRec && archivedRec.knowledge_points) || rec.knowledge_points || [],
+          variant_group: (archivedRec && archivedRec.variant_group) || rec.variant_group || '',
+          score: rec.score !== undefined ? rec.score : null,
+          comprehension_rating: selectedRating,
+          comprehension_label: label,
+          explanation_detail_level: rec.explanation_detail_level || '',
+          analogy_theme: rec.analogy_theme || '',
+          archived: true,
+          archived_at: new Date().toISOString(),
+        });
+        flushChannel1().catch(function () {});
+
+        isArchived = true;
+        card.classList.add('archived');
+        rateBtns.forEach(function (b) { b.disabled = true; });
+        archiveBtn.textContent = '✓ 已封存并 POST 到 Google Form';
+        if (statusEl) {
+          statusEl.style.color = 'var(--success)';
+          statusEl.textContent = '✓ 已封存（听懂评分 ' + selectedRating + '/5 分），下次同类题将自动参考此量表';
+        }
+        appState.reviewPendingSubjCount = Math.max(0, appState.reviewPendingSubjCount - 1);
+        updateReviewModalFooter();
+        if (appState.session) window.AdaptiveDashboard.render(appState.session.sid);
+      });
+    }
+
+    renderStep(0);
+    return card;
+  }
+
+  function renderWrongRedoCard(item, index, total) {
+    const q = item.question;
+    const card = document.createElement('div');
+    card.className = 'review-wrong-card';
+
+    const hdr = document.createElement('div');
+    hdr.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:10px;';
+    hdr.innerHTML =
+      '<strong>🔥 高频错题 ' + (index + 1) + ' / ' + total + ' · ' + escapeHtml(q.question_id || '') + '</strong>' +
+      '<span class="pill" style="background:#ffedd5;color:#9a3412;border-color:#fdba74;">' + escapeHtml(item.reason) + '</span>';
+    card.appendChild(hdr);
+
+    const qMount = document.createElement('div');
+    card.appendChild(qMount);
+
+    const adaptedQ = Object.assign({}, q, { type: q.std_type });
+    const widget = window.QuestionTypes.render(adaptedQ, qMount, {
+      session: appState.session,
+      roundId: appState.currentRoundId,
+      mockMode: appState.mockMode,
+    });
+
+    const actionRow = document.createElement('div');
+    actionRow.style.cssText = 'display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:12px;flex-wrap:wrap;';
+
+    const msgEl = document.createElement('div');
+    msgEl.style.cssText = 'font-size:13px;font-weight:700;flex:1;';
+
+    const submitBtn = document.createElement('button');
+    submitBtn.type = 'button';
+    submitBtn.className = 'btn-primary btn-sm';
+    submitBtn.textContent = '提交巩固重做';
+
+    let passed = false;
+    submitBtn.addEventListener('click', async function () {
+      if (passed) return;
+      const userAns = widget ? widget.getAnswer() : {};
+      const res = window.QuestionTypes.grade(adaptedQ, userAns);
+      if (res.isCorrect) {
+        passed = true;
+        card.classList.add('passed');
+        submitBtn.disabled = true;
+        submitBtn.textContent = '✓ 巩固通过';
+        msgEl.style.color = 'var(--success)';
+        msgEl.innerHTML = '✓ 太棒了！高频错题巩固通过！' +
+          (q.explanation ? '<div style="font-weight:400;color:var(--text);margin-top:4px;">解析：' + escapeHtml(q.explanation) + '</div>' : '');
+
+        const primaryKp = (Array.isArray(q.knowledge_points) && q.knowledge_points[0]) || '综合知识点';
+        await window.AdaptiveDB.saveAttempt({
+          attempt_uid: 'CONSOL_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+          round_id: appState.currentRoundId || 'CONSOL',
+          question_id: q.question_id,
+          subject: q.subject || '',
+          std_type: q.std_type,
+          primary_kp: primaryKp,
+          status: 'GRADED',
+          isCorrect: true,
+          score: 100,
+          skipped_or_retried: true,
+          ts: Date.now(),
+        });
+        await enqueueChannel1Event('wrong_question_consolidation', {
+          question_id: q.question_id,
+          primary_kp: primaryKp,
+          wrong_count_before: item.wrongCount,
+          passed: true,
+          ts: Date.now(),
+        });
+        flushChannel1().catch(function () {});
+
+        appState.reviewPassedWrongCount++;
+        updateReviewModalFooter();
+      } else {
+        msgEl.style.color = 'var(--danger)';
+        msgEl.innerHTML = '✗ 还没做对，先看看提示再试一次！' +
+          (q.explanation ? '<div style="font-weight:400;color:var(--text);margin-top:4px;">💡 解析提示：' + escapeHtml(q.explanation) + '</div>' : '');
+      }
+    });
+
+    actionRow.appendChild(msgEl);
+    actionRow.appendChild(submitBtn);
+    card.appendChild(actionRow);
+    return card;
+  }
+
+  function closePostGameReviewModal() {
+    const modal = document.getElementById('post-game-review-modal');
+    if (modal) modal.classList.add('hidden');
+    appState.reviewModalOpen = false;
+  }
+
+  async function openPostGameReviewModal(options) {
+    const opts = options || {};
+    const modal = document.getElementById('post-game-review-modal');
+    if (!modal || !window.SubjectiveFeedback) {
+      if (typeof opts.onComplete === 'function') await opts.onComplete();
+      return false;
+    }
+
+    const allSubj = await window.AdaptiveDB.getSubjectiveRecords();
+    const unarchivedSubj = window.SubjectiveFeedback.getUnarchivedDoneSubjective(allSubj);
+
+    let highFreqWrongs = [];
+    if (opts.includeWrong !== false) {
+      try {
+        const subject = (document.getElementById('filter-subject') && document.getElementById('filter-subject').value) || 'ALL';
+        const grade = (document.getElementById('filter-grade') && document.getElementById('filter-grade').value) || 'ALL';
+        const pool = await window.BankLoader.loadShardsByFilter({ subject: subject, grade: grade });
+        const allAttempts = await window.AdaptiveDB.getAttempts(500);
+        highFreqWrongs = window.SubjectiveFeedback.pickHighFrequencyWrongQuestions(allAttempts, pool, { maxCount: 2 });
+      } catch (_) {
+        highFreqWrongs = [];
+      }
+    }
+
+    if (unarchivedSubj.length === 0 && highFreqWrongs.length === 0) {
+      if (typeof opts.onComplete === 'function') await opts.onComplete();
+      return false;
+    }
+
+    appState.reviewModalOpen = true;
+    appState.reviewModalOnComplete = typeof opts.onComplete === 'function' ? opts.onComplete : null;
+    appState.reviewModalContinueLabel = opts.continueLabel || '✅ 巩固完成，开启下一轮刷题 →';
+    appState.reviewTotalSubjCount = unarchivedSubj.length;
+    appState.reviewPendingSubjCount = unarchivedSubj.length;
+    appState.reviewTotalWrongCount = highFreqWrongs.length;
+    appState.reviewPassedWrongCount = 0;
+
+    const subtitleEl = document.getElementById('review-modal-subtitle');
+    if (subtitleEl) {
+      const parts = [];
+      if (unarchivedSubj.length > 0) parts.push(unarchivedSubj.length + ' 道主观题 AI 批改已完成（请一步步看完讲解并打 1~5 分封存）');
+      if (highFreqWrongs.length > 0) parts.push(highFreqWrongs.length + ' 道高频错题待重做巩固');
+      subtitleEl.textContent = parts.join(' · ');
+    }
+
+    const subjSection = document.getElementById('review-subjective-section');
+    const subjList = document.getElementById('review-subjective-list');
+    if (subjSection && subjList) {
+      subjList.innerHTML = '';
+      if (unarchivedSubj.length > 0) {
+        subjSection.classList.remove('hidden');
+        unarchivedSubj.forEach(function (rec, idx) {
+          subjList.appendChild(renderSubjectiveReviewCard(rec, idx, unarchivedSubj.length));
+        });
+      } else {
+        subjSection.classList.add('hidden');
+      }
+    }
+
+    const wrongSection = document.getElementById('review-wrong-section');
+    const wrongList = document.getElementById('review-wrong-list');
+    if (wrongSection && wrongList) {
+      wrongList.innerHTML = '';
+      if (highFreqWrongs.length > 0) {
+        wrongSection.classList.remove('hidden');
+        highFreqWrongs.forEach(function (item, idx) {
+          wrongList.appendChild(renderWrongRedoCard(item, idx, highFreqWrongs.length));
+        });
+      } else {
+        wrongSection.classList.add('hidden');
+      }
+    }
+
+    updateReviewModalFooter();
+    modal.classList.remove('hidden');
+    return true;
+  }
+
+  async function proceedFromGameToNextRound() {
     if (appState.finishingGame) return;
     appState.finishingGame = true;
+    appState.favoritePromptOpen = false;
+    const favModal = document.getElementById('game-favorite-modal');
+    if (favModal) favModal.classList.add('hidden');
     try {
       if (appState.gameAutoFinishTimer) {
         clearTimeout(appState.gameAutoFinishTimer);
@@ -839,32 +1492,44 @@
       const finBtn = document.getElementById('finish-game-next-btn');
       if (finBtn) {
         finBtn.disabled = true;
-        finBtn.textContent = '⏳ 正在保存得分并加载下一轮…';
+        finBtn.textContent = '⏳ 正在同步 AI 主观题批改结果…';
       }
 
       await persistActiveGameSessionOnce();
-
       document.getElementById('game-iframe').src = 'about:blank';
 
-      // Start next fullscreen quiz round IMMEDIATELY (never block UI on cloud network calls!)
-      await startNewRound();
+      // Channel 3: 1 low-frequency read BEFORE opening post-game consolidation modal (bounded 3.5s timeout so slow network never blocks UI)
+      if (!appState.simulatedOffline && navigator.onLine && appState.session) {
+        appState.metrics.gasReadsCount++;
+        try {
+          await Promise.race([
+            window.AdaptiveGamesHub.syncSubjectiveScoresLowFreq(appState.session.sid, {
+              mockMode: appState.mockMode,
+            }),
+            new Promise(function (resolve) { setTimeout(resolve, 3500); }),
+          ]);
+        } catch (_) {}
+        updateStatusPills();
+        if (appState.session) window.AdaptiveDashboard.render(appState.session.sid);
+      } else if (appState.session) {
+        window.AdaptiveDashboard.render(appState.session.sid);
+      }
 
       if (finBtn) {
         finBtn.disabled = false;
         finBtn.textContent = '结束游戏 · 同步得分并开启下一轮刷题 →';
       }
 
-      // Channel 3: 1 low-frequency read in background (non-blocking)
-      if (!appState.simulatedOffline && navigator.onLine) {
-        appState.metrics.gasReadsCount++;
-        window.AdaptiveGamesHub.syncSubjectiveScoresLowFreq(appState.session.sid, {
-          mockMode: appState.mockMode,
-        }).then(function () {
-          updateStatusPills();
-          if (appState.session) window.AdaptiveDashboard.render(appState.session.sid);
-        }).catch(function () {});
-      } else if (appState.session) {
-        window.AdaptiveDashboard.render(appState.session.sid);
+      // Open post-game modal if there are newly DONE unarchived subjective explanations or high-frequency wrong questions
+      const opened = await openPostGameReviewModal({
+        includeWrong: true,
+        continueLabel: '✅ 巩固完成，开启下一轮刷题 →',
+        onComplete: async function () {
+          await startNewRound();
+        },
+      });
+      if (!opened) {
+        // openPostGameReviewModal already called onComplete() -> startNewRound()
       }
     } catch (err) {
       logDiag('退出小游戏时发生异常，已自动返回主界面：' + ((err && err.message) || err));
@@ -877,6 +1542,10 @@
     } finally {
       appState.finishingGame = false;
     }
+  }
+
+  async function finishMiniGameAndPrepareNext() {
+    await openPostGameFavoritePrompt();
   }
 
   function switchTab(tabName) {
@@ -892,10 +1561,36 @@
     }
   }
 
+  async function confirmAndLogout() {
+    const label = (appState.session && (appState.session.studentID || appState.session.sid)) || '当前账号';
+    if (typeof window !== 'undefined' && typeof window.confirm === 'function') {
+      const ok = window.confirm('是否退出当前账号（' + label + '）？');
+      if (!ok) return;
+    }
+    if (appState.timerId) clearInterval(appState.timerId);
+    if (typeof clearCheckpoint === 'function') clearCheckpoint();
+    await window.AuthGate.logout();
+    appState.session = null;
+    showOnlyScreen('auth-screen');
+  }
+
   async function enterApp(session) {
     appState.session = session;
     showOnlyScreen('app-shell');
-    document.getElementById('user-badge').textContent = session.sid || 'USER01';
+    const badgeEl = document.getElementById('user-badge');
+    if (badgeEl) {
+      badgeEl.textContent = session.sid || 'USER01';
+      badgeEl.title = '点击退出当前账号';
+    }
+
+    // Isolate local learning cache when switching accounts on the same device
+    if (window.AdaptiveDB && typeof window.AdaptiveDB.getMeta === 'function') {
+      const lastSid = await window.AdaptiveDB.getMeta('last_active_sid', '');
+      if (lastSid && lastSid !== session.sid && typeof window.AdaptiveDB.clearUserLearningData === 'function') {
+        await window.AdaptiveDB.clearUserLearningData();
+      }
+      await window.AdaptiveDB.setMeta('last_active_sid', session.sid);
+    }
 
     window.AdaptiveQuestionTypes.registerAll();
     appState.manifest = await window.BankLoader.loadManifest();
@@ -903,12 +1598,28 @@
 
     appState.gamesCatalog = await window.AdaptiveGamesHub.loadCatalog();
 
-    // Channel 3: 1 low-frequency read on student login (non-blocking so UI opens immediately)
+    // Channel 3: 1 low-frequency read on student login — hydrates cross-device history & DONE grades
     if (!appState.simulatedOffline && navigator.onLine && !appState.mockMode) {
       appState.metrics.gasReadsCount++;
+      const cloudPill = document.getElementById('lobby-cloud-pill');
+      if (cloudPill) {
+        cloudPill.textContent = '🔄 正在同步云端历史刷题数据...';
+      }
       window.AdaptiveGamesHub.syncSubjectiveScoresLowFreq(session.sid, { mockMode: appState.mockMode })
-        .then(function () {
-          window.AdaptiveDashboard.render(session.sid);
+        .then(async function (syncRes) {
+          if (syncRes && syncRes.ok) {
+            appState.lastSyncTs = Date.now();
+            appState.cloudStatus = 'online';
+            const addedMsg =
+              '已从云端同步：' +
+              (syncRes.attemptsAdded || 0) + ' 题 · ' +
+              (syncRes.roundsSynced || 0) + ' 轮 · ' +
+              (syncRes.gamesAdded || 0) + ' 局游戏 · ' +
+              (syncRes.mergedCount || 0) + ' 条批改';
+            logDiag(addedMsg);
+          }
+          await window.AdaptiveDashboard.render(session.sid);
+          await previewDynamicRoundInfo();
           updateStatusPills();
         })
         .catch(function () {});
@@ -924,16 +1635,42 @@
   function bindEvents() {
     document.getElementById('auth-form').addEventListener('submit', async function (e) {
       e.preventDefault();
-      const val = document.getElementById('passkey-input').value;
+      const inputEl = document.getElementById('passkey-input');
+      const submitBtn = document.querySelector('#auth-form button[type="submit"]');
+      const val = inputEl.value;
       const errEl = document.getElementById('auth-error');
-      errEl.textContent = '';
-      const res = await window.AuthGate.verifyPasskey(val, { mockMode: appState.mockMode });
-      if (!res.ok) {
-        errEl.textContent = res.error || '验证失败';
-        return;
+      errEl.style.color = '';
+      errEl.textContent = '⏳ 正在向云端验证口令，请稍候...';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = '云端验证中...';
       }
-      await enterApp(res.session);
+      try {
+        const res = await window.AuthGate.verifyPasskey(val, { mockMode: appState.mockMode });
+        if (!res.ok) {
+          errEl.textContent = res.error || '验证失败';
+          return;
+        }
+        errEl.textContent = '';
+        inputEl.value = '';
+        await enterApp(res.session);
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = '验证并进入学习';
+        }
+      }
     });
+
+    const userBadge = document.getElementById('user-badge');
+    if (userBadge) {
+      userBadge.addEventListener('click', confirmAndLogout);
+    }
+
+    const logoutBtn = document.getElementById('logout-btn');
+    if (logoutBtn) {
+      logoutBtn.addEventListener('click', confirmAndLogout);
+    }
 
     document.querySelectorAll('.tab-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
@@ -1001,6 +1738,71 @@
     });
     document.getElementById('finish-game-next-btn').addEventListener('click', finishMiniGameAndPrepareNext);
 
+    // Post-game 1-5 star rating survey modal controls
+    document.querySelectorAll('#game-rating-stars .star-rating-btn').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        const stars = Number(btn.getAttribute('data-rating')) || 0;
+        updateRatingModalSelection(stars);
+      });
+    });
+    const ratingSubmitBtn = document.getElementById('game-rating-submit-btn');
+    if (ratingSubmitBtn) {
+      ratingSubmitBtn.addEventListener('click', async function () {
+        const stars = appState.pendingGameRating;
+        if (stars >= 1 && stars <= 5 && appState.activeGame && window.AdaptiveGamesHub) {
+          const sid = appState.session ? appState.session.sid : 'USER01';
+          const res = window.AdaptiveGamesHub.rateGame(sid, appState.activeGame.id, stars);
+          await enqueueChannel1Event('game_rating', {
+            round_id: appState.currentRoundId || '',
+            game_id: appState.activeGame.id,
+            game_title: appState.activeGame.title,
+            rating: res.score,
+            is_favorite: res.isFavorite,
+            game_score: appState.activeGameScore || 0,
+            ts: Date.now(),
+          });
+          flushChannel1().catch(function () {});
+        }
+        await proceedFromGameToNextRound();
+      });
+    }
+    const favSkipBtn = document.getElementById('game-fav-skip-btn');
+    if (favSkipBtn) {
+      favSkipBtn.addEventListener('click', function () {
+        proceedFromGameToNextRound();
+      });
+    }
+
+    // Post-game consolidation & subjective step-by-step review modal controls
+    const reviewContinueBtn = document.getElementById('post-game-review-continue-btn');
+    if (reviewContinueBtn) {
+      reviewContinueBtn.addEventListener('click', async function () {
+        if (appState.reviewPendingSubjCount > 0) return;
+        const cb = appState.reviewModalOnComplete;
+        appState.reviewModalOnComplete = null;
+        closePostGameReviewModal();
+        if (typeof cb === 'function') {
+          await cb();
+        }
+      });
+    }
+
+    // Allow clicking "查看一步步讲解并打分" on Dashboard subjective cards
+    const subjCardsContainer = document.getElementById('subjective-cards');
+    if (subjCardsContainer) {
+      subjCardsContainer.addEventListener('click', function (ev) {
+        const btn = ev.target && ev.target.closest ? ev.target.closest('[data-open-subj-review]') : null;
+        if (!btn) return;
+        openPostGameReviewModal({
+          includeWrong: false,
+          continueLabel: '完成并返回评估总表',
+          onComplete: function () {
+            if (appState.session) window.AdaptiveDashboard.render(appState.session.sid);
+          },
+        });
+      });
+    }
+
     // Listen for live score & completion postMessages from embedded games
     window.addEventListener('message', function (ev) {
       const data = ev && ev.data;
@@ -1055,23 +1857,69 @@
       const row = {
         attempt_uid: target ? target.attempt_uid : 'SUBJ_SIM_' + Date.now(),
         question_id: target ? target.question_id : 'P04-G4U-CN-0078',
+        subject: (target && target.subject) || '语文',
+        variant_group: (target && target.variant_group) || 'sim_poem_theme',
         primary_kp: target ? target.primary_kp : '古诗主旨情感',
+        stem: (target && target.stem) || '结合全诗内容，说说诗人在最后两句中表达了怎样的思想感情。',
         status: 'DONE',
-        total_score: 92,
-        rubric_scores: { '要点完整度': 38, '表达清晰度': 28, '规范与书写': 26 },
-        comment: '画面意象抓得很准，情感表达真挚（Gemini 模拟批改回写）。',
-        confidence: 0.96,
+        total_score: 86,
+        rubric_scores: { '要点完整度': 34, '表达清晰度': 26, '规范与书写': 26 },
+        comment: '画面意象抓得很准，情感方向正确，但还差一句把诗中景物和思乡之情连起来的过渡说明（Gemini 模拟批改回写）。',
+        confidence: 0.95,
+        explanation_detail_level: 'detailed',
+        needs_more_detail: true,
+        needs_new_analogy: true,
+        analogy_theme: '拍照片配文字说明',
+        step_by_step_explanation: [
+          {
+            step: 1,
+            title: '先圈出诗句里的“景物关键词”',
+            content: '读最后两句时，先找出诗人眼睛看到的画面（比如明月、孤舟、秋风等），这是情感的“起点”。',
+            analogy: '就像你给家人发朋友圈照片，先要把拍到的风景亮出来，别人才知道你在哪儿。',
+          },
+          {
+            step: 2,
+            title: '把“景物”和“心里话”连起来',
+            content: '找到景物后，用“看到……想到……”的句式，把眼前的景物和诗人思念家乡/亲人的心情搭一座桥。',
+            analogy: '光发照片还不够，配上“看到月亮就想起家里的月饼”这句话，大家一下就懂你的心情了！',
+          },
+          {
+            step: 3,
+            title: '对照你的答案补齐最后一步',
+            content: '你已经写出了“思念家乡”，下次在前面补上一句“诗人借眼前的明月寄托了……”，就能拿到满分！',
+            analogy: '',
+          },
+        ],
       };
       appState.metrics.gasReadsCount++;
       await window.AdaptiveDB.mergeDoneSubjectiveGrades([row]);
       await window.AdaptiveDashboard.render(appState.session.sid);
       updateStatusPills();
-      logDiag('已模拟通道 3 拉取并合并 1 条 DONE 主观题成绩（92分）并刷新总表');
+      logDiag('已模拟通道 3 拉取并合并 1 条 DONE 主观题成绩（含一步步讲解），可在赛后弹窗或总表查看并打分封存');
       switchTab('dashboard');
     });
 
+    const diagOpenReviewBtn = document.getElementById('diag-open-review-btn');
+    if (diagOpenReviewBtn) {
+      diagOpenReviewBtn.addEventListener('click', async function () {
+        const opened = await openPostGameReviewModal({
+          includeWrong: true,
+          continueLabel: '完成并返回当前界面',
+          onComplete: function () {
+            if (appState.session) window.AdaptiveDashboard.render(appState.session.sid);
+          },
+        });
+        if (!opened) {
+          logDiag('当前暂无未封存的 DONE 主观题或高频错题，可先点击「模拟 Sheet 回写 DONE 主观题成绩」');
+        }
+      });
+    }
+
     document.getElementById('diag-reset-btn').addEventListener('click', async function () {
       clearCheckpoint();
+      if (window.AdaptiveGamesHub && typeof window.AdaptiveGamesHub.resetFavoriteState === 'function' && appState.session) {
+        window.AdaptiveGamesHub.resetFavoriteState(appState.session.sid);
+      }
       await window.AdaptiveDB.clearAllForReset();
       await window.AdaptiveDashboard.render(appState.session.sid);
       await previewDynamicRoundInfo();

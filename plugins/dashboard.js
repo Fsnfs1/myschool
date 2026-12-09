@@ -173,8 +173,14 @@
       if (profile.subjectiveRecords.length === 0) {
         subjEl.innerHTML = '<div class="empty-tip">暂无主观题提交记录</div>';
       } else {
-        subjEl.innerHTML = profile.subjectiveRecords.slice(0, 6).map(function (r) {
+        subjEl.innerHTML = profile.subjectiveRecords.slice(0, 8).map(function (r) {
           const isDone = String(r.status).toUpperCase() === 'DONE';
+          const isArchived = Boolean(r.archived);
+          const compBadge = isArchived
+            ? '<span class="pill" style="background:#dcfce7;color:#166534;border-color:#86efac;margin-top:6px;display:inline-block;">📦 已封存 · 听懂度 ' + (r.comprehension_rating || '-') + '/5 分</span>'
+            : (isDone
+                ? '<div style="margin-top:8px;"><button type="button" class="btn-primary btn-sm" data-open-subj-review="1">📖 查看一步步讲解并打 1~5 分封存</button></div>'
+                : '');
           return (
             '<div class="subj-card ' + (isDone ? 'done' : 'pending') + '">' +
               '<div class="subj-card-hdr">' +
@@ -187,6 +193,7 @@
               (isDone && r.comment
                 ? '<div class="subj-comment">' + escapeHtml(r.comment) + '</div>'
                 : '<div class="subj-comment muted">已入库 Google Sheet，等待 Gemini 定时批改</div>') +
+              compBadge +
             '</div>'
           );
         }).join('');
