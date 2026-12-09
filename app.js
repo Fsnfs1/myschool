@@ -188,17 +188,20 @@
   async function previewDynamicRoundInfo() {
     if (!appState.session) return;
     const grade = document.getElementById('filter-grade').value;
-    const st = await window.AdaptiveDB.getStudentState(appState.session.sid);
-    const rounds = await window.AdaptiveDB.getRounds(10);
+    const profile = await window.AdaptiveEvaluator.computeComprehensiveProfile(appState.session.sid);
+    const st = profile.studentState;
     const dyn = window.AdaptiveEvaluator.computeDynamicRoundSize({
       grade: grade,
       studentState: st,
-      recentRounds: rounds,
+      recentRounds: profile.rounds,
     });
+    const policy = window.AdaptiveRecommender.deriveRecommendationPolicy(profile);
+    const stratLabels = (policy.activeStrategies || []).map(function (s) { return s.label; }).join(' + ');
     const infoEl = document.getElementById('round-compose-info');
     if (infoEl) {
       infoEl.textContent =
-        '✨ 当前动态适配题量：' + dyn.roundSize + ' 题（' + dyn.reason + '）· 当前能力 θ=' + Number(st.theta || 1.5).toFixed(2);
+        '✨ 下轮动态适配：' + dyn.roundSize + ' 题（' + dyn.reason + '）｜评估驱动策略：' + stratLabels +
+        ' · 目标难度 θ=' + Number((st.theta || 1.5) + policy.targetThetaOffset).toFixed(2);
     }
   }
 

@@ -78,6 +78,23 @@
       }).join('');
     }
 
+    // 2.5 Render Next-Round Assessment-Driven Strategy Cards
+    const stratEl = document.getElementById('next-strategy-list');
+    if (stratEl && typeof window !== 'undefined' && window.AdaptiveRecommender && typeof window.AdaptiveRecommender.deriveRecommendationPolicy === 'function') {
+      const policy = window.AdaptiveRecommender.deriveRecommendationPolicy(profile);
+      stratEl.innerHTML = (policy.activeStrategies || []).map(function (s) {
+        return (
+          '<div class="subj-card done">' +
+            '<div class="subj-card-hdr">' +
+              '<strong>' + escapeHtml(s.label) + '</strong>' +
+              '<span class="cat-pill cat-hidden">' + escapeHtml(s.dim) + '</span>' +
+            '</div>' +
+            '<div class="subj-comment" style="margin-top:6px;">' + escapeHtml(s.detail) + '</div>' +
+          '</div>'
+        );
+      }).join('');
+    }
+
     // 3. Render 4-Quadrant summary badges
     const qCounts = { mastered: 0, steady: 0, slow_correct: 0, rushed_guess: 0, stuck: 0, normal_wrong: 0 };
     profile.attempts.forEach(function (a) {
