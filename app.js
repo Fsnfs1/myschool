@@ -377,6 +377,9 @@
     const userAnswer = appState.currentWidget ? appState.currentWidget.getAnswer() : {};
     const adaptedQ = Object.assign({}, q, { type: q.std_type });
     const gradeResult = window.QuestionTypes.grade(adaptedQ, userAnswer);
+    if (appState.currentWidget && typeof appState.currentWidget.showReview === 'function') {
+      appState.currentWidget.showReview(gradeResult);
+    }
     const actualSeconds = Math.max(0.5, (Date.now() - appState.questionStartTs) / 1000);
 
     if (appState.timerId) clearInterval(appState.timerId);

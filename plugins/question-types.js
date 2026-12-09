@@ -429,6 +429,24 @@
       const poolRow = document.createElement('div');
       poolRow.className = 'q-pool-grid';
 
+      let isLocked = false;
+
+      function clearSlot(sId) {
+        if (isLocked) return;
+        if (assignments[sId]) {
+          delete assignments[sId];
+          changeCount++;
+        }
+        activeSlot = sId;
+        refreshUI();
+        if (ctx && typeof ctx.onAnswerChange === 'function') {
+          ctx.onAnswerChange({
+            value: formatAssignments(assignments, expectedSlots),
+            changeCount: changeCount,
+          });
+        }
+      }
+
       function refreshUI() {
         slotRow.innerHTML = '';
         for (let i = 0; i < slotCount; i++) {
@@ -439,15 +457,22 @@
           });
           const card = document.createElement('button');
           card.type = 'button';
+          card.setAttribute('data-slot-chip', sId);
           card.className = 'q-slot-chip' + (activeSlot === sId ? ' active' : '') + (assignedKey ? ' filled' : '');
           card.innerHTML =
             '<span class="slot-num">空 ' + escapeHtml(sId) + '</span>' +
             '<span class="slot-val">' +
-            (matchedOpt ? escapeHtml(matchedOpt.key + '. ' + matchedOpt.text) : '待选') +
+            (matchedOpt ? escapeHtml(matchedOpt.key + '. ' + matchedOpt.text) + ' ✕' : '待选') +
             '</span>';
           card.addEventListener('click', function () {
-            activeSlot = sId;
-            refreshUI();
+            if (isLocked) return;
+            if (assignments[sId]) {
+              // Tap filled slot chip -> return option back to pool ("下线")
+              clearSlot(sId);
+            } else {
+              activeSlot = sId;
+              refreshUI();
+            }
             if (poolBanner && typeof poolBanner.scrollIntoView === 'function') {
               poolBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
             }
@@ -455,12 +480,27 @@
           slotRow.appendChild(card);
         }
 
-        poolBanner.textContent = '👇 当前正在为【空 ' + activeSlot + '】选择答案，请直接点击下方选项卡片：';
+        poolBanner.textContent = isLocked
+          ? '📋 已提交批改：绿色 ✓ 为正确，红色 ✗ 为错误（已标出正确答案）'
+          : '👇 当前正在为【空 ' + activeSlot + '】选择答案：点词卡自动上题干，点已填词卡可撤回下线';
 
-        const usedKeys = new Set(Object.values(assignments));
+        // Map option key -> slot id where it is currently placed
+        const keyToSlot = {};
+        Object.keys(assignments).forEach(function (sId) {
+          if (assignments[sId]) keyToSlot[assignments[sId]] = sId;
+        });
+
         poolRow.querySelectorAll('.q-pool-btn').forEach(function (b) {
           const k = b.getAttribute('data-key');
-          b.classList.toggle('used-in-slot', usedKeys.has(k));
+          const placedSlot = keyToSlot[k];
+          b.classList.toggle('used-in-slot', Boolean(placedSlot));
+          let tag = b.querySelector('.opt-status-tag');
+          if (!tag) {
+            tag = document.createElement('span');
+            tag.className = 'opt-status-tag';
+            b.appendChild(tag);
+          }
+          tag.textContent = placedSlot ? '已上空' + placedSlot + ' (点此下线)' : '';
         });
 
         // Sync inline numbered blank badges inside the stem
@@ -470,19 +510,25 @@
           const matchedOpt = (q.options || []).find(function (o) {
             return o.key === assignedKey;
           });
-          badge.classList.toggle('active', activeSlot === sId);
+          badge.classList.toggle('active', !isLocked && activeSlot === sId);
           badge.classList.toggle('filled', Boolean(assignedKey));
-          badge.textContent = matchedOpt ? '空' + sId + ': ' + matchedOpt.text : '空' + sId;
+          badge.textContent = matchedOpt ? '空' + sId + ': ' + matchedOpt.text + (isLocked ? '' : ' ✕') : '空' + sId;
         });
       }
 
-      // Clicking any inline blank badge in the stem selects that slot and scrolls to the option pool
+      // Clicking any inline blank badge in the stem: if filled -> remove ("下线"), else select slot
       container.querySelectorAll('[data-inline-slot]').forEach(function (badge) {
         badge.addEventListener('click', function () {
-          activeSlot = badge.getAttribute('data-inline-slot');
-          refreshUI();
-          if (poolBanner && typeof poolBanner.scrollIntoView === 'function') {
-            poolBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          if (isLocked) return;
+          const sId = badge.getAttribute('data-inline-slot');
+          if (assignments[sId]) {
+            clearSlot(sId);
+          } else {
+            activeSlot = sId;
+            refreshUI();
+            if (poolBanner && typeof poolBanner.scrollIntoView === 'function') {
+              poolBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
           }
         });
       });
@@ -496,6 +542,16 @@
           '<span class="opt-key">' + escapeHtml(opt.key) + '</span>' +
           '<span class="opt-body">' + formatRichText(opt.text) + '</span>';
         btn.addEventListener('click', function () {
+          if (isLocked) return;
+          // If this option is already placed in a slot, clicking it returns it to pool ("下线")
+          const existingSlot = Object.keys(assignments).find(function (sId) {
+            return assignments[sId] === opt.key;
+          });
+          if (existingSlot) {
+            clearSlot(existingSlot);
+            return;
+          }
+
           if (assignments[activeSlot] && assignments[activeSlot] !== opt.key) changeCount++;
           assignments[activeSlot] = opt.key;
           // Auto-advance to next unfilled slot
@@ -537,6 +593,63 @@
             assignments: Object.assign({}, assignments),
             changeCount: changeCount,
           };
+        },
+        showReview: function () {
+          isLocked = true;
+          refreshUI();
+          const expectedMap = {};
+          expectedSlots.forEach(function (s) { expectedMap[s.slot] = s.key; });
+          const optMap = {};
+          (q.options || []).forEach(function (o) { optMap[o.key] = o.text; });
+
+          // 1. Mark inline stem blank badges with ✓ / ✗ + correct answer
+          container.querySelectorAll('[data-inline-slot]').forEach(function (badge) {
+            const sId = badge.getAttribute('data-inline-slot');
+            const uKey = assignments[sId] || '';
+            const cKey = expectedMap[sId] || '';
+            const ok = Boolean(uKey && uKey === cKey);
+            badge.classList.remove('active', 'filled');
+            badge.classList.add(ok ? 'review-correct' : 'review-wrong');
+            if (ok) {
+              badge.textContent = '✓ 空' + sId + ': ' + (optMap[uKey] || uKey);
+            } else {
+              const uLabel = uKey ? (optMap[uKey] || uKey) : '未选';
+              const cLabel = cKey + '.' + (optMap[cKey] || '');
+              badge.textContent = '✗ 空' + sId + ':' + uLabel + ' → 应为 ' + cLabel;
+            }
+          });
+
+          // 2. Mark slot chips with ✓ / ✗
+          slotRow.querySelectorAll('[data-slot-chip]').forEach(function (chip) {
+            const sId = chip.getAttribute('data-slot-chip');
+            const uKey = assignments[sId] || '';
+            const cKey = expectedMap[sId] || '';
+            const ok = Boolean(uKey && uKey === cKey);
+            chip.classList.remove('active', 'filled');
+            chip.classList.add(ok ? 'review-correct' : 'review-wrong');
+            chip.innerHTML = ok
+              ? '<span class="slot-num">✓ 空' + escapeHtml(sId) + '</span><span class="slot-val">' + escapeHtml(uKey + '. ' + (optMap[uKey] || '')) + '</span>'
+              : '<span class="slot-num">✗ 空' + escapeHtml(sId) + '</span><span class="slot-val">选' + escapeHtml(uKey || '空') + ' → 应为 ' + escapeHtml(cKey + '. ' + (optMap[cKey] || '')) + '</span>';
+          });
+
+          // 3. Mark option cards in pool with ✓ / ✗ next to original option
+          const keyToSlot = {};
+          Object.keys(assignments).forEach(function (sId) {
+            if (assignments[sId]) keyToSlot[assignments[sId]] = sId;
+          });
+          poolRow.querySelectorAll('.q-pool-btn').forEach(function (b) {
+            const k = b.getAttribute('data-key');
+            const placedSlot = keyToSlot[k];
+            const tag = b.querySelector('.opt-status-tag');
+            if (placedSlot) {
+              const ok = expectedMap[placedSlot] === k;
+              b.classList.remove('used-in-slot');
+              b.classList.add(ok ? 'review-correct' : 'review-wrong');
+              if (tag) tag.textContent = ok ? '✓ 空' + placedSlot + ' 正确' : '✗ 空' + placedSlot + ' 误选';
+            } else if (tag) {
+              tag.textContent = '';
+            }
+          });
         },
       };
     },
