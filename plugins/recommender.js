@@ -308,6 +308,8 @@
 
     const attempts = profile.attempts || [];
     const seenIds = new Set(attempts.map(function (a) { return a.question_id; }));
+    // Hard cooldown: never repeat any question answered in the last 30 attempts (3-5 rounds) unless pool is exhausted
+    const recentIds = new Set(attempts.slice(-30).map(function (a) { return a.question_id; }));
     const slowCorrectKps = new Set(
       attempts
         .filter(function (a) { return a.quadrant === 'slow_correct'; })
@@ -321,10 +323,23 @@
     const reasons = {};
 
     function sortByPolicy(arr) {
-      return arr.slice().sort(function (a, b) {
-        return scoreCandidateForPolicy(b, targetTheta, policy, slowCorrectKps) -
-          scoreCandidateForPolicy(a, targetTheta, policy, slowCorrectKps);
+      // Pre-compute slight deterministic-safe jitter so equal-score items don't always pick the exact same question
+      const scored = arr.map(function (q) {
+        return {
+          q: q,
+          s: scoreCandidateForPolicy(q, targetTheta, policy, slowCorrectKps) + Math.random() * 5,
+        };
       });
+      scored.sort(function (a, b) { return b.s - a.s; });
+      return scored.map(function (x) { return x.q; });
+    }
+
+    function prioritizeFresh(arr) {
+      const unseen = arr.filter(function (q) { return !seenIds.has(q.question_id) && !selectedIds.has(q.question_id); });
+      if (unseen.length > 0) return sortByPolicy(unseen);
+      const nonRecent = arr.filter(function (q) { return !recentIds.has(q.question_id) && !selectedIds.has(q.question_id); });
+      if (nonRecent.length > 0) return sortByPolicy(nonRecent);
+      return sortByPolicy(arr.filter(function (q) { return !selectedIds.has(q.question_id); }));
     }
 
     function pickQuestion(candidates, tag) {
@@ -340,19 +355,16 @@
       return null;
     }
 
-    // 1. L1 Warmup (expanded when patience is low)
-    const l1Unseen = sortByPolicy(pool.filter(function (q) {
-      return String(q.difficulty || '').indexOf('L1') >= 0 && !seenIds.has(q.question_id);
-    }));
-    const l1Any = sortByPolicy(pool.filter(function (q) {
+    // 1. L1 Warmup (strictly prefer unseen -> non-recent)
+    const l1Pool = pool.filter(function (q) {
       return String(q.difficulty || '').indexOf('L1') >= 0;
-    }));
+    });
     const warmupTag = policy.preferShortEstSec ? '耐心护航 · L1 短题热身' : 'L1 收心热身';
     for (let i = 0; i < quotas.warmup; i++) {
-      pickQuestion(l1Unseen.length ? l1Unseen : l1Any, warmupTag);
+      pickQuestion(prioritizeFresh(l1Pool), warmupTag);
     }
 
-    // 2. Due ts-fsrs wrong items -> same variant_group variant
+    // 2. Due ts-fsrs wrong items -> same variant_group variant (strictly excluding recentIds)
     const now = Date.now();
     const dueCards = fsrsCards
       .filter(function (c) {
@@ -366,34 +378,31 @@
     for (let i = 0; i < dueCards.length && fsrsPicked < quotas.fsrsVariant; i++) {
       const card = dueCards[i];
       if (card.variant_group) {
-        const variants = sortByPolicy(pool.filter(function (q) {
+        const variants = pool.filter(function (q) {
           return q.variant_group === card.variant_group &&
             q.question_id !== card.question_id &&
+            !recentIds.has(q.question_id) &&
             !selectedIds.has(q.question_id);
-        }));
+        });
         if (variants.length > 0) {
-          const unseenVar = variants.filter(function (v) { return !seenIds.has(v.question_id); });
-          if (pickQuestion(unseenVar.length ? unseenVar : variants, fsrsTag)) {
+          if (pickQuestion(prioritizeFresh(variants), fsrsTag)) {
             fsrsPicked++;
           }
         }
       }
     }
 
-    // 3. Policy-scored & Theta-matched items (incorporates fluency/independence/challenge/patience)
-    const unseenByPolicy = sortByPolicy(
-      pool.filter(function (q) { return !seenIds.has(q.question_id) && !selectedIds.has(q.question_id); })
-    );
+    // 3. Policy-scored & Theta-matched items (unseen -> non-recent)
     let mainTag = '能力值 θ 精准匹配';
     if (policy.boostFluencyDrill) mainTag = '提速熟练 · 会但不熟专项';
     else if (policy.preferChallengeTypes) mainTag = '高分拔高 · 挑战进阶';
     else if (policy.preferCognitiveLevels && policy.preferCognitiveLevels[0] === '识记') mainTag = '独立支架 · 阶梯巩固';
 
     for (let i = 0; i < quotas.thetaMatch; i++) {
-      pickQuestion(unseenByPolicy, mainTag);
+      pickQuestion(prioritizeFresh(pool), mainTag);
     }
 
-    // 4. Lowest-P knowledge point reinforcement
+    // 4. Lowest-P knowledge point reinforcement (strictly prefer unseen -> non-recent, never repeat recent!)
     const weakKps = kpStates
       .slice()
       .sort(function (a, b) { return (a.pKnown || 0.35) - (b.pKnown || 0.35); })
@@ -402,19 +411,19 @@
     let kpPicked = 0;
     for (let i = 0; i < weakKps.length && kpPicked < quotas.lowestKp; i++) {
       const kp = weakKps[i];
-      const matches = sortByPolicy(pool.filter(function (q) {
-        return q.knowledge_points && q.knowledge_points[0] === kp && !selectedIds.has(q.question_id);
-      }));
-      if (pickQuestion(matches, '薄弱知识点巩固 (' + kp + ')')) {
+      const matches = pool.filter(function (q) {
+        return q.knowledge_points && q.knowledge_points[0] === kp && !recentIds.has(q.question_id) && !selectedIds.has(q.question_id);
+      });
+      if (matches.length > 0 && pickQuestion(prioritizeFresh(matches), '薄弱知识点巩固 (' + kp + ')')) {
         kpPicked++;
       }
     }
 
-    // 5. Fill remaining slots up to targetSize using policy scoring
+    // 5. Fill remaining slots up to targetSize (unseen -> non-recent -> fallback)
     if (selected.length < targetSize) {
-      const remainder = sortByPolicy(pool.filter(function (q) { return !selectedIds.has(q.question_id); }));
-      while (selected.length < targetSize && remainder.length > 0) {
-        pickQuestion(remainder, '多维策略补充');
+      while (selected.length < targetSize) {
+        const picked = pickQuestion(prioritizeFresh(pool), '多维策略补充');
+        if (!picked) break;
       }
     }
 

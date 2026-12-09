@@ -59,6 +59,105 @@
     'fullscreen-game-overlay',
   ];
 
+  const CHECKPOINT_KEY = 'AQS_V1_ACTIVE_CHECKPOINT';
+
+  function saveCheckpoint(stage, overrideIndex) {
+    try {
+      if (typeof localStorage === 'undefined' || !appState.roundQuestions || appState.roundQuestions.length === 0) return;
+      const idx = overrideIndex !== undefined ? overrideIndex : appState.currentIndex;
+      const payload = {
+        stage: stage || 'quiz',
+        subject: (document.getElementById('filter-subject') && document.getElementById('filter-subject').value) || 'ALL',
+        grade: (document.getElementById('filter-grade') && document.getElementById('filter-grade').value) || '四年级上册',
+        roundId: appState.currentRoundId,
+        questionIds: appState.roundQuestions.map(function (q) { return q.question_id; }),
+        roundReasons: appState.roundReasons || {},
+        currentIndex: idx,
+        roundAttempts: appState.roundAttempts || [],
+        rushedGuessIds: (appState.rushedGuessQueue || []).map(function (q) { return q.question_id; }),
+        currentRoundSummary: appState.currentRoundSummary || null,
+        savedAt: Date.now(),
+      };
+      localStorage.setItem(CHECKPOINT_KEY, JSON.stringify(payload));
+    } catch (e) {
+      // ignore storage quota errors
+    }
+  }
+
+  function clearCheckpoint() {
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.removeItem(CHECKPOINT_KEY);
+      }
+    } catch (e) {
+      // ignore
+    }
+  }
+
+  async function tryResumeCheckpoint() {
+    try {
+      if (typeof localStorage === 'undefined') return false;
+      const raw = localStorage.getItem(CHECKPOINT_KEY);
+      if (!raw) return false;
+      const cp = JSON.parse(raw);
+      // Expire checkpoints older than 12 hours
+      if (!cp || !Array.isArray(cp.questionIds) || cp.questionIds.length === 0 || Date.now() - (cp.savedAt || 0) > 12 * 3600 * 1000) {
+        clearCheckpoint();
+        return false;
+      }
+
+      const subjSel = document.getElementById('filter-subject');
+      const gradeSel = document.getElementById('filter-grade');
+      if (subjSel && cp.subject) subjSel.value = cp.subject;
+      if (gradeSel && cp.grade) gradeSel.value = cp.grade;
+
+      const pool = await window.BankLoader.loadShardsByFilter({
+        subject: cp.subject || 'ALL',
+        grade: cp.grade || 'ALL',
+      });
+      const byId = {};
+      pool.forEach(function (q) { byId[q.question_id] = q; });
+
+      const restoredQs = cp.questionIds.map(function (id) { return byId[id]; }).filter(Boolean);
+      if (restoredQs.length === 0) {
+        clearCheckpoint();
+        return false;
+      }
+
+      appState.currentRoundId = cp.roundId || ('R_' + Date.now());
+      appState.roundQuestions = restoredQs;
+      appState.roundReasons = cp.roundReasons || {};
+      appState.roundAttempts = Array.isArray(cp.roundAttempts) ? cp.roundAttempts : [];
+      appState.rushedGuessQueue = (cp.rushedGuessIds || []).map(function (id) { return byId[id]; }).filter(Boolean);
+      appState.currentRoundSummary = cp.currentRoundSummary || null;
+
+      if (cp.stage === 'reward' || cp.currentIndex >= restoredQs.length) {
+        if (appState.currentRoundSummary) {
+          document.getElementById('round-summary-text').textContent =
+            '✓ 已恢复刷新前的结算进度 · 本轮完成 ' + appState.currentRoundSummary.total_questions +
+            ' 题 · 答题得分 ' + appState.currentRoundSummary.quiz_score + ' 分 · 正确率 ' + appState.currentRoundSummary.accuracy + '%';
+          renderRushedGuessGate();
+          await renderRewardGamePicker();
+          showOnlyScreen('fullscreen-reward-overlay');
+          return true;
+        }
+        await finishRoundAndOpenGameGate();
+        return true;
+      }
+
+      appState.currentIndex = Math.max(0, Math.min(restoredQs.length - 1, Number(cp.currentIndex) || 0));
+      showOnlyScreen('fullscreen-quiz-overlay');
+      renderCurrentQuestion();
+      const tagEl = document.getElementById('q-recommend-tag');
+      if (tagEl) tagEl.textContent = '✓ 已恢复进度 · ' + tagEl.textContent;
+      logDiag('已自动恢复刷新前的第 ' + (appState.currentIndex + 1) + ' / ' + restoredQs.length + ' 题进度');
+      return true;
+    } catch (e) {
+      clearCheckpoint();
+      return false;
+    }
+  }
+
   function showOnlyScreen(activeId) {
     TOP_SCREENS.forEach(function (id) {
       const el = document.getElementById(id);
@@ -331,6 +430,7 @@
     }
 
     renderCurrentQuestion();
+    saveCheckpoint('quiz', 0);
   }
 
   function renderCurrentQuestion() {
@@ -449,6 +549,8 @@
     const nextBtn = document.getElementById('next-question-btn');
     nextBtn.textContent = appState.currentIndex + 1 >= appState.roundQuestions.length ? '完成本轮 · 解锁游戏奖励 →' : '下一题 →';
     nextBtn.classList.remove('hidden');
+    // Save checkpoint at next index so refreshing right after submit won't make the child redo this question
+    saveCheckpoint('quiz', appState.currentIndex + 1);
     updateStatusPills();
   }
 
@@ -475,6 +577,7 @@
     renderRushedGuessGate();
     await renderRewardGamePicker();
     showOnlyScreen('fullscreen-reward-overlay');
+    saveCheckpoint('reward', appState.roundQuestions.length);
     window.AdaptiveDashboard.render(appState.session.sid);
     previewDynamicRoundInfo();
   }
@@ -543,6 +646,7 @@
           appState.rushedGuessQueue = appState.rushedGuessQueue.filter(function (x) {
             return x.question_id !== q.question_id;
           });
+          saveCheckpoint('reward', appState.roundQuestions.length);
           renderRushedGuessGate();
         } else {
           msgEl.style.color = 'var(--danger)';
@@ -598,6 +702,7 @@
   }
 
   function launchMiniGameFullscreen(g) {
+    clearCheckpoint();
     appState.activeGame = g;
     appState.activeGameScore = 0;
     appState.gameStartTs = Date.now();
@@ -692,6 +797,7 @@
     await previewDynamicRoundInfo();
     updateStatusPills();
     probeCloudConnection();
+    await tryResumeCheckpoint();
   }
 
   function bindEvents() {
@@ -730,6 +836,7 @@
     });
     document.getElementById('quiz-exit-btn').addEventListener('click', function () {
       if (appState.timerId) clearInterval(appState.timerId);
+      clearCheckpoint();
       showOnlyScreen('app-shell');
       tryExitFullscreen();
       if (appState.session) window.AdaptiveDashboard.render(appState.session.sid);
@@ -741,6 +848,7 @@
         finishRoundAndOpenGameGate();
       } else {
         appState.currentIndex++;
+        saveCheckpoint('quiz', appState.currentIndex);
         renderCurrentQuestion();
       }
     });
@@ -754,6 +862,7 @@
 
     // Reward picker controls
     document.getElementById('reward-back-home-btn').addEventListener('click', function () {
+      clearCheckpoint();
       showOnlyScreen('app-shell');
       tryExitFullscreen();
       switchTab('dashboard');
@@ -819,6 +928,7 @@
     });
 
     document.getElementById('diag-reset-btn').addEventListener('click', async function () {
+      clearCheckpoint();
       await window.AdaptiveDB.clearAllForReset();
       await window.AdaptiveDashboard.render(appState.session.sid);
       await previewDynamicRoundInfo();
