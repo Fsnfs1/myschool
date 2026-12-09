@@ -1207,7 +1207,7 @@
     }
   }
 
-  function renderSubjectiveReviewCard(rec, index, total, fullQuestion) {
+  function renderSubjectiveReviewCard(rec, index, total, fullQuestion, onArchived) {
     const SF = window.SubjectiveFeedback;
     const steps = SF ? SF.normalizeStepByStepExplanation(rec) : [];
     const card = document.createElement('div');
@@ -1478,6 +1478,9 @@
         appState.reviewPendingSubjCount = Math.max(0, appState.reviewPendingSubjCount - 1);
         updateReviewModalFooter();
         if (appState.session) window.AdaptiveDashboard.render(appState.session.sid);
+        if (typeof onArchived === 'function') {
+          onArchived(index);
+        }
       });
     }
 
@@ -1634,10 +1637,121 @@
           });
         } catch (_) {}
         subjSection.classList.remove('hidden');
-        unarchivedSubj.forEach(function (rec, idx) {
-          const fullQ = rec && rec.question_id ? questionById[rec.question_id] : null;
-          subjList.appendChild(renderSubjectiveReviewCard(rec, idx, unarchivedSubj.length, fullQ));
-        });
+
+        // One-by-one presentation so students focus on 1 question at a time without scroll anxiety
+        const totalSubj = unarchivedSubj.length;
+        const archivedFlags = new Array(totalSubj).fill(false);
+        const cardCache = new Array(totalSubj).fill(null);
+        let currentSubjIdx = 0;
+
+        const pagerBar = document.createElement('div');
+        pagerBar.className = 'review-subj-pager';
+        pagerBar.innerHTML =
+          '<div class="review-subj-pager-top">' +
+            '<span class="review-subj-pager-label"></span>' +
+            '<div class="review-subj-pager-btns">' +
+              '<button type="button" class="btn-secondary btn-sm review-subj-prev-btn">← 上一题</button>' +
+              '<button type="button" class="btn-secondary btn-sm review-subj-next-btn">下一题 →</button>' +
+            '</div>' +
+          '</div>' +
+          '<div class="review-subj-progress-track"><div class="review-subj-progress-fill"></div></div>';
+
+        const doneBanner = document.createElement('div');
+        doneBanner.className = 'review-subj-done-banner hidden';
+        doneBanner.textContent = '🎉 太棒了！全部主观题批改讲解都已看完并封存，可以点击下方按钮继续啦！';
+
+        const singleSlot = document.createElement('div');
+        singleSlot.className = 'review-subj-single-slot';
+
+        subjList.appendChild(pagerBar);
+        subjList.appendChild(doneBanner);
+        subjList.appendChild(singleSlot);
+
+        const pagerLabel = pagerBar.querySelector('.review-subj-pager-label');
+        const prevQBtn = pagerBar.querySelector('.review-subj-prev-btn');
+        const nextQBtn = pagerBar.querySelector('.review-subj-next-btn');
+        const progressFill = pagerBar.querySelector('.review-subj-progress-fill');
+
+        function scrollModalTop() {
+          const modalBody = modal.querySelector('.modal-card') || modal;
+          if (modalBody && typeof modalBody.scrollTo === 'function') {
+            modalBody.scrollTo({ top: 0, behavior: 'smooth' });
+          } else if (modalBody) {
+            modalBody.scrollTop = 0;
+          }
+        }
+
+        function showSubjectiveIndex(idx) {
+          currentSubjIdx = Math.max(0, Math.min(totalSubj - 1, idx));
+          if (!cardCache[currentSubjIdx]) {
+            const rec = unarchivedSubj[currentSubjIdx];
+            const fullQ = rec && rec.question_id ? questionById[rec.question_id] : null;
+            cardCache[currentSubjIdx] = renderSubjectiveReviewCard(rec, currentSubjIdx, totalSubj, fullQ, function (doneIdx) {
+              archivedFlags[doneIdx] = true;
+              const doneCount = archivedFlags.filter(Boolean).length;
+              if (progressFill) {
+                progressFill.style.width = Math.round((doneCount / totalSubj) * 100) + '%';
+              }
+              if (doneCount >= totalSubj) {
+                doneBanner.classList.remove('hidden');
+                return;
+              }
+              // Find next unarchived question and auto-advance smoothly
+              let nextUnarchived = -1;
+              for (let i = doneIdx + 1; i < totalSubj; i++) {
+                if (!archivedFlags[i]) { nextUnarchived = i; break; }
+              }
+              if (nextUnarchived === -1) {
+                for (let i = 0; i < doneIdx; i++) {
+                  if (!archivedFlags[i]) { nextUnarchived = i; break; }
+                }
+              }
+              if (nextUnarchived !== -1) {
+                setTimeout(function () {
+                  if (appState.reviewModalOpen) {
+                    showSubjectiveIndex(nextUnarchived);
+                    scrollModalTop();
+                  }
+                }, 650);
+              }
+            });
+          }
+
+          singleSlot.innerHTML = '';
+          singleSlot.appendChild(cardCache[currentSubjIdx]);
+
+          const doneCount = archivedFlags.filter(Boolean).length;
+          if (pagerLabel) {
+            pagerLabel.textContent = '逐题查看：第 ' + (currentSubjIdx + 1) + ' / ' + totalSubj + ' 题（已封存 ' + doneCount + ' 题）';
+          }
+          if (progressFill) {
+            progressFill.style.width = Math.round((doneCount / totalSubj) * 100) + '%';
+          }
+          if (prevQBtn) prevQBtn.disabled = currentSubjIdx <= 0;
+          if (nextQBtn) nextQBtn.disabled = currentSubjIdx >= totalSubj - 1;
+          if (totalSubj <= 1) {
+            pagerBar.querySelector('.review-subj-pager-btns').classList.add('hidden');
+          }
+        }
+
+        if (prevQBtn) {
+          prevQBtn.addEventListener('click', function () {
+            if (currentSubjIdx > 0) {
+              showSubjectiveIndex(currentSubjIdx - 1);
+              scrollModalTop();
+            }
+          });
+        }
+        if (nextQBtn) {
+          nextQBtn.addEventListener('click', function () {
+            if (currentSubjIdx < totalSubj - 1) {
+              showSubjectiveIndex(currentSubjIdx + 1);
+              scrollModalTop();
+            }
+          });
+        }
+
+        showSubjectiveIndex(0);
       } else {
         subjSection.classList.add('hidden');
       }

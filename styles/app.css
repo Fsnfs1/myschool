@@ -477,7 +477,8 @@ body {
   padding: 12px;
   border-radius: 12px;
   border: 1px solid var(--border);
-  font-size: 15px;
+  font-size: 16px;
+  line-height: 1.5;
   resize: vertical;
 }
 
@@ -624,15 +625,15 @@ body {
 }
 
 .fs-topbar {
-  height: 56px;
-  min-height: 56px;
-  padding: 0 20px;
+  min-height: 54px;
+  padding: 8px 16px;
   background: #ffffff;
   border-bottom: 1px solid var(--border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
   position: sticky;
   top: 0;
   z-index: 10;
@@ -1225,7 +1226,8 @@ body {
   border: 1.5px solid #cbd5e1;
   border-radius: 10px;
   padding: 8px 10px;
-  font-size: 15px;
+  font-size: 16px;
+  line-height: 1.5;
   font-family: inherit;
   resize: vertical;
   outline: none;
@@ -1270,6 +1272,31 @@ body {
   justify-content: flex-end;
   gap: 8px;
   align-items: center;
+}
+
+.q-subj-slot-composer button,
+.q-slot-chip,
+.inline-blank-badge {
+  touch-action: manipulation;
+}
+
+.btn-slot-confirm {
+  background: #0d9488;
+  color: #ffffff;
+  border: 1px solid #0f766e;
+  border-radius: 10px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background .15s, opacity .15s;
+}
+
+.btn-slot-confirm:hover:not(:disabled) {
+  background: #0f766e;
+}
+
+.btn-slot-confirm:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
 }
 
 /* Post-Game Consolidation & Subjective Step-by-Step Feedback Modal */
@@ -1409,6 +1436,62 @@ body {
   font-size: 13.5px;
   color: #1e293b;
   margin-top: 8px;
+}
+
+.review-subj-pager {
+  background: #f8fafc;
+  border: 1px solid #dbeafe;
+  border-radius: 12px;
+  padding: 10px 12px;
+  margin-bottom: 12px;
+}
+
+.review-subj-pager-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.review-subj-pager-label {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #1e3a8a;
+}
+
+.review-subj-pager-btns {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.review-subj-progress-track {
+  width: 100%;
+  height: 7px;
+  background: #e2e8f0;
+  border-radius: 999px;
+  overflow: hidden;
+}
+
+.review-subj-progress-fill {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg, #3b82f6, #10b981);
+  border-radius: 999px;
+  transition: width 0.35s ease;
+}
+
+.review-subj-done-banner {
+  background: #f0fdf4;
+  border: 1.5px solid #86efac;
+  color: #166534;
+  border-radius: 12px;
+  padding: 10px 14px;
+  font-size: 13.5px;
+  font-weight: 700;
+  margin-bottom: 12px;
 }
 
 .review-rubric-pills {
