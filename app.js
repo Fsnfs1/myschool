@@ -496,31 +496,63 @@
 
     appState.rushedGuessQueue.forEach(function (q, idx) {
       const box = document.createElement('div');
-      box.style.marginBottom = '12px';
-      box.style.padding = '12px';
+      box.style.marginBottom = '16px';
+      box.style.padding = '16px';
       box.style.background = '#fff';
-      box.style.borderRadius = '10px';
-      box.innerHTML =
-        '<div><strong>错题重练 ' + (idx + 1) + '：</strong>' + escapeHtml(q.stem) + '</div>' +
-        '<div style="font-size:13px;color:var(--muted);margin:4px 0;">解析提示：' + escapeHtml(q.explanation) + '</div>' +
-        '<div style="display:flex;gap:8px;margin-top:6px;">' +
-          '<input type="text" class="q-direct-input" style="margin:0;flex:1" placeholder="输入正确选项字母或答案" />' +
-          '<button type="button" class="btn-primary btn-sm">核验解锁</button>' +
+      box.style.borderRadius = '14px';
+      box.style.border = '1px solid var(--border)';
+
+      const hdr = document.createElement('div');
+      hdr.style.marginBottom = '8px';
+      hdr.innerHTML =
+        '<div style="font-weight:800;color:var(--warning);margin-bottom:6px;">🔄 错题重练 ' + (idx + 1) + ' / ' + appState.rushedGuessQueue.length + '</div>' +
+        '<div style="font-size:13px;color:var(--muted);background:#fffbeb;padding:8px 12px;border-radius:10px;border:1px solid #fde68a;">' +
+          '<strong>💡 解析提示：</strong>' + escapeHtml(q.explanation || '请仔细审题后重新作答') +
         '</div>';
-      const inp = box.querySelector('input');
-      const btn = box.querySelector('button');
+      box.appendChild(hdr);
+
+      const qMount = document.createElement('div');
+      box.appendChild(qMount);
+
+      const adaptedQ = Object.assign({}, q, { type: q.std_type });
+      const widget = window.QuestionTypes.render(adaptedQ, qMount, {
+        session: appState.session,
+        roundId: appState.currentRoundId,
+        mockMode: appState.mockMode,
+      });
+
+      const actionRow = document.createElement('div');
+      actionRow.style.display = 'flex';
+      actionRow.style.alignItems = 'center';
+      actionRow.style.justifyContent = 'space-between';
+      actionRow.style.marginTop = '12px';
+      actionRow.style.gap = '10px';
+
+      const msgEl = document.createElement('span');
+      msgEl.style.fontSize = '13px';
+      msgEl.style.fontWeight = '700';
+
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-primary';
+      btn.textContent = '提交重答并核验';
       btn.addEventListener('click', function () {
-        const adaptedQ = Object.assign({}, q, { type: q.std_type });
-        const res = window.QuestionTypes.grade(adaptedQ, { value: inp.value });
-        if (res.isCorrect) {
+        const userAns = widget ? widget.getAnswer() : {};
+        const res = window.QuestionTypes.grade(adaptedQ, userAns);
+        if (res.isCorrect || res.status === 'PENDING') {
           appState.rushedGuessQueue = appState.rushedGuessQueue.filter(function (x) {
             return x.question_id !== q.question_id;
           });
           renderRushedGuessGate();
         } else {
-          btn.textContent = '仍不对，再看看解析';
+          msgEl.style.color = 'var(--danger)';
+          msgEl.textContent = '✗ 还没答对哦，对照上方解析再选一次！';
         }
       });
+
+      actionRow.appendChild(msgEl);
+      actionRow.appendChild(btn);
+      box.appendChild(actionRow);
       listEl.appendChild(box);
     });
   }
