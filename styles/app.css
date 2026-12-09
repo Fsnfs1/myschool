@@ -1376,6 +1376,41 @@ body {
   margin-bottom: 10px;
 }
 
+.review-original-q-box {
+  background: #ffffff;
+  border: 1.5px solid #cbd5e1;
+  border-radius: 14px;
+  padding: 12px 14px;
+  margin: 10px 0 12px;
+}
+
+.review-original-q-header {
+  font-size: 12.5px;
+  font-weight: 800;
+  color: #475569;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed #e2e8f0;
+}
+
+.review-original-q-mount .q-subj-textarea[readonly],
+.review-original-q-mount .q-subq-textarea[readonly] {
+  background: #f8fafc;
+  color: #1e293b;
+  border-color: #cbd5e1;
+  cursor: default;
+}
+
+.review-restored-answer-box {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 13.5px;
+  color: #1e293b;
+  margin-top: 8px;
+}
+
 .review-rubric-pills {
   display: flex;
   flex-wrap: wrap;

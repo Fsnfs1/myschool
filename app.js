@@ -506,10 +506,14 @@
     appState.currentEvaluated = false;
 
     const timerEl = document.getElementById('q-timer-pill');
+    let lastTimerSec = 0;
     timerEl.textContent = '用时 0s';
     appState.timerId = setInterval(function () {
       const sec = Math.floor((Date.now() - appState.questionStartTs) / 1000);
-      timerEl.textContent = '用时 ' + sec + 's';
+      if (sec !== lastTimerSec) {
+        lastTimerSec = sec;
+        timerEl.textContent = '用时 ' + sec + 's';
+      }
     }, 500);
 
     const mount = document.getElementById('q-render-mount');
@@ -534,6 +538,31 @@
     if (appState.currentEvaluated) return;
     const q = appState.roundQuestions[appState.currentIndex];
     const userAnswer = appState.currentWidget ? appState.currentWidget.getAnswer() : {};
+
+    // Prevent accidental premature submission when a multi-blank subjective question still has unfilled slots
+    if (
+      q &&
+      q.std_type === 'llm_subjective' &&
+      userAnswer &&
+      Array.isArray(userAnswer.structured) &&
+      !userAnswer.hasPhoto
+    ) {
+      const requiredItems = userAnswer.structured.filter(function (it) { return it && it.kind !== 'note'; });
+      if (requiredItems.length > 1) {
+        const filledCount = requiredItems.filter(function (it) {
+          return String(it.value || '').trim().length > 0;
+        }).length;
+        const missingCount = requiredItems.length - filledCount;
+        if (missingCount > 0 && typeof window.confirm === 'function') {
+          const okToSubmit = window.confirm(
+            '本题共有 ' + requiredItems.length + ' 项，目前还有 ' + missingCount + ' 项未填写（已填 ' +
+            filledCount + ' / ' + requiredItems.length + ' 项）。\n\n确定现在就提交整道题吗？点「取消」可继续填写剩余空格。'
+          );
+          if (!okToSubmit) return;
+        }
+      }
+    }
+
     const adaptedQ = Object.assign({}, q, { type: q.std_type });
     const gradeResult = window.QuestionTypes.grade(adaptedQ, userAnswer);
     if (appState.currentWidget && typeof appState.currentWidget.showReview === 'function') {
@@ -653,6 +682,9 @@
     const nextBtn = document.getElementById('next-question-btn');
     nextBtn.textContent = appState.currentIndex + 1 >= appState.roundQuestions.length ? '完成本轮 · 解锁游戏奖励 →' : '下一题 →';
     nextBtn.classList.remove('hidden');
+    if (typeof fb.scrollIntoView === 'function') {
+      fb.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+    }
     // Save checkpoint at next index so refreshing right after submit won't make the child redo this question
     saveCheckpoint('quiz', appState.currentIndex + 1);
     updateStatusPills();
@@ -1076,7 +1108,106 @@
     }
   }
 
-  function renderSubjectiveReviewCard(rec, index, total) {
+  function isAppShellActive() {
+    const shell = document.getElementById('app-shell');
+    return !!(shell && !shell.classList.contains('hidden'));
+  }
+
+  async function maybeAutoOpenSubjectiveReviewModal() {
+    if (appState.reviewModalOpen || !isAppShellActive() || !window.SubjectiveFeedback) return false;
+    try {
+      const allSubj = await window.AdaptiveDB.getSubjectiveRecords();
+      const unarchivedSubj = window.SubjectiveFeedback.getUnarchivedDoneSubjective(allSubj);
+      if (unarchivedSubj.length === 0) return false;
+      return await openPostGameReviewModal({
+        includeWrong: false,
+        continueLabel: '✅ 批改讲解已看完，返回学习主页',
+        onComplete: function () {
+          if (appState.session) window.AdaptiveDashboard.render(appState.session.sid);
+        },
+      });
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function applyReadOnlySnapshotToQuestionMount(qMount, rec) {
+    if (!qMount) return;
+    const ansText = rec && rec.answer_text ? String(rec.answer_text) : '';
+    const structured = rec && rec.structured_answers;
+
+    // Update banner text to read-only review label
+    const banner = qMount.querySelector('.q-subj-banner');
+    if (banner) {
+      banner.textContent = '📋 原题答题画面还原（只读回看）';
+    }
+
+    // Hide upload / editing toolbars that are not needed during review
+    qMount.querySelectorAll('.q-photo-label, .geom-actions, .q-subj-slot-composer, .q-hl-toolbar').forEach(function (el) {
+      el.classList.add('hidden');
+    });
+
+    let filledAnyTextarea = false;
+
+    // Populate structured answers if available
+    if (Array.isArray(structured) && structured.length > 0) {
+      const subqMap = {};
+      structured.forEach(function (item) {
+        if (!item) return;
+        const key = String(item.slot_id || item.box_id || item.label || item.subq || '');
+        const val = item.value !== undefined ? String(item.value) : (item.answer !== undefined ? String(item.answer) : '');
+        if (key && val) subqMap[key] = val;
+      });
+      qMount.querySelectorAll('.q-subq-textarea').forEach(function (ta) {
+        const boxId = ta.getAttribute('data-subq-box-id') || '';
+        const subq = ta.getAttribute('data-subq') || '';
+        const matched = subqMap[boxId] || subqMap[subq] || '';
+        if (matched) {
+          ta.value = matched;
+          filledAnyTextarea = true;
+        }
+      });
+    }
+
+    // Populate standard open-ended subjective textarea
+    const mainTextareas = qMount.querySelectorAll('.q-subj-textarea:not(.q-extra-note-input):not(.q-subj-slot-input)');
+    if (mainTextareas.length > 0 && ansText) {
+      mainTextareas[0].value = ansText;
+      filledAnyTextarea = true;
+      const countEl = qMount.querySelector('.q-word-count');
+      if (countEl) countEl.textContent = ansText.trim().length + ' 字';
+    }
+
+    // Lock all interactive controls (keep textareas readOnly so long answers remain scrollable)
+    qMount.querySelectorAll('textarea').forEach(function (ta) {
+      ta.readOnly = true;
+    });
+    qMount.querySelectorAll('input, select, button').forEach(function (el) {
+      el.disabled = true;
+    });
+    qMount.querySelectorAll('.q-inline-blank, .q-inline-choice, .q-hl-sent').forEach(function (el) {
+      el.style.pointerEvents = 'none';
+    });
+
+    // If structured question didn't map directly into textareas (or answer was text/photo), show student's answer summary clearly
+    if (!filledAnyTextarea && (ansText || (rec && rec.drive_file_id))) {
+      const ansBox = document.createElement('div');
+      ansBox.className = 'review-restored-answer-box';
+      ansBox.innerHTML =
+        '<strong>✍️ 你的作答：</strong>' +
+        (ansText ? '<div style="white-space:pre-wrap;margin-top:4px;">' + escapeHtml(ansText) + '</div>' : '<span>（图片/手写作答）</span>');
+      qMount.appendChild(ansBox);
+    }
+
+    if (rec && rec.drive_file_id) {
+      const photoStatus = qMount.querySelector('.q-photo-status');
+      if (photoStatus) {
+        photoStatus.textContent = '📷 已提交手写拍照作答';
+      }
+    }
+  }
+
+  function renderSubjectiveReviewCard(rec, index, total, fullQuestion) {
     const SF = window.SubjectiveFeedback;
     const steps = SF ? SF.normalizeStepByStepExplanation(rec) : [];
     const card = document.createElement('div');
@@ -1108,8 +1239,7 @@
       }
     }
 
-    const stemPreview = rec.stem ? String(rec.stem).replace(/!\[[^\]]*\]\([^)]*\)/g, '[图]').slice(0, 220) : '';
-    const ansPreview = rec.answer_text ? String(rec.answer_text).slice(0, 180) : '（图片/手写作答）';
+    const ansPreview = rec.answer_text ? String(rec.answer_text) : '（图片/手写作答）';
 
     card.innerHTML =
       '<div class="review-subj-meta">' +
@@ -1120,11 +1250,53 @@
           analogyBadge +
         '</div>' +
         '<span class="review-score-badge ' + scoreCls + '">AI 批改：' + (isNaN(scoreVal) ? '-' : scoreVal) + ' / 100 分</span>' +
-      '</div>' +
-      (stemPreview ? '<div class="review-stem-box"><strong>题目：</strong>' + escapeHtml(stemPreview) + (String(rec.stem || '').length > 220 ? '…' : '') + '</div>' : '') +
-      '<div style="font-size:13px;color:var(--muted);margin-bottom:6px;"><strong>你的作答：</strong>' + escapeHtml(ansPreview) + '</div>' +
-      (rec.comment ? '<div style="font-size:13.5px;color:#1e3a8a;background:#eff6ff;padding:8px 10px;border-radius:10px;margin-bottom:8px;"><strong>💬 AI 老师总评：</strong>' + escapeHtml(rec.comment) + '</div>' : '') +
-      rubricHtml;
+      '</div>';
+
+    // Restore original question-answering screen so students can recall the full question & context
+    const origBox = document.createElement('div');
+    origBox.className = 'review-original-q-box';
+    const origHdr = document.createElement('div');
+    origHdr.className = 'review-original-q-header';
+    origHdr.textContent = '📝 原题答题画面还原';
+    origBox.appendChild(origHdr);
+
+    const qMount = document.createElement('div');
+    qMount.className = 'review-original-q-mount';
+    origBox.appendChild(qMount);
+
+    if (fullQuestion && window.QuestionTypes && typeof window.QuestionTypes.render === 'function') {
+      try {
+        const adaptedQ = Object.assign({}, fullQuestion, { type: fullQuestion.std_type || 'llm_subjective' });
+        window.QuestionTypes.render(adaptedQ, qMount, {
+          session: appState.session,
+          roundId: appState.currentRoundId,
+          mockMode: appState.mockMode,
+          readOnly: true,
+        });
+        applyReadOnlySnapshotToQuestionMount(qMount, rec);
+      } catch (_) {
+        qMount.innerHTML =
+          (rec.stem ? '<div class="review-stem-box" style="white-space:pre-wrap;"><strong>题目：</strong>' + escapeHtml(String(rec.stem)) + '</div>' : '') +
+          '<div class="review-restored-answer-box"><strong>✍️ 你的作答：</strong><div style="white-space:pre-wrap;margin-top:4px;">' + escapeHtml(ansPreview) + '</div></div>';
+      }
+    } else {
+      qMount.innerHTML =
+        (rec.stem ? '<div class="review-stem-box" style="white-space:pre-wrap;"><strong>题目：</strong>' + escapeHtml(String(rec.stem)) + '</div>' : '') +
+        '<div class="review-restored-answer-box"><strong>✍️ 你的作答：</strong><div style="white-space:pre-wrap;margin-top:4px;">' + escapeHtml(ansPreview) + '</div></div>';
+    }
+    card.appendChild(origBox);
+
+    if (rec.comment) {
+      const commentEl = document.createElement('div');
+      commentEl.style.cssText = 'font-size:13.5px;color:#1e3a8a;background:#eff6ff;padding:8px 10px;border-radius:10px;margin-bottom:8px;';
+      commentEl.innerHTML = '<strong>💬 AI 老师总评：</strong>' + escapeHtml(rec.comment);
+      card.appendChild(commentEl);
+    }
+    if (rubricHtml) {
+      const rubricWrap = document.createElement('div');
+      rubricWrap.innerHTML = rubricHtml;
+      card.appendChild(rubricWrap);
+    }
 
     // Step-by-step interactive walkthrough box
     const stepBox = document.createElement('div');
@@ -1454,9 +1626,17 @@
     if (subjSection && subjList) {
       subjList.innerHTML = '';
       if (unarchivedSubj.length > 0) {
+        const questionById = {};
+        try {
+          const allBankQuestions = await window.BankLoader.loadShardsByFilter({ subject: 'ALL', grade: 'ALL' });
+          allBankQuestions.forEach(function (q) {
+            if (q && q.question_id) questionById[q.question_id] = q;
+          });
+        } catch (_) {}
         subjSection.classList.remove('hidden');
         unarchivedSubj.forEach(function (rec, idx) {
-          subjList.appendChild(renderSubjectiveReviewCard(rec, idx, unarchivedSubj.length));
+          const fullQ = rec && rec.question_id ? questionById[rec.question_id] : null;
+          subjList.appendChild(renderSubjectiveReviewCard(rec, idx, unarchivedSubj.length, fullQ));
         });
       } else {
         subjSection.classList.add('hidden');
@@ -1638,6 +1818,7 @@
       }
       await window.AdaptiveDashboard.render(sid);
       await previewDynamicRoundInfo();
+      await maybeAutoOpenSubjectiveReviewModal();
       return syncRes;
     } catch (e) {
       setHydrationBanner('warn', '⚠️ 云端同步发生异常，请点击右上角「☁️ 同步云端」重试');
@@ -1685,7 +1866,10 @@
     await previewDynamicRoundInfo();
     updateStatusPills();
     probeCloudConnection();
-    await tryResumeCheckpoint();
+    const resumed = await tryResumeCheckpoint();
+    if (!resumed) {
+      await maybeAutoOpenSubjectiveReviewModal();
+    }
   }
 
   function bindEvents() {
