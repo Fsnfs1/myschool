@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "totalQuestions": 3764,
+  "totalQuestions": 3756,
   "v3Count": 3540,
   "v4Count": 505,
   "shardCount": 15,
@@ -377,16 +377,16 @@
       "file": "banks/g4u_cn.json",
       "subject": "语文",
       "grade": "四年级上册",
-      "count": 1379,
-      "sizeBytes": 3985674,
+      "count": 1375,
+      "sizeBytes": 4062789,
       "types": {
         "single_choice": 662,
-        "matching_pool": 267,
+        "matching_pool": 263,
         "llm_subjective": 338,
         "multi_choice_cloze": 112
       },
       "difficulties": {
-        "L2-进阶": 745,
+        "L2-进阶": 741,
         "L1-基础": 395,
         "L3-挑战": 238,
         "L4-拓展": 1
@@ -445,23 +445,23 @@
       "file": "banks/g6_cn.json",
       "subject": "语文",
       "grade": "六年级/小升初",
-      "count": 141,
-      "sizeBytes": 367348,
+      "count": 137,
+      "sizeBytes": 359593,
       "types": {
-        "matching_pool": 59,
+        "matching_pool": 55,
         "multi_choice_cloze": 6,
         "single_choice": 59,
         "llm_subjective": 17
       },
       "difficulties": {
-        "L2-进阶": 120,
+        "L2-进阶": 117,
         "L3-挑战": 3,
-        "L1-基础": 18
+        "L1-基础": 17
       },
       "topKnowledgePoints": [
         "字音",
-        "看拼音写汉字",
         "选字",
+        "看拼音写汉字",
         "词语搭配",
         "字形易错字",
         "多音字",

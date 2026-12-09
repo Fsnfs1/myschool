@@ -8,15 +8,21 @@ under banks/, exports exports/Rubric_Bank.csv and exports/image_triage_manifest.
 """
 
 import csv
+import hashlib
 import json
 import os
+import random
 import re
+import sys
 import xml.etree.ElementTree as ET
 import zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
 import yaml
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from hanzi_confusables import generate_word_distractors
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 WORKSPACE_ROOT = BASE_DIR.parent
@@ -878,6 +884,11 @@ def audit_question_quality(q: dict):
 
     # 8. Corrupted matching_pool (blank-slot mismatch, zero blanks, or garbage options)
     if q.get("std_type") == "matching_pool":
+        if q.get("question_id") in {
+            "P02-G4U-CN-0073", "P02-G4U-CN-0080", "P02-G4U-CN-0084", "P02-G4U-CN-0225",
+            "P07-G6X-CN-0116", "P07-G6X-CN-0125", "P07-G6X-CN-0171", "P07-G6X-CN-0192",
+        }:
+            reasons.append("mp_unanswerable_number_only_options")
         mk = str((q.get("answer") or {}).get("machine_key") or "").strip()
         ans_pairs = re.findall(r"(\d+)\s*[-:]\s*([A-Z])", mk)
         slot_count = len(ans_pairs)
@@ -937,6 +948,97 @@ UNORDERED_MATCHING_GROUPS = {
 }
 
 
+def is_pinyin_to_hanzi_matching_pool(q: dict) -> bool:
+    """Return True if q is a matching_pool question whose task is 看拼音写汉字/词语."""
+    if q.get("std_type") != "matching_pool":
+        return False
+    stem = q.get("stem") or ""
+    kps = " ".join(q.get("knowledge_points") or [])
+    opts = q.get("options") or []
+    non_red = [o.get("text", "") for o in opts if not o.get("is_redundant")]
+    if not non_red or not any(re.search(r"[\u4e00-\u9fff]", t) for t in non_red):
+        return False
+    if any(kw in (stem + " " + kps) for kw in [
+        "看拼音", "读拼音", "拼写", "规范书写词语", "生字特派员", "小小书法家",
+        "会填汉字", "写得又对又好", "拼一拼", "拼读写", "词语盘点", "开心词典",
+    ]):
+        return True
+    return False
+
+
+def upgrade_pinyin_matching_pool(q: dict):
+    """
+    Clean zero-width spaces, strip pinyin-fragment garbage distractors,
+    and attach per-slot 4-choice orthographic/homophone confusables (`slot_options`).
+    """
+    opts = q.get("options") or []
+    for o in opts:
+        if o.get("text"):
+            o["text"] = re.sub(r"[\u200b\ufeff]", "", o["text"]).strip()
+
+    if not is_pinyin_to_hanzi_matching_pool(q):
+        return
+
+    mk = str((q.get("answer") or {}).get("machine_key") or "").strip()
+    pairs = re.findall(r"(\d+)\s*[-:]\s*([A-Z])", mk)
+    if not pairs:
+        return
+
+    opt_by_key = {o["key"]: o["text"] for o in opts if not o.get("is_redundant")}
+    all_answer_words = set(opt_by_key.values())
+    qid = q.get("question_id", "")
+
+    slot_options = {}
+    pool_distractors = []
+    seen_pool = set(all_answer_words)
+
+    for slot_id, ans_key in pairs:
+        raw_word = opt_by_key.get(ans_key, "")
+        clean_word = re.sub(r"^\d+[．.]", "", raw_word).strip()
+        if not clean_word or not re.search(r"[\u4e00-\u9fff]", clean_word):
+            continue
+
+        # If glued multi-word (e.g. "进攻　权势..."), use first word for distractor generation
+        target_for_gen = re.split(r"[\u3000\s]+", clean_word)[0]
+        distractors = generate_word_distractors(
+            target_for_gen, n=3, forbid=all_answer_words, seed_key=f"{qid}:{slot_id}"
+        )
+        if len(distractors) < 3:
+            continue
+
+        for d in distractors:
+            if d not in seen_pool:
+                seen_pool.add(d)
+                pool_distractors.append(d)
+
+        choices = [{"text": clean_word, "is_correct": True}] + [
+            {"text": d, "is_correct": False} for d in distractors
+        ]
+        h = hashlib.md5(f"{qid}:slot:{slot_id}".encode("utf-8")).hexdigest()
+        rng = random.Random(int(h[:8], 16))
+        rng.shuffle(choices)
+
+        slot_options[slot_id] = [
+            {"key": chr(65 + idx), "text": c["text"], "is_correct": c["is_correct"]}
+            for idx, c in enumerate(choices)
+        ]
+
+    if slot_options:
+        q["slot_options"] = slot_options
+
+    # Replace any non-CJK / pinyin-fragment redundant options in q["options"] with real Hanzi distractors
+    new_opts = [o for o in opts if not o.get("is_redundant")]
+    used_keys = {o["key"] for o in new_opts}
+    next_ord = 65
+    for d in pool_distractors[:3]:
+        while chr(next_ord) in used_keys:
+            next_ord += 1
+        k = chr(next_ord)
+        used_keys.add(k)
+        new_opts.append({"key": k, "text": d, "is_redundant": True})
+    q["options"] = new_opts
+
+
 def apply_unordered_groups(q):
     cfg = UNORDERED_MATCHING_GROUPS.get(q.get("question_id"))
     if not cfg:
@@ -987,6 +1089,7 @@ def main():
             })
             continue
         apply_unordered_groups(q)
+        upgrade_pinyin_matching_pool(q)
         all_items.append(q)
 
     (EXPORTS_DIR / "excluded_broken_stems.json").write_text(

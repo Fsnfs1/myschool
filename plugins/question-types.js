@@ -553,6 +553,8 @@
       }
       renderQuestionHeader(q, container, { numberBlanks: true, slotIds: slotIds });
       const assignments = {};
+      const selectedLabels = {};
+      const hasSlotOptions = Boolean(q.slot_options && Object.keys(q.slot_options).length > 0);
       let activeSlot = slotIds[0] || '1';
       let changeCount = 0;
 
@@ -587,6 +589,7 @@
         if (isLocked) return;
         if (assignments[sId]) {
           delete assignments[sId];
+          delete selectedLabels[sId];
           changeCount++;
         }
         activeSlot = sId;
@@ -599,7 +602,56 @@
         }
       }
 
+      function renderPoolOptions() {
+        poolRow.innerHTML = '';
+        const optsToRender = hasSlotOptions && Array.isArray(q.slot_options[activeSlot])
+          ? q.slot_options[activeSlot]
+          : (q.options || []);
+
+        optsToRender.forEach(function (opt) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'q-opt-btn q-pool-btn';
+          btn.setAttribute('data-key', opt.key);
+          btn.innerHTML =
+            '<span class="opt-key">' + escapeHtml(opt.key) + '</span>' +
+            '<span class="opt-body">' + formatRichText(opt.text) + '</span>';
+          btn.addEventListener('click', function () {
+            if (isLocked) return;
+            let assignedVal = opt.key;
+            if (hasSlotOptions) {
+              const expectedPair = expectedSlots.find(function (s) { return s.slot === activeSlot; });
+              const expectedKey = expectedPair ? expectedPair.key : '';
+              assignedVal = opt.is_correct ? expectedKey : ('ERR_' + opt.key);
+            }
+            if (assignments[activeSlot] && assignments[activeSlot] !== assignedVal) changeCount++;
+            assignments[activeSlot] = assignedVal;
+            selectedLabels[activeSlot] = opt.text;
+            // Auto-advance to next unfilled slot (searching forward from activeSlot, wrapping around)
+            const curIdx = Math.max(0, slotIds.indexOf(activeSlot));
+            for (let offset = 1; offset <= slotCount; offset++) {
+              const sId = slotIds[(curIdx + offset) % slotCount];
+              if (!assignments[sId]) {
+                activeSlot = sId;
+                break;
+              }
+            }
+            refreshUI();
+            if (ctx && typeof ctx.onAnswerChange === 'function') {
+              ctx.onAnswerChange({
+                value: formatAssignments(assignments, expectedSlots),
+                changeCount: changeCount,
+              });
+            }
+          });
+          poolRow.appendChild(btn);
+        });
+      }
+
       function refreshUI() {
+        if (hasSlotOptions) {
+          renderPoolOptions();
+        }
         slotRow.innerHTML = '';
         for (let i = 0; i < slotCount; i++) {
           const sId = expectedSlots[i] ? expectedSlots[i].slot : String(i + 1);
@@ -607,6 +659,9 @@
           const matchedOpt = (q.options || []).find(function (o) {
             return o.key === assignedKey;
           });
+          const displayLabel = selectedLabels[sId]
+            ? selectedLabels[sId]
+            : (matchedOpt ? matchedOpt.key + '. ' + matchedOpt.text : '');
           const card = document.createElement('button');
           card.type = 'button';
           card.setAttribute('data-slot-chip', sId);
@@ -614,7 +669,7 @@
           card.innerHTML =
             '<span class="slot-num">空 ' + escapeHtml(sId) + '</span>' +
             '<span class="slot-val">' +
-            (matchedOpt ? escapeHtml(matchedOpt.key + '. ' + matchedOpt.text) + ' ✕' : '待选') +
+            (displayLabel ? escapeHtml(displayLabel) + ' ✕' : '待选') +
             '</span>';
           card.addEventListener('click', function () {
             if (isLocked) return;
@@ -672,7 +727,8 @@
           });
           badge.classList.toggle('active', !isLocked && activeSlot === sId);
           badge.classList.toggle('filled', Boolean(assignedKey));
-          badge.textContent = matchedOpt ? '空' + sId + ': ' + matchedOpt.text + (isLocked ? '' : ' ✕') : '空' + sId;
+          const inlineLabel = selectedLabels[sId] || (matchedOpt ? matchedOpt.text : '');
+          badge.textContent = inlineLabel ? '空' + sId + ': ' + inlineLabel + (isLocked ? '' : ' ✕') : '空' + sId;
         });
       }
 
@@ -693,39 +749,9 @@
         });
       });
 
-      (q.options || []).forEach(function (opt) {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'q-opt-btn q-pool-btn';
-        btn.setAttribute('data-key', opt.key);
-        btn.innerHTML =
-          '<span class="opt-key">' + escapeHtml(opt.key) + '</span>' +
-          '<span class="opt-body">' + formatRichText(opt.text) + '</span>';
-        btn.addEventListener('click', function () {
-          if (isLocked) return;
-          // Always allow assigning (and reusing) any pool option into activeSlot.
-          // To clear a filled slot, click the filled inline blank badge or slot chip (✕).
-          if (assignments[activeSlot] && assignments[activeSlot] !== opt.key) changeCount++;
-          assignments[activeSlot] = opt.key;
-          // Auto-advance to next unfilled slot (searching forward from activeSlot, wrapping around)
-          const curIdx = Math.max(0, slotIds.indexOf(activeSlot));
-          for (let offset = 1; offset <= slotCount; offset++) {
-            const sId = slotIds[(curIdx + offset) % slotCount];
-            if (!assignments[sId]) {
-              activeSlot = sId;
-              break;
-            }
-          }
-          refreshUI();
-          if (ctx && typeof ctx.onAnswerChange === 'function') {
-            ctx.onAnswerChange({
-              value: formatAssignments(assignments, expectedSlots),
-              changeCount: changeCount,
-            });
-          }
-        });
-        poolRow.appendChild(btn);
-      });
+      if (!hasSlotOptions) {
+        renderPoolOptions();
+      }
 
       function formatAssignments(map, slots) {
         return slots.map(function (s) {
@@ -1483,7 +1509,7 @@
           '<textarea class="q-subj-textarea q-subj-slot-input" rows="2" placeholder="请在此输入当前小题/空格的答案..."></textarea>' +
           '<div class="q-subj-slot-actions">' +
             '<button type="button" class="btn-secondary btn-sm q-subj-slot-clear">清空本空</button>' +
-            '<button type="button" class="btn-primary btn-sm q-subj-slot-confirm">✓ 确认上题干</button>' +
+            '<button type="button" class="btn-slot-confirm btn-sm q-subj-slot-confirm">✓ 确认上题干</button>' +
           '</div>' +
         '</div>';
       const bannerNode = subWrap.querySelector('.q-subj-banner');
@@ -1497,6 +1523,30 @@
       slotInputEl = composerWrap.querySelector('.q-subj-slot-input');
       slotConfirmBtn = composerWrap.querySelector('.q-subj-slot-confirm');
       slotClearBtn = composerWrap.querySelector('.q-subj-slot-clear');
+
+      // Build slot chip buttons once and reuse them to avoid DOM thrashing & scrollTop resets on mobile
+      if (slotChipsRow) {
+        blankEntries.forEach(function (b) {
+          const chip = document.createElement('button');
+          chip.type = 'button';
+          chip.className = 'q-slot-chip';
+          const numSpan = document.createElement('span');
+          numSpan.className = 'slot-num';
+          numSpan.textContent = b.id;
+          const valSpan = document.createElement('span');
+          valSpan.className = 'slot-val';
+          valSpan.textContent = '待填';
+          chip.appendChild(numSpan);
+          chip.appendChild(valSpan);
+          chip.addEventListener('click', function () {
+            if (isLocked) return;
+            selectBlankSlot(b.id, true, false);
+          });
+          slotChipsRow.appendChild(chip);
+          b.chipEl = chip;
+          b.chipValEl = valSpan;
+        });
+      }
     }
 
     hdr.querySelectorAll('.q-inline-choice-group').forEach(function (grp) {
@@ -1572,6 +1622,10 @@
       };
     }
 
+    let lastProgressText = '';
+    let lastHlPreviewHtml = '';
+    let summaryRafId = 0;
+
     function refreshSummaryUI() {
       const items = collectStructuredItems();
       const totalItems = highlightTasks.length + choiceEntries.length + blankEntries.length + subqBoxEntries.length;
@@ -1579,10 +1633,14 @@
         return it.kind !== 'note' && String(it.value || '').trim().length > 0;
       }).length;
       if (progressEl) {
-        progressEl.textContent = '已作答 ' + filledItems + ' / ' + totalItems + ' 项';
+        const nextProgressText = '已作答 ' + filledItems + ' / ' + totalItems + ' 项';
+        if (nextProgressText !== lastProgressText) {
+          progressEl.textContent = nextProgressText;
+          lastProgressText = nextProgressText;
+        }
       }
       if (hlPreviewBox && hasHighlight) {
-        hlPreviewBox.innerHTML = highlightTasks.map(function (t) {
+        const nextHlHtml = highlightTasks.map(function (t) {
           const val = getHighlightText(t.id);
           return (
             '<div class="q-hl-preview-row">' +
@@ -1593,10 +1651,23 @@
             '</div>'
           );
         }).join('');
+        if (nextHlHtml !== lastHlPreviewHtml) {
+          hlPreviewBox.innerHTML = nextHlHtml;
+          lastHlPreviewHtml = nextHlHtml;
+        }
       }
       if (ctx && typeof ctx.onAnswerChange === 'function') {
         ctx.onAnswerChange(buildAnswerPayload());
       }
+    }
+
+    function scheduleSummaryRefresh() {
+      if (summaryRafId) return;
+      const raf = typeof requestAnimationFrame === 'function' ? requestAnimationFrame : function (fn) { return setTimeout(fn, 16); };
+      summaryRafId = raf(function () {
+        summaryRafId = 0;
+        refreshSummaryUI();
+      });
     }
 
     // Highlight pen switching & clearing
@@ -1714,61 +1785,107 @@
     });
 
     // Per-slot subjective blank composer (matching_pool-style: select slot -> type -> confirm -> answer goes up onto stem line)
-    function refreshBlankSlotsUI() {
-      if (blankEntries.length === 0) return;
-
-      // 1. Sync inline blank badges inside stem
-      blankEntries.forEach(function (b) {
-        const val = String(blankValues[b.id] || '').trim();
-        b.el.classList.toggle('active', !isLocked && activeBlankId === b.id);
-        b.el.classList.toggle('filled', Boolean(val));
-        b.el.textContent = val ? b.id + '：' + val : b.id;
-      });
-
-      // 2. Render slot chips row
-      if (slotChipsRow) {
-        slotChipsRow.innerHTML = '';
-        blankEntries.forEach(function (b) {
-          const val = String(blankValues[b.id] || '').trim();
-          const preview = val.length > 10 ? val.slice(0, 10) + '…' : val;
-          const chip = document.createElement('button');
-          chip.type = 'button';
-          chip.className = 'q-slot-chip' + (!isLocked && activeBlankId === b.id ? ' active' : '') + (val ? ' filled' : '');
-          chip.innerHTML =
-            '<span class="slot-num">' + escapeHtml(b.id) + '</span>' +
-            '<span class="slot-val">' + (val ? escapeHtml(preview) + ' ✓' : '待填') + '</span>';
-          chip.addEventListener('click', function () {
-            if (isLocked) return;
-            selectBlankSlot(b.id, true);
-          });
-          slotChipsRow.appendChild(chip);
-        });
-      }
-
-      // 3. Update banner & placeholder
-      if (slotBannerEl) {
-        slotBannerEl.textContent = isLocked
-          ? '📋 已提交批改：各小题答案已按题号记录并同步至题干横线'
-          : '👇 当前正在为【' + activeBlankId + '】作答：输入后点「确认上题干」，答案即显示在上方横线上';
-      }
-      if (slotInputEl && activeBlankId) {
-        slotInputEl.placeholder = '请在此输入【' + activeBlankId + '】的答案，写完点击「确认上题干」...';
+    function focusInputSafely(el) {
+      if (!el || typeof el.focus !== 'function') return;
+      try {
+        el.focus({ preventScroll: true });
+      } catch (err) {
+        el.focus();
       }
     }
 
-    function selectBlankSlot(bid, shouldFocus) {
+    function keepActiveChipVisible(chipEl) {
+      if (!slotChipsRow || !chipEl) return;
+      const rowTop = slotChipsRow.scrollTop;
+      const rowBottom = rowTop + slotChipsRow.clientHeight;
+      const chipTop = chipEl.offsetTop;
+      const chipBottom = chipTop + chipEl.offsetHeight;
+      if (chipTop < rowTop) {
+        slotChipsRow.scrollTop = Math.max(0, chipTop - 6);
+      } else if (chipBottom > rowBottom) {
+        slotChipsRow.scrollTop = chipBottom - slotChipsRow.clientHeight + 6;
+      }
+    }
+
+    function refreshBlankSlotsUI() {
+      if (blankEntries.length === 0) return;
+
+      let activeChipEl = null;
+
+      // 1. Incrementally sync inline blank badges & cached slot chips (zero DOM destroy/recreate)
+      blankEntries.forEach(function (b) {
+        const val = String(blankValues[b.id] || '').trim();
+        const isActive = !isLocked && activeBlankId === b.id;
+        const isFilled = Boolean(val);
+
+        b.el.classList.toggle('active', isActive);
+        b.el.classList.toggle('filled', isFilled);
+        const nextBadgeText = val ? b.id + '：' + val : b.id;
+        if (b.el.textContent !== nextBadgeText) {
+          b.el.textContent = nextBadgeText;
+        }
+
+        if (b.chipEl) {
+          b.chipEl.classList.toggle('active', isActive);
+          b.chipEl.classList.toggle('filled', isFilled);
+          if (isActive) activeChipEl = b.chipEl;
+        }
+        if (b.chipValEl) {
+          const preview = val.length > 10 ? val.slice(0, 10) + '…' : val;
+          const nextChipVal = val ? preview + ' ✓' : '待填';
+          if (b.chipValEl.textContent !== nextChipVal) {
+            b.chipValEl.textContent = nextChipVal;
+          }
+        }
+      });
+
+      if (activeChipEl) {
+        keepActiveChipVisible(activeChipEl);
+      }
+
+      // 2. Update banner & placeholder
+      if (slotBannerEl) {
+        const nextBanner = isLocked
+          ? '📋 已提交批改：各小题答案已按题号记录并同步至题干横线'
+          : '👇 当前正在为【' + activeBlankId + '】作答：输入后点「确认上题干」，答案即显示在上方横线上';
+        if (slotBannerEl.textContent !== nextBanner) {
+          slotBannerEl.textContent = nextBanner;
+        }
+      }
+      if (slotInputEl && activeBlankId) {
+        const nextPlaceholder = '请在此输入【' + activeBlankId + '】的答案，写完点击「确认上题干」...';
+        if (slotInputEl.placeholder !== nextPlaceholder) {
+          slotInputEl.placeholder = nextPlaceholder;
+        }
+      }
+    }
+
+    function saveDraftOfActiveBlank() {
+      if (isLocked || !activeBlankId || !slotInputEl) return;
+      const draft = slotInputEl.value.trim();
+      if (draft && blankValues[activeBlankId] !== draft) {
+        blankValues[activeBlankId] = draft;
+        changeCount++;
+      }
+    }
+
+    function selectBlankSlot(bid, shouldFocus, scrollIntoComposer) {
       if (isLocked || !bid) return;
+      if (activeBlankId && activeBlankId !== bid) {
+        saveDraftOfActiveBlank();
+      }
       activeBlankId = bid;
       if (slotInputEl) {
         slotInputEl.value = blankValues[bid] || '';
-        if (shouldFocus) {
-          slotInputEl.focus();
-          if (typeof slotInputEl.scrollIntoView === 'function') {
-            slotInputEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-          }
-        }
       }
       refreshBlankSlotsUI();
+      refreshSummaryUI();
+      if (shouldFocus && slotInputEl) {
+        if (scrollIntoComposer && typeof slotInputEl.scrollIntoView === 'function') {
+          slotInputEl.scrollIntoView({ behavior: 'auto', block: 'nearest' });
+        }
+        focusInputSafely(slotInputEl);
+      }
     }
 
     function commitActiveBlank(advanceToNext) {
@@ -1779,6 +1896,7 @@
       }
       blankValues[activeBlankId] = newVal;
 
+      let advanced = false;
       if (advanceToNext) {
         // Advance to next unfilled blank (wrapping around)
         const curIdx = blankEntries.findIndex(function (b) { return b.id === activeBlankId; });
@@ -1793,18 +1911,22 @@
         if (nextBlank) {
           activeBlankId = nextBlank.id;
           slotInputEl.value = blankValues[activeBlankId] || '';
-          slotInputEl.focus();
+          advanced = true;
         }
       }
+      // Update stem badges & chips FIRST, then re-focus with preventScroll to avoid iOS viewport jump/freeze
       refreshBlankSlotsUI();
       refreshSummaryUI();
+      if (advanced) {
+        focusInputSafely(slotInputEl);
+      }
     }
 
     if (blankEntries.length > 0) {
       blankEntries.forEach(function (entry) {
         entry.el.addEventListener('click', function () {
           if (isLocked) return;
-          selectBlankSlot(entry.id, true);
+          selectBlankSlot(entry.id, true, true);
         });
       });
 
@@ -1821,10 +1943,18 @@
           changeCount++;
           refreshBlankSlotsUI();
           refreshSummaryUI();
-          slotInputEl.focus();
+          focusInputSafely(slotInputEl);
         });
       }
       if (slotInputEl) {
+        let isComposing = false;
+        slotInputEl.addEventListener('compositionstart', function () {
+          isComposing = true;
+        });
+        slotInputEl.addEventListener('compositionend', function () {
+          isComposing = false;
+          scheduleSummaryRefresh();
+        });
         slotInputEl.addEventListener('keydown', function (e) {
           if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
             e.preventDefault();
@@ -1832,7 +1962,8 @@
           }
         });
         slotInputEl.addEventListener('input', function () {
-          refreshSummaryUI();
+          if (isComposing) return;
+          scheduleSummaryRefresh();
         });
       }
       refreshBlankSlotsUI();
@@ -1841,7 +1972,7 @@
     // Per-subquestion open textarea listeners
     subqBoxEntries.forEach(function (entry) {
       entry.el.addEventListener('input', function () {
-        refreshSummaryUI();
+        scheduleSummaryRefresh();
       });
     });
 
@@ -1849,11 +1980,11 @@
     if (extraToggleBtn && extraNoteEl) {
       extraToggleBtn.addEventListener('click', function () {
         extraNoteEl.classList.toggle('hidden');
-        if (!extraNoteEl.classList.contains('hidden')) extraNoteEl.focus();
+        if (!extraNoteEl.classList.contains('hidden')) focusInputSafely(extraNoteEl);
       });
       extraNoteEl.addEventListener('input', function () {
         extraNoteVal = extraNoteEl.value;
-        refreshSummaryUI();
+        scheduleSummaryRefresh();
       });
     }
 
@@ -1904,8 +2035,15 @@
     return {
       getAnswer: buildAnswerPayload,
       showReview: function (gradeResult) {
+        // Persist any unsaved text in the active blank composer before locking UI
+        if (activeBlankId && slotInputEl && slotInputEl.value.trim() && !String(blankValues[activeBlankId] || '').trim()) {
+          blankValues[activeBlankId] = slotInputEl.value.trim();
+        }
         isLocked = true;
-        blankEntries.forEach(function (b) { b.el.disabled = true; });
+        blankEntries.forEach(function (b) {
+          b.el.disabled = true;
+          if (b.chipEl) b.chipEl.disabled = true;
+        });
         if (slotInputEl) slotInputEl.disabled = true;
         if (slotConfirmBtn) slotConfirmBtn.disabled = true;
         if (slotClearBtn) slotClearBtn.disabled = true;

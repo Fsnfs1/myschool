@@ -1,5 +1,5 @@
 {
-  "count": 281,
+  "count": 289,
   "repairedCount": 150,
   "reasonCounts": {
     "mp_blank_slot_mismatch": 104,
@@ -10,6 +10,7 @@
     "missing_reading_passage": 30,
     "mp_garbage_option_bare_letter": 17,
     "mp_garbage_option_stray_pinyin": 10,
+    "mp_unanswerable_number_only_options": 8,
     "unspecified_lesson_or_story": 7,
     "missing_figure_or_table": 3,
     "explanation_leaked_as_stem": 2
@@ -1242,6 +1243,16 @@
       "stem": "（2025上·四年级单元测试）按要求完成句子练习。\n(1)小明犯了错误，被叫进办公室，心里像____________。（写一句恰当的歇后语）\n(2)将句子长话短说，再完成练习（填序号）。\n①赫拉克勒斯看到普罗米修斯被锁在悬崖上，心中愤愤不平，便挽弓搭箭，射死了那只鹫鹰，又用石头砸碎了锁链。\n②_______________________________\n☆我发现，句①_____________，句②__________。（A．简洁明了 B．具体生动）"
     },
     {
+      "question_id": "P02-G4U-CN-0225",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_unanswerable_number_only_options"
+      ],
+      "stem": "丽丽正在布置书法展示区。\n（1）请你将“[[uline]]时光如川浪淘沙，青史留名多俊杰。[[/uline]]”这句话正确、规范地书写在右边的田字格里。\n小小书法家\n![P02-G4U-CN-0225_img01](assets/images/P02-G4U-CN-0225_img01.png)\n（2）丽丽分享提高书写速度的好方法，下列说法有误的一项是（   ）"
+    },
+    {
       "question_id": "P04-G4U-CN-0086",
       "std_type": "matching_pool",
       "grade": "四年级上册",
@@ -1311,6 +1322,36 @@
         "mp_no_blanks_in_stem"
       ],
       "stem": "（原卷第 36 题，请结合下方图片作答）"
+    },
+    {
+      "question_id": "P02-G4U-CN-0073",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_unanswerable_number_only_options"
+      ],
+      "stem": "读句子，根据拼音写词语。\n（1）火神很 ![P02-G4U-CN-0073_img01](assets/images/P02-G4U-CN-0073_img01.png) 普罗米修斯，想让普罗米修斯承认错误，归还火种，但是普罗米修斯 ![P02-G4U-CN-0073_img02](assets/images/P02-G4U-CN-0073_img02.png) 地拒绝了。\n（2） ![P02-G4U-CN-0073_img03](assets/images/P02-G4U-"
+    },
+    {
+      "question_id": "P02-G4U-CN-0080",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_unanswerable_number_only_options"
+      ],
+      "stem": "读句子，根据拼音写汉字。\n（1）我们不确定是 ![P02-G4U-CN-0080_img01](assets/images/P02-G4U-CN-0080_img01.png) 继续生产这种产 ![P02-G4U-CN-0080_img02](assets/images/P02-G4U-CN-0080_img02.png) 。\n（2）虽然我不出众，可妈妈 ![P02-G4U-CN-0080_img03](assets/images/P02-G4U-CN-0080_img03."
+    },
+    {
+      "question_id": "P02-G4U-CN-0084",
+      "std_type": "matching_pool",
+      "grade": "四年级上册",
+      "subject": "语文",
+      "reasons": [
+        "mp_unanswerable_number_only_options"
+      ],
+      "stem": "读句子，看拼音，写词语。\n（1）教练的 ![P02-G4U-CN-0084_img01](assets/images/P02-G4U-CN-0084_img01.png) ，让她重新 ![P02-G4U-CN-0084_img02](assets/images/P02-G4U-CN-0084_img02.png) 起来了。\n（2）周恩来是一位 ![P02-G4U-CN-0084_img03](assets/images/P02-G4U-CN-0084_img03.png) 天"
     },
     {
       "question_id": "P02-G4U-CN-0315",
@@ -2532,6 +2573,26 @@
       "stem": "给语段中加点字选择正确的读音，正确的一项是（     ）"
     },
     {
+      "question_id": "P07-G6X-CN-0116",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "mp_unanswerable_number_only_options"
+      ],
+      "stem": "A．时光[[dot]]荏[[/dot]]苒（rěn）；\n（1） ![P07-G6X-CN-0116_img01](assets/images/P07-G6X-CN-0116_img01.png) 农忙时，微风吹动着肥壮的麦苗， ![P07-G6X-CN-0116_img02](assets/images/P07-G6X-CN-0116_img02.png) 了很久的 ![P07-G6X-CN-0116_img03](assets/images/P07-G6X-CN-0116_"
+    },
+    {
+      "question_id": "P07-G6X-CN-0125",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "mp_unanswerable_number_only_options"
+      ],
+      "stem": "读语境，写词语。\n（1）秋日的早晨， ![P07-G6X-CN-0125_img01](assets/images/P07-G6X-CN-0125_img01.png) 远处山林，层林尽染，阵阵 ![P07-G6X-CN-0125_img02](assets/images/P07-G6X-CN-0125_img02.png) 过，带来淡淡的果香味。\n（2）课堂上，孙中山不怕挨打的风险， ![P07-G6X-CN-0125_img03](assets/images/P07-G6"
+    },
+    {
       "question_id": "P07-G6X-CN-0126",
       "std_type": "matching_pool",
       "grade": "六年级/小升初",
@@ -2564,6 +2625,26 @@
         "mp_no_blanks_in_stem"
       ],
       "stem": "（原卷第 63 题，请结合下方图片作答）"
+    },
+    {
+      "question_id": "P07-G6X-CN-0171",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "mp_unanswerable_number_only_options"
+      ],
+      "stem": "读语境，写词语。\n（1）大雪过后， ![P07-G6X-CN-0171_img01](assets/images/P07-G6X-CN-0171_img01.png) 白茫茫一片， ![P07-G6X-CN-0171_img02](assets/images/P07-G6X-CN-0171_img02.png) 挂在枝头， ![P07-G6X-CN-0171_img03](assets/images/P07-G6X-CN-0171_img03.png) 抱着食物躲进树洞，整个"
+    },
+    {
+      "question_id": "P07-G6X-CN-0192",
+      "std_type": "matching_pool",
+      "grade": "六年级/小升初",
+      "subject": "语文",
+      "reasons": [
+        "mp_unanswerable_number_only_options"
+      ],
+      "stem": "适合填入文段“[[uline]]＿＿＿[[/uline]]”上的字是（   ）"
     },
     {
       "question_id": "P07-G6X-CN-0193",
