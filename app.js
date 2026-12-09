@@ -49,6 +49,24 @@
     }
   }
 
+  const TOP_SCREENS = [
+    'auth-screen',
+    'app-shell',
+    'fullscreen-quiz-overlay',
+    'fullscreen-reward-overlay',
+    'fullscreen-game-overlay',
+  ];
+
+  function showOnlyScreen(activeId) {
+    TOP_SCREENS.forEach(function (id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('hidden', id !== activeId);
+    });
+    if (typeof window !== 'undefined' && window.scrollTo) {
+      window.scrollTo(0, 0);
+    }
+  }
+
   function tryEnterFullscreen() {
     try {
       const target = document.documentElement;
@@ -229,12 +247,9 @@
         '本轮动态推题 ' + plan.roundSize + ' 题（' + plan.roundSizeReason + ' · 能力 θ=' + Number(plan.thetaUsed).toFixed(2) + '）';
     }
 
-    // Close reward/game overlays and open distraction-free Fullscreen Quiz Overlay
-    document.getElementById('fullscreen-reward-overlay').classList.add('hidden');
-    document.getElementById('fullscreen-game-overlay').classList.add('hidden');
-    const quizOverlay = document.getElementById('fullscreen-quiz-overlay');
-    quizOverlay.classList.remove('hidden');
-    tryEnterFullscreen(quizOverlay);
+    // Hide lobby completely and open distraction-free Fullscreen Quiz Overlay
+    showOnlyScreen('fullscreen-quiz-overlay');
+    tryEnterFullscreen();
 
     if (appState.gameEndTs > 0) {
       const delayMs = Date.now() - appState.gameEndTs;
@@ -386,7 +401,7 @@
 
     renderRushedGuessGate();
     await renderRewardGamePicker();
-    document.getElementById('fullscreen-reward-overlay').classList.remove('hidden');
+    showOnlyScreen('fullscreen-reward-overlay');
     window.AdaptiveDashboard.render(appState.session.sid);
     previewDynamicRoundInfo();
   }
@@ -482,15 +497,13 @@
     appState.activeGameScore = 0;
     appState.gameStartTs = Date.now();
 
-    document.getElementById('fullscreen-reward-overlay').classList.add('hidden');
-    const gameOverlay = document.getElementById('fullscreen-game-overlay');
-    gameOverlay.classList.remove('hidden');
+    showOnlyScreen('fullscreen-game-overlay');
     document.getElementById('active-game-title').textContent = '🎮 ' + g.title;
     document.getElementById('active-game-score-pill').textContent = '当前得分: 0';
     document.getElementById('active-game-timer-pill').textContent = '游玩 0s';
     document.getElementById('game-iframe').src = g.path;
 
-    tryEnterFullscreen(gameOverlay);
+    tryEnterFullscreen();
 
     if (appState.gameTimerId) clearInterval(appState.gameTimerId);
     appState.gameTimerId = setInterval(function () {
@@ -555,8 +568,7 @@
 
   async function enterApp(session) {
     appState.session = session;
-    document.getElementById('auth-screen').classList.add('hidden');
-    document.getElementById('app-shell').classList.remove('hidden');
+    showOnlyScreen('app-shell');
     document.getElementById('user-badge').textContent = session.sid || 'USER01';
 
     window.AdaptiveQuestionTypes.registerAll();
@@ -608,7 +620,7 @@
     });
     document.getElementById('quiz-exit-btn').addEventListener('click', function () {
       if (appState.timerId) clearInterval(appState.timerId);
-      document.getElementById('fullscreen-quiz-overlay').classList.add('hidden');
+      showOnlyScreen('app-shell');
       tryExitFullscreen();
       if (appState.session) window.AdaptiveDashboard.render(appState.session.sid);
     });
@@ -632,7 +644,7 @@
 
     // Reward picker controls
     document.getElementById('reward-back-home-btn').addEventListener('click', function () {
-      document.getElementById('fullscreen-reward-overlay').classList.add('hidden');
+      showOnlyScreen('app-shell');
       tryExitFullscreen();
       switchTab('dashboard');
     });

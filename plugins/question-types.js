@@ -402,6 +402,12 @@
       const slotRow = document.createElement('div');
       slotRow.className = 'q-slots-row';
 
+      const poolBanner = document.createElement('div');
+      poolBanner.className = 'q-pool-banner';
+
+      const poolRow = document.createElement('div');
+      poolRow.className = 'q-pool-grid';
+
       function refreshUI() {
         slotRow.innerHTML = '';
         for (let i = 0; i < slotCount; i++) {
@@ -416,22 +422,32 @@
           card.innerHTML =
             '<span class="slot-num">空 ' + escapeHtml(sId) + '</span>' +
             '<span class="slot-val">' +
-            (matchedOpt ? escapeHtml(matchedOpt.key + '. ' + matchedOpt.text) : '点击选择选项') +
+            (matchedOpt ? escapeHtml(matchedOpt.key + '. ' + matchedOpt.text) : '待选') +
             '</span>';
           card.addEventListener('click', function () {
             activeSlot = sId;
             refreshUI();
+            if (poolBanner && typeof poolBanner.scrollIntoView === 'function') {
+              poolBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
           });
           slotRow.appendChild(card);
         }
+
+        poolBanner.textContent = '👇 当前正在为【空 ' + activeSlot + '】选择答案，请直接点击下方选项卡片：';
+
+        const usedKeys = new Set(Object.values(assignments));
+        poolRow.querySelectorAll('.q-pool-btn').forEach(function (b) {
+          const k = b.getAttribute('data-key');
+          b.classList.toggle('used-in-slot', usedKeys.has(k));
+        });
       }
 
-      const poolRow = document.createElement('div');
-      poolRow.className = 'q-pool-grid';
       (q.options || []).forEach(function (opt) {
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'q-opt-btn q-pool-btn';
+        btn.setAttribute('data-key', opt.key);
         btn.innerHTML =
           '<span class="opt-key">' + escapeHtml(opt.key) + '</span>' +
           '<span class="opt-body">' + formatRichText(opt.text) + '</span>';
@@ -464,6 +480,7 @@
       }
 
       wrap.appendChild(slotRow);
+      wrap.appendChild(poolBanner);
       wrap.appendChild(poolRow);
       container.appendChild(wrap);
       refreshUI();
