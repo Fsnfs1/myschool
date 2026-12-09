@@ -198,7 +198,7 @@
         startIso: '2026-12-09T22:00:00+08:00',
         endIso: '2026-12-09T23:00:00+08:00',
       },
-      passkeyFetchTimeoutMs: 45000,
+      passkeyFetchTimeoutMs: 60000,
       banksManifestUrl: 'banks/manifest.json',
       gamesCatalogUrl: 'games/catalog.json',
       defaultRoundSize: 10,

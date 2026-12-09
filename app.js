@@ -43,6 +43,7 @@
     reviewModalOnComplete: null,
     reviewPendingSubjCount: 0,
     reviewTotalSubjCount: 0,
+    cloudHydrating: false,
     reviewPassedWrongCount: 0,
     reviewTotalWrongCount: 0,
     mockMode: new URLSearchParams(window.location.search).get('mock') === '1',
@@ -279,6 +280,9 @@
     if (isOffline || appState.cloudStatus === 'offline') {
       statusText = '🔴 设备离线（本地安全缓存中）';
       statusCls = 'pill offline';
+    } else if (appState.cloudHydrating) {
+      statusText = '🔄 正在同步云端历史数据...';
+      statusCls = 'pill';
     } else if (appState.cloudStatus === 'unreachable') {
       statusText = '🟡 未连上云端（Google 端点不可达，已本地缓存）';
       statusCls = 'pill offline';
@@ -1574,6 +1578,80 @@
     showOnlyScreen('auth-screen');
   }
 
+  function setHydrationBanner(mode, text) {
+    const el = document.getElementById('cloud-hydration-banner');
+    if (!el) return;
+    if (!mode || mode === 'hidden') {
+      el.classList.add('hidden');
+      el.textContent = '';
+      return;
+    }
+    el.classList.remove('hidden');
+    el.textContent = text || '';
+    if (mode === 'loading') {
+      el.style.borderLeftColor = '#2563eb';
+      el.style.background = '#eff6ff';
+      el.style.color = '#1e3a8a';
+    } else if (mode === 'ok') {
+      el.style.borderLeftColor = '#16a34a';
+      el.style.background = '#f0fdf4';
+      el.style.color = '#166534';
+    } else {
+      el.style.borderLeftColor = '#d97706';
+      el.style.background = '#fffbeb';
+      el.style.color = '#92400e';
+    }
+  }
+
+  async function runCloudHistorySync(sid) {
+    if (!sid || appState.simulatedOffline || !navigator.onLine || appState.mockMode) return null;
+    if (appState.cloudHydrating) return null;
+    appState.cloudHydrating = true;
+    appState.metrics.gasReadsCount++;
+    const syncBtn = document.getElementById('sync-cloud-now-btn');
+    if (syncBtn) {
+      syncBtn.disabled = true;
+      syncBtn.textContent = '同步中...';
+    }
+    setHydrationBanner('loading', '🔄 正在从云端同步历史刷题与评估数据（约需 15–25 秒，请勿刷新页面）...');
+    updateStatusPills();
+    try {
+      const syncRes = await window.AdaptiveGamesHub.syncSubjectiveScoresLowFreq(sid, {
+        mockMode: appState.mockMode,
+      });
+      if (syncRes && syncRes.ok && syncRes.source === 'live_sheet') {
+        appState.lastSyncTs = Date.now();
+        appState.cloudStatus = 'online';
+        const addedMsg =
+          '已从云端同步：' +
+          (syncRes.attemptsAdded || 0) + ' 题 · ' +
+          (syncRes.roundsSynced || 0) + ' 轮 · ' +
+          (syncRes.gamesAdded || 0) + ' 局游戏 · ' +
+          (syncRes.mergedCount || 0) + ' 条批改';
+        logDiag(addedMsg);
+        setHydrationBanner('ok', '✅ ' + addedMsg);
+        setTimeout(function () {
+          if (!appState.cloudHydrating) setHydrationBanner('hidden');
+        }, 6000);
+      } else {
+        setHydrationBanner('warn', '⚠️ 云端拉取超时或暂时不可达，请点击右上角「☁️ 同步云端」重试');
+      }
+      await window.AdaptiveDashboard.render(sid);
+      await previewDynamicRoundInfo();
+      return syncRes;
+    } catch (e) {
+      setHydrationBanner('warn', '⚠️ 云端同步发生异常，请点击右上角「☁️ 同步云端」重试');
+      return null;
+    } finally {
+      appState.cloudHydrating = false;
+      if (syncBtn) {
+        syncBtn.disabled = false;
+        syncBtn.textContent = '☁️ 同步云端';
+      }
+      updateStatusPills();
+    }
+  }
+
   async function enterApp(session) {
     appState.session = session;
     showOnlyScreen('app-shell');
@@ -1600,29 +1678,7 @@
 
     // Channel 3: 1 low-frequency read on student login — hydrates cross-device history & DONE grades
     if (!appState.simulatedOffline && navigator.onLine && !appState.mockMode) {
-      appState.metrics.gasReadsCount++;
-      const cloudPill = document.getElementById('lobby-cloud-pill');
-      if (cloudPill) {
-        cloudPill.textContent = '🔄 正在同步云端历史刷题数据...';
-      }
-      window.AdaptiveGamesHub.syncSubjectiveScoresLowFreq(session.sid, { mockMode: appState.mockMode })
-        .then(async function (syncRes) {
-          if (syncRes && syncRes.ok) {
-            appState.lastSyncTs = Date.now();
-            appState.cloudStatus = 'online';
-            const addedMsg =
-              '已从云端同步：' +
-              (syncRes.attemptsAdded || 0) + ' 题 · ' +
-              (syncRes.roundsSynced || 0) + ' 轮 · ' +
-              (syncRes.gamesAdded || 0) + ' 局游戏 · ' +
-              (syncRes.mergedCount || 0) + ' 条批改';
-            logDiag(addedMsg);
-          }
-          await window.AdaptiveDashboard.render(session.sid);
-          await previewDynamicRoundInfo();
-          updateStatusPills();
-        })
-        .catch(function () {});
+      runCloudHistorySync(session.sid);
     }
 
     await window.AdaptiveDashboard.render(session.sid);
@@ -1665,6 +1721,15 @@
     const userBadge = document.getElementById('user-badge');
     if (userBadge) {
       userBadge.addEventListener('click', confirmAndLogout);
+    }
+
+    const syncCloudBtn = document.getElementById('sync-cloud-now-btn');
+    if (syncCloudBtn) {
+      syncCloudBtn.addEventListener('click', function () {
+        if (appState.session && appState.session.sid) {
+          runCloudHistorySync(appState.session.sid);
+        }
+      });
     }
 
     const logoutBtn = document.getElementById('logout-btn');
