@@ -340,7 +340,8 @@
   }
 
   function escapeHtml(str) {
-    return String(str || '')
+    if (str === null || str === undefined) return '';
+    return String(str)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
@@ -1143,7 +1144,9 @@
     }
 
     // Hide upload / editing toolbars that are not needed during review
-    qMount.querySelectorAll('.q-photo-label, .geom-actions, .q-subj-slot-composer, .q-hl-toolbar').forEach(function (el) {
+    qMount.querySelectorAll(
+      '.q-photo-label, .geom-actions, .q-subj-slot-composer, .q-hl-toolbar, .q-extra-note-toggle, .q-extra-note-input, .q-struct-progress'
+    ).forEach(function (el) {
       el.classList.add('hidden');
     });
 
@@ -1673,12 +1676,13 @@
         const progressFill = pagerBar.querySelector('.review-subj-progress-fill');
 
         function scrollModalTop() {
-          const modalBody = modal.querySelector('.modal-card') || modal;
+          const modalBody = modal.querySelector('.review-modal-card') || modal;
           if (modalBody && typeof modalBody.scrollTo === 'function') {
             modalBody.scrollTo({ top: 0, behavior: 'smooth' });
           } else if (modalBody) {
             modalBody.scrollTop = 0;
           }
+          modal.scrollTop = 0;
         }
 
         function showSubjectiveIndex(idx) {
