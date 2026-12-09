@@ -35,6 +35,8 @@
     lastGameSessionId: null,
     mockMode: new URLSearchParams(window.location.search).get('mock') === '1',
     simulatedOffline: false,
+    cloudStatus: 'checking', // 'online' | 'unreachable' | 'offline' | 'checking'
+    lastSyncTs: 0,
     metrics: {
       formBatchesSent: 0,
       gasReadsCount: 0,
@@ -98,17 +100,83 @@
     }
   }
 
+  async function probeCloudConnection() {
+    if (appState.simulatedOffline || !navigator.onLine) {
+      appState.cloudStatus = 'offline';
+      updateStatusPills();
+      return false;
+    }
+    if (appState.mockMode) {
+      appState.cloudStatus = 'online';
+      updateStatusPills();
+      return true;
+    }
+    appState.cloudStatus = 'checking';
+    updateStatusPills();
+    try {
+      const url = (window.MathCoreConfig && window.MathCoreConfig.endpoints && window.MathCoreConfig.endpoints.googleFormUrl) || 'https://docs.google.com/forms/';
+      const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+      const tid = ctrl ? setTimeout(function () { ctrl.abort(); }, 3500) : null;
+      await fetch(url, { method: 'HEAD', mode: 'no-cors', cache: 'no-store', signal: ctrl ? ctrl.signal : undefined });
+      if (tid) clearTimeout(tid);
+      appState.cloudStatus = 'online';
+      updateStatusPills();
+      return true;
+    } catch (e) {
+      appState.cloudStatus = 'unreachable';
+      updateStatusPills();
+      return false;
+    }
+  }
+
   function updateStatusPills() {
     const netPill = document.getElementById('net-pill');
+    const lobbyCloudPill = document.getElementById('lobby-cloud-pill');
     const isOffline = appState.simulatedOffline || !navigator.onLine;
-    if (netPill) {
-      netPill.textContent = isOffline ? '🔴 离线缓存中 (Dexie.js)' : '🟢 在线同步';
-      netPill.className = 'pill ' + (isOffline ? 'offline' : 'online');
+    let statusText = '🟢 已连上云端';
+    let statusCls = 'pill online';
+    if (isOffline || appState.cloudStatus === 'offline') {
+      statusText = '🔴 设备离线（本地安全缓存中）';
+      statusCls = 'pill offline';
+    } else if (appState.cloudStatus === 'unreachable') {
+      statusText = '🟡 未连上云端（Google 端点不可达，已本地缓存）';
+      statusCls = 'pill offline';
+    } else if (appState.cloudStatus === 'checking') {
+      statusText = '⏳ 正在检测云端连接...';
+      statusCls = 'pill';
     }
+
+    if (netPill) {
+      netPill.textContent = statusText;
+      netPill.className = statusCls;
+    }
+    if (lobbyCloudPill) {
+      lobbyCloudPill.textContent = statusText;
+      lobbyCloudPill.className = statusCls;
+    }
+
     if (window.AdaptiveDB) {
       window.AdaptiveDB.getPendingOutbox().then(function (list) {
+        const quizPending = list.filter(function (e) {
+          return e.action === 'question_attempt' || e.action === 'round_complete';
+        }).length;
+        const gamePending = list.filter(function (e) {
+          return e.action === 'game_session' || e.action === 'game_to_next_round';
+        }).length;
+        const totalPending = list.length;
+
         const outEl = document.getElementById('outbox-pill');
-        if (outEl) outEl.textContent = '待同步 ' + list.length + ' 笔';
+        if (outEl) outEl.textContent = '待上传 ' + totalPending + ' 笔';
+
+        const detailEl = document.getElementById('lobby-pending-detail');
+        if (detailEl) {
+          const syncStr = appState.lastSyncTs
+            ? new Date(appState.lastSyncTs).toLocaleTimeString()
+            : '尚未同步';
+          detailEl.innerHTML =
+            '待上传：刷题记录 <strong>' + quizPending + '</strong> 笔 · 游戏记录 <strong>' + gamePending +
+            '</strong> 笔（共 <strong>' + totalPending + '</strong> 笔待上传）｜最近同步：<span>' + syncStr + '</span>';
+        }
       });
     }
     const gw = document.getElementById('gas-write-pill');
@@ -176,6 +244,8 @@
     if (res && res.ok) {
       await window.AdaptiveDB.markOutboxSent(res.syncedSeqs);
       appState.metrics.formBatchesSent += res.batchesSent || 1;
+      appState.lastSyncTs = Date.now();
+      appState.cloudStatus = 'online';
       logDiag('通道 1 (Google Form) 成功批量提交 ' + res.eventsSent + ' 笔（GAS 写调用 0 次）');
     }
     updateStatusPills();
@@ -586,6 +656,7 @@
     await window.AdaptiveDashboard.render(session.sid);
     await previewDynamicRoundInfo();
     updateStatusPills();
+    probeCloudConnection();
   }
 
   function bindEvents() {
@@ -611,6 +682,10 @@
     document.getElementById('filter-grade').addEventListener('change', previewDynamicRoundInfo);
     document.getElementById('start-round-btn').addEventListener('click', startNewRound);
     document.getElementById('flush-now-btn').addEventListener('click', function () {
+      flushChannel1();
+    });
+    document.getElementById('probe-cloud-btn').addEventListener('click', probeCloudConnection);
+    document.getElementById('lobby-upload-btn').addEventListener('click', function () {
       flushChannel1();
     });
 

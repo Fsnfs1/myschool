@@ -7,7 +7,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css" />
-  <link rel="stylesheet" href="styles/app.css?v=20261209d" />
+  <link rel="stylesheet" href="styles/app.css?v=20261209e" />
 </head>
 <body>
   <!-- Single-Input Passkey Gate -->
@@ -48,6 +48,25 @@
 
       <!-- TAB 1: DISTRACTION-FREE QUIZ LAUNCHPAD (Game entry only unlocks AFTER finishing a round) -->
       <section id="tab-quiz">
+        <!-- Cloud Connectivity & Pending Upload Status Card -->
+        <div class="card" id="cloud-status-card" style="padding:16px 20px;">
+          <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;">
+            <div>
+              <div style="font-size:15px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                <span>☁️ 云端同步状态：</span>
+                <span class="pill" id="lobby-cloud-pill">⏳ 正在检测云端连接...</span>
+              </div>
+              <div id="lobby-pending-detail" style="margin-top:6px;font-size:13.5px;color:var(--muted);">
+                待上传：刷题记录 <strong>0</strong> 笔 · 游戏记录 <strong>0</strong> 笔（共 <strong>0</strong> 笔）｜最近同步：<span id="lobby-last-sync">尚未同步</span>
+              </div>
+            </div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;">
+              <button type="button" class="btn-secondary btn-sm" id="probe-cloud-btn">🔄 检测云端</button>
+              <button type="button" class="btn-primary btn-sm" id="lobby-upload-btn">☁️ 立即上传</button>
+            </div>
+          </div>
+        </div>
+
         <div class="card" id="round-setup-card">
           <h2 style="margin-top:0;">🚀 专注学习挑战</h2>
           <p style="color:var(--muted);margin-top:0;">
@@ -317,25 +336,25 @@
   <script src="https://cdn.jsdelivr.net/npm/ts-fsrs@4.4.0/dist/index.umd.js"></script>
 
   <!-- Reused mathplatform core -->
-  <script src="core/config.js?v=20261209d"></script>
-  <script src="core/crypto.js?v=20261209d"></script>
-  <script src="core/registry.js?v=20261209d"></script>
-  <script src="core/storage.js?v=20261209d"></script>
-  <script src="core/netwatch.js?v=20261209d"></script>
-  <script src="core/api.js?v=20261209d"></script>
-  <script src="core/sync.js?v=20261209d"></script>
-  <script src="core/content.js?v=20261209d"></script>
-  <script src="core/engine.js?v=20261209d"></script>
+  <script src="core/config.js?v=20261209e"></script>
+  <script src="core/crypto.js?v=20261209e"></script>
+  <script src="core/registry.js?v=20261209e"></script>
+  <script src="core/storage.js?v=20261209e"></script>
+  <script src="core/netwatch.js?v=20261209e"></script>
+  <script src="core/api.js?v=20261209e"></script>
+  <script src="core/sync.js?v=20261209e"></script>
+  <script src="core/content.js?v=20261209e"></script>
+  <script src="core/engine.js?v=20261209e"></script>
 
   <!-- Adaptive system modules & plugins -->
-  <script src="core/db.js?v=20261209d"></script>
-  <script src="core/bank-loader.js?v=20261209d"></script>
-  <script src="plugins/auth-gate.js?v=20261209d"></script>
-  <script src="plugins/question-types.js?v=20261209d"></script>
-  <script src="plugins/evaluator.js?v=20261209d"></script>
-  <script src="plugins/recommender.js?v=20261209d"></script>
-  <script src="plugins/dashboard.js?v=20261209d"></script>
-  <script src="plugins/games-hub.js?v=20261209d"></script>
-  <script src="app.js?v=20261209d"></script>
+  <script src="core/db.js?v=20261209e"></script>
+  <script src="core/bank-loader.js?v=20261209e"></script>
+  <script src="plugins/auth-gate.js?v=20261209e"></script>
+  <script src="plugins/question-types.js?v=20261209e"></script>
+  <script src="plugins/evaluator.js?v=20261209e"></script>
+  <script src="plugins/recommender.js?v=20261209e"></script>
+  <script src="plugins/dashboard.js?v=20261209e"></script>
+  <script src="plugins/games-hub.js?v=20261209e"></script>
+  <script src="app.js?v=20261209e"></script>
 </body>
 </html>
