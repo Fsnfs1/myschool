@@ -33,6 +33,7 @@
     gameTimerId: null,
     gameEndTs: 0,
     gameFinalized: false,
+    finishingGame: false,
     gameAutoFinishTimer: null,
     lastGameSessionId: null,
     mockMode: new URLSearchParams(window.location.search).get('mock') === '1',
@@ -362,13 +363,18 @@
         }
       : undefined;
 
-    const res = await window.MathCoreApi.postFormEvents(pending, {
-      classID: (appState.session && appState.session.classID) || '小学刷题系统',
-      studentID: (appState.session && appState.session.studentID) || 'USER01',
-      examId: appState.currentRoundId || 'R1',
-      useBeacon: Boolean(opts.useBeacon),
-      transportFn: transportFn,
-    });
+    let res = null;
+    try {
+      res = await window.MathCoreApi.postFormEvents(pending, {
+        classID: (appState.session && appState.session.classID) || '小学刷题系统',
+        studentID: (appState.session && appState.session.studentID) || 'USER01',
+        examId: appState.currentRoundId || 'R1',
+        useBeacon: Boolean(opts.useBeacon),
+        transportFn: transportFn,
+      });
+    } catch (e) {
+      res = { ok: false, error: (e && e.message) || 'network_error' };
+    }
 
     if (res && res.ok) {
       await window.AdaptiveDB.markOutboxSent(res.syncedSeqs);
@@ -376,6 +382,9 @@
       appState.lastSyncTs = Date.now();
       appState.cloudStatus = 'online';
       logDiag('通道 1 (Google Form) 成功批量提交 ' + res.eventsSent + ' 笔（GAS 写调用 0 次）');
+    } else if (!appState.mockMode) {
+      appState.cloudStatus = 'unreachable';
+      logDiag('云端暂时不可达，数据已安全缓存在本地 Outbox，待联网自动补传');
     }
     updateStatusPills();
     return res;
@@ -621,7 +630,8 @@
     appState.currentRoundSummary = summary;
 
     await enqueueChannel1Event('round_complete', summary);
-    await flushChannel1();
+    // Flush Channel 1 in background so unreachable cloud endpoints never block reward screen
+    flushChannel1().catch(function () {});
 
     document.getElementById('round-summary-text').textContent =
       '本轮完成 ' + summary.total_questions + ' 题 · 答题得分 ' + summary.quiz_score + ' 分 · 正确率 ' + summary.accuracy +
@@ -813,34 +823,60 @@
     await window.AdaptiveDB.saveGameSession(gameSession);
     await enqueueChannel1Event('game_session', gameSession);
     clearCheckpoint();
-    await flushChannel1();
+    // Flush Channel 1 asynchronously so slow/blocked Google endpoints never freeze game exit
+    flushChannel1().catch(function () {});
     return gameSession;
   }
 
   async function finishMiniGameAndPrepareNext() {
-    if (appState.gameAutoFinishTimer) {
-      clearTimeout(appState.gameAutoFinishTimer);
-      appState.gameAutoFinishTimer = null;
+    if (appState.finishingGame) return;
+    appState.finishingGame = true;
+    try {
+      if (appState.gameAutoFinishTimer) {
+        clearTimeout(appState.gameAutoFinishTimer);
+        appState.gameAutoFinishTimer = null;
+      }
+      const finBtn = document.getElementById('finish-game-next-btn');
+      if (finBtn) {
+        finBtn.disabled = true;
+        finBtn.textContent = '⏳ 正在保存得分并加载下一轮…';
+      }
+
+      await persistActiveGameSessionOnce();
+
+      document.getElementById('game-iframe').src = 'about:blank';
+
+      // Start next fullscreen quiz round IMMEDIATELY (never block UI on cloud network calls!)
+      await startNewRound();
+
+      if (finBtn) {
+        finBtn.disabled = false;
+        finBtn.textContent = '结束游戏 · 同步得分并开启下一轮刷题 →';
+      }
+
+      // Channel 3: 1 low-frequency read in background (non-blocking)
+      if (!appState.simulatedOffline && navigator.onLine) {
+        appState.metrics.gasReadsCount++;
+        window.AdaptiveGamesHub.syncSubjectiveScoresLowFreq(appState.session.sid, {
+          mockMode: appState.mockMode,
+        }).then(function () {
+          updateStatusPills();
+          if (appState.session) window.AdaptiveDashboard.render(appState.session.sid);
+        }).catch(function () {});
+      } else if (appState.session) {
+        window.AdaptiveDashboard.render(appState.session.sid);
+      }
+    } catch (err) {
+      logDiag('退出小游戏时发生异常，已自动返回主界面：' + ((err && err.message) || err));
+      showOnlyScreen('app-shell');
+      const finBtn = document.getElementById('finish-game-next-btn');
+      if (finBtn) {
+        finBtn.disabled = false;
+        finBtn.textContent = '结束游戏 · 同步得分并开启下一轮刷题 →';
+      }
+    } finally {
+      appState.finishingGame = false;
     }
-    await persistActiveGameSessionOnce();
-
-    document.getElementById('game-iframe').src = 'about:blank';
-    document.getElementById('fullscreen-game-overlay').classList.add('hidden');
-    const finBtn = document.getElementById('finish-game-next-btn');
-    if (finBtn) finBtn.textContent = '结束游戏 · 同步得分并开启下一轮刷题 →';
-
-    // Channel 3: exact 1 low-frequency read on game exit before starting next quiz round
-    if (!appState.simulatedOffline && navigator.onLine) {
-      appState.metrics.gasReadsCount++;
-      await window.AdaptiveGamesHub.syncSubjectiveScoresLowFreq(appState.session.sid, {
-        mockMode: appState.mockMode,
-      });
-      updateStatusPills();
-    }
-
-    await window.AdaptiveDashboard.render(appState.session.sid);
-    // Seamlessly start next fullscreen quiz round!
-    await startNewRound();
   }
 
   function switchTab(tabName) {
@@ -867,10 +903,15 @@
 
     appState.gamesCatalog = await window.AdaptiveGamesHub.loadCatalog();
 
-    // Channel 3: 1 low-frequency read on student login
+    // Channel 3: 1 low-frequency read on student login (non-blocking so UI opens immediately)
     if (!appState.simulatedOffline && navigator.onLine && !appState.mockMode) {
       appState.metrics.gasReadsCount++;
-      await window.AdaptiveGamesHub.syncSubjectiveScoresLowFreq(session.sid, { mockMode: appState.mockMode });
+      window.AdaptiveGamesHub.syncSubjectiveScoresLowFreq(session.sid, { mockMode: appState.mockMode })
+        .then(function () {
+          window.AdaptiveDashboard.render(session.sid);
+          updateStatusPills();
+        })
+        .catch(function () {});
     }
 
     await window.AdaptiveDashboard.render(session.sid);

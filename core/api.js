@@ -72,6 +72,18 @@
       throw new Error('WebCrypto subtle API unavailable');
     }
 
+    async function fetchWithTimeout(url, options, timeoutMs) {
+      const ms = Number(timeoutMs) || 4000;
+      const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+      const tid = ctrl ? setTimeout(function () { ctrl.abort(); }, ms) : null;
+      try {
+        const opts = Object.assign({}, options || {}, ctrl ? { signal: ctrl.signal } : {});
+        return await fetch(url, opts);
+      } finally {
+        if (tid) clearTimeout(tid);
+      }
+    }
+
     function setTransportForTest(fn) {
       defaultTransportFn = fn;
     }
@@ -209,16 +221,24 @@
           sendSuccess = globalThis.navigator.sendBeacon(FORM_URL, blob);
         } else if (typeof fetch === 'function') {
           const urlParams = new URLSearchParams(formParams);
-          await fetch(FORM_URL, {
-            method: 'POST',
-            mode: 'no-cors',
-            headers: {
-              'Content-Type': 'application/x-www-form-urlencoded',
-            },
-            body: urlParams.toString(),
-            keepalive: useBeacon,
-          });
-          sendSuccess = true;
+          try {
+            await fetchWithTimeout(
+              FORM_URL,
+              {
+                method: 'POST',
+                mode: 'no-cors',
+                headers: {
+                  'Content-Type': 'application/x-www-form-urlencoded',
+                },
+                body: urlParams.toString(),
+                keepalive: useBeacon,
+              },
+              opts.timeoutMs || 4000
+            );
+            sendSuccess = true;
+          } catch (err) {
+            sendSuccess = false;
+          }
         } else {
           sendSuccess = true;
         }
@@ -360,7 +380,7 @@
         try {
           const qs = new URLSearchParams(query).toString();
           const fullUrl = SHEET_URL + (qs ? '?' + qs : '');
-          const resp = await fetch(fullUrl, { method: 'GET', cache: 'no-store' });
+          const resp = await fetchWithTimeout(fullUrl, { method: 'GET', cache: 'no-store' }, opts.timeoutMs || 4000);
           if (resp && resp.ok) {
             const json = await resp.json();
             return { ok: true, source: 'live_sheet', data: json };
