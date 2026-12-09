@@ -24,7 +24,8 @@
       .replace(/"/g, '&quot;');
   }
 
-  function formatRichText(text) {
+  function formatRichText(text, options) {
+    const opts = options || {};
     let s = escapeHtml(text || '');
     // Convert markdown image syntax ![alt](assets/images/foo.png) to <img>
     s = s.replace(/!\[([^\]]*)\]\(([^)]+)\)/g, function (_m, alt, src) {
@@ -32,6 +33,22 @@
     });
     // Convert markdown bold **...**
     s = s.replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>');
+    // For matching_pool, replace blank underlines / empty parentheses with interactive numbered slot badges
+    if (opts.numberBlanks && opts.slotIds && opts.slotIds.length > 0) {
+      let blankIdx = 0;
+      const blankRe = /_{2,}|＿{2,}|（\s*）|\(\s*\)|【\s*】|\[\s*\]/g;
+      s = s.replace(blankRe, function (match) {
+        if (blankIdx >= opts.slotIds.length) return match;
+        const sId = opts.slotIds[blankIdx++];
+        return (
+          '<button type="button" class="inline-blank-badge" data-inline-slot="' +
+          escapeHtml(sId) +
+          '">空' +
+          escapeHtml(sId) +
+          '</button>'
+        );
+      });
+    }
     // Line breaks
     s = s.replace(/\n/g, '<br>');
     return s;
@@ -108,7 +125,7 @@
     return false;
   }
 
-  function renderQuestionHeader(q, container) {
+  function renderQuestionHeader(q, container, headerOpts) {
     const hdr = document.createElement('div');
     hdr.className = 'q-stem-box';
 
@@ -123,7 +140,7 @@
         '<span class="q-type-pill">' + escapeHtml(q.std_type) + '</span>' +
         kpBadges +
       '</div>' +
-      '<div class="q-stem-text">' + formatRichText(q.stem) + '</div>' +
+      '<div class="q-stem-text">' + formatRichText(q.stem, headerOpts) + '</div>' +
       (q.requirements ? '<div class="q-req-box">' + formatRichText(q.requirements) + '</div>' : '');
 
     // Render any standalone media_files not already embedded in stem
@@ -388,12 +405,16 @@
 
   const matchingPoolHandler = {
     render: function (q, container, ctx) {
-      renderQuestionHeader(q, container);
       const ansObj = q.answer || {};
       const expectedSlots = parsePairMapSlots(ansObj.machine_key);
       const slotCount = expectedSlots.length || 2;
+      const slotIds = [];
+      for (let i = 0; i < slotCount; i++) {
+        slotIds.push(expectedSlots[i] ? expectedSlots[i].slot : String(i + 1));
+      }
+      renderQuestionHeader(q, container, { numberBlanks: true, slotIds: slotIds });
       const assignments = {};
-      let activeSlot = expectedSlots[0] ? expectedSlots[0].slot : '1';
+      let activeSlot = slotIds[0] || '1';
       let changeCount = 0;
 
       const wrap = document.createElement('div');
@@ -441,7 +462,30 @@
           const k = b.getAttribute('data-key');
           b.classList.toggle('used-in-slot', usedKeys.has(k));
         });
+
+        // Sync inline numbered blank badges inside the stem
+        container.querySelectorAll('[data-inline-slot]').forEach(function (badge) {
+          const sId = badge.getAttribute('data-inline-slot');
+          const assignedKey = assignments[sId] || '';
+          const matchedOpt = (q.options || []).find(function (o) {
+            return o.key === assignedKey;
+          });
+          badge.classList.toggle('active', activeSlot === sId);
+          badge.classList.toggle('filled', Boolean(assignedKey));
+          badge.textContent = matchedOpt ? '空' + sId + ': ' + matchedOpt.text : '空' + sId;
+        });
       }
+
+      // Clicking any inline blank badge in the stem selects that slot and scrolls to the option pool
+      container.querySelectorAll('[data-inline-slot]').forEach(function (badge) {
+        badge.addEventListener('click', function () {
+          activeSlot = badge.getAttribute('data-inline-slot');
+          refreshUI();
+          if (poolBanner && typeof poolBanner.scrollIntoView === 'function') {
+            poolBanner.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+          }
+        });
+      });
 
       (q.options || []).forEach(function (opt) {
         const btn = document.createElement('button');
