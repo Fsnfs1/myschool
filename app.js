@@ -606,7 +606,7 @@
     document.getElementById('active-game-title').textContent = '🎮 ' + g.title;
     document.getElementById('active-game-score-pill').textContent = '当前得分: 0';
     document.getElementById('active-game-timer-pill').textContent = '游玩 0s';
-    document.getElementById('game-iframe').src = g.path;
+    document.getElementById('game-iframe').src = g.path + '?v=20261209h';
 
     tryEnterFullscreen();
 

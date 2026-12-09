@@ -239,4 +239,81 @@
     setMode: setMode,
     convert: function (str) { return convertStr(str, mode); }
   };
+
+  // === Universal 3D Camera Auto-Zoom-Out & Responsive HUD Fit for Portrait Tablets / Narrow Screens ===
+  (function initResponsive3DFit() {
+    var patched = false;
+    var trackedCameras = [];
+
+    function injectResponsiveCss() {
+      if (document.getElementById("aqs-game-responsive-fit")) return;
+      var style = document.createElement("style");
+      style.id = "aqs-game-responsive-fit";
+      style.textContent =
+        "html, body { max-width: 100vw !important; overflow-x: hidden !important; }\n" +
+        "@media (max-width: 900px) {\n" +
+        "  .hud-panel, .control-bar, .bottom-panel, .panel, [class*='bottom-'] {\n" +
+        "    max-width: calc(100vw - 16px) !important;\n" +
+        "    box-sizing: border-box !important;\n" +
+        "  }\n" +
+        "  .hud-panel { font-size: 13px !important; padding: 8px 10px !important; }\n" +
+        "  .hud-panel .flex, .hud-panel .grid { flex-wrap: wrap !important; gap: 6px !important; }\n" +
+        "}\n";
+      (document.head || document.documentElement).appendChild(style);
+    }
+
+    function computeAdaptedFov(baseFov, aspect) {
+      if (!aspect || aspect >= 1.2) return baseFov;
+      var targetAspect = 1.38; // preserve landscape-like horizontal view on portrait tablets/phones
+      var safeAspect = Math.max(0.48, aspect);
+      var rad = (baseFov * Math.PI) / 180;
+      var adaptedRad = 2 * Math.atan(Math.tan(rad / 2) * (targetAspect / safeAspect));
+      var adaptedDeg = (adaptedRad * 180) / Math.PI;
+      return Math.max(baseFov, Math.min(82, adaptedDeg));
+    }
+
+    function patchThreeCamera() {
+      if (patched || !window.THREE || !window.THREE.PerspectiveCamera) return;
+      patched = true;
+      var proto = window.THREE.PerspectiveCamera.prototype;
+      var origUpdate = proto.updateProjectionMatrix;
+      proto.updateProjectionMatrix = function () {
+        if (this.__aqsBaseFov === undefined) {
+          this.__aqsBaseFov = this.fov || 45;
+          if (trackedCameras.indexOf(this) === -1) trackedCameras.push(this);
+        }
+        var aspect = this.aspect || (window.innerWidth / Math.max(1, window.innerHeight));
+        this.fov = computeAdaptedFov(this.__aqsBaseFov, aspect);
+        return origUpdate.call(this);
+      };
+    }
+
+    function onViewportResize() {
+      patchThreeCamera();
+      var aspect = window.innerWidth / Math.max(1, window.innerHeight);
+      for (var i = 0; i < trackedCameras.length; i++) {
+        try {
+          trackedCameras[i].aspect = aspect;
+          trackedCameras[i].updateProjectionMatrix();
+        } catch (e) {}
+      }
+    }
+
+    patchThreeCamera();
+    if (document.readyState === "loading") {
+      document.addEventListener("DOMContentLoaded", function () {
+        injectResponsiveCss();
+        patchThreeCamera();
+        setTimeout(onViewportResize, 120);
+      });
+    } else {
+      injectResponsiveCss();
+      setTimeout(onViewportResize, 120);
+    }
+    window.addEventListener("load", function () {
+      injectResponsiveCss();
+      onViewportResize();
+    });
+    window.addEventListener("resize", onViewportResize);
+  })();
 })();
