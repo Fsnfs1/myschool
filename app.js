@@ -1342,19 +1342,17 @@
 
     // 1-5 Comprehension Rating & Archive Panel
     const compPanel = document.createElement('div');
-    compPanel.className = 'comprehension-panel' + (steps.length > 1 ? ' locked' : '');
+    compPanel.className = 'comprehension-panel';
     const shortTags = { 1: '没听懂', 2: '有点晕', 3: '大概懂', 4: '基本懂', 5: '全明白' };
     compPanel.innerHTML =
       '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">' +
         '<strong style="font-size:14px;">🙋 看完一步步讲解后，你听明白了吗？（1~5分）</strong>' +
-        '<span class="comp-unlock-tip" style="font-size:12px;color:var(--muted);">' +
-          (steps.length > 1 ? '请先点「下一步」看完所有步骤后打分封存' : '请选择 1~5 分后封存同步') +
-        '</span>' +
+        '<span class="comp-unlock-tip" style="font-size:12px;color:var(--muted);">请选择 1~5 分后封存同步</span>' +
       '</div>' +
       '<div class="comprehension-scale-grid">' +
         [1, 2, 3, 4, 5].map(function (n) {
           return (
-            '<button type="button" class="comp-rate-btn" data-comp-score="' + n + '"' + (steps.length > 1 ? ' disabled' : '') + '>' +
+            '<button type="button" class="comp-rate-btn" data-comp-score="' + n + '">' +
               '<span class="comp-num">' + n + '分</span>' +
               '<span class="comp-tag">' + shortTags[n] + '</span>' +
             '</button>'
@@ -1370,7 +1368,7 @@
 
     let stepIdx = 0;
     const visited = { 0: true };
-    let reachedEnd = steps.length <= 1;
+    let reachedEnd = true;
     let selectedRating = 0;
     let isArchived = false;
 

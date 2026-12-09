@@ -1606,6 +1606,9 @@ body {
   color: #475569;
   font-weight: 700;
   cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
   transition: transform .12s, border-color .15s, background .15s, color .15s;
 }
 
