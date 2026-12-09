@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>自适应学习系统 · 选题·推题·刷题·多维评估</title>
+  <title>自适应学习系统 · 专注刷题与多维评估</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css" />
@@ -24,7 +24,7 @@
     </div>
   </section>
 
-  <!-- Main Workspace -->
+  <!-- Main Lobby & Parent Assessment Workspace (NO direct game links here to prevent distraction) -->
   <div id="app-shell" class="hidden">
     <header class="topbar">
       <div class="brand">
@@ -42,14 +42,17 @@
 
     <main class="container">
       <nav class="tabs">
-        <button type="button" class="tab-btn active" data-tab="quiz">📝 刷题与游戏交替</button>
-        <button type="button" class="tab-btn" data-tab="dashboard">📊 多维度评估看板</button>
-        <button type="button" class="tab-btn" data-tab="games">🎮 小游戏神庙库</button>
+        <button type="button" class="tab-btn active" data-tab="quiz">📝 专注刷题入口</button>
+        <button type="button" class="tab-btn" data-tab="dashboard">📊 能力评估总表（详细维度）</button>
       </nav>
 
-      <!-- TAB 1: QUIZ & GAME ALTERNATION -->
+      <!-- TAB 1: DISTRACTION-FREE QUIZ LAUNCHPAD (Game entry only unlocks AFTER finishing a round) -->
       <section id="tab-quiz">
         <div class="card" id="round-setup-card">
+          <h2 style="margin-top:0;">🚀 专注学习挑战</h2>
+          <p style="color:var(--muted);margin-top:0;">
+            点击下方按钮将进入<strong>全屏幕沉浸答题模式</strong>（无游戏与多余元素干扰）。本轮题量由系统根据你的专注度、正确率与耐心动态适配；完成本轮刷题后自动解锁<strong>小游戏二选一 / 三选一（或随机选一）</strong>全屏奖励，玩完继续下一轮！
+          </p>
           <div class="filter-bar">
             <div class="field">
               <label>学科</label>
@@ -66,115 +69,133 @@
                 <option value="ALL">全部年级（4,045 题）</option>
               </select>
             </div>
-            <button type="button" class="btn-primary" id="start-round-btn">开始本轮智能推题</button>
+            <button type="button" class="btn-primary" id="start-round-btn">进入全屏开始刷题</button>
             <button type="button" class="btn-secondary" id="flush-now-btn">立即同步通道 1</button>
           </div>
-          <div id="round-compose-info" style="margin-top:10px;font-size:13px;color:var(--muted);"></div>
-        </div>
-
-        <!-- Active Question Card -->
-        <div class="card hidden" id="quiz-stage-card">
-          <div class="quiz-progress-hdr">
-            <strong id="q-progress-text">第 1 / 10 题</strong>
-            <span class="pill" id="q-recommend-tag">动态推题</span>
-            <span class="pill" id="q-timer-pill">用时 0s</span>
-          </div>
-          <div class="progress-track">
-            <div class="progress-fill" id="q-progress-fill" style="width:10%"></div>
-          </div>
-
-          <div id="q-render-mount"></div>
-
-          <div class="quiz-actions">
-            <div>
-              <button type="button" class="btn-secondary btn-sm" id="show-hint-btn">查看解析提示</button>
-            </div>
-            <div style="display:flex;gap:10px;">
-              <button type="button" class="btn-primary" id="submit-answer-btn">提交本题</button>
-              <button type="button" class="btn-success hidden" id="next-question-btn">下一题 →</button>
-            </div>
-          </div>
-
-          <div id="q-feedback-box" class="feedback-banner hidden"></div>
-        </div>
-
-        <!-- Round Complete -> Unlock Mini-Game -->
-        <div class="card hidden" id="round-complete-card">
-          <h2>🎉 本轮刷题完成！</h2>
-          <p id="round-summary-text"></p>
-          <div id="rushed-guess-gate" class="feedback-banner guess hidden">
-            <strong>⚠️ 检测到「赶场瞎猜」题目，请先完成看解析重答对后再解锁小游戏：</strong>
-            <div id="guess-retry-list" style="margin-top:10px;"></div>
-          </div>
-          <div id="game-unlock-area">
-            <h3>🎮 已解锁放松小游戏（游戏后自动同步 AI 主观批改得分并推送下一轮 10 题）</h3>
-            <div id="recommended-games-grid" class="games-grid"></div>
-          </div>
-        </div>
-
-        <!-- Active Embedded Mini-Game -->
-        <div class="card hidden" id="game-play-card">
-          <div class="quiz-progress-hdr">
-            <strong id="active-game-title">小游戏进行中</strong>
-            <button type="button" class="btn-success" id="finish-game-next-btn">结束游戏 · 同步主观题分并开下一轮</button>
-          </div>
-          <iframe id="game-iframe" class="game-iframe" title="小游戏"></iframe>
+          <div id="round-compose-info" style="margin-top:12px;font-size:13.5px;color:var(--primary);font-weight:600;"></div>
         </div>
       </section>
 
-      <!-- TAB 2: MULTI-DIMENSIONAL DASHBOARD -->
+      <!-- TAB 2: COMPREHENSIVE 8-DIMENSION ASSESSMENT LEDGER -->
       <section id="tab-dashboard" class="hidden">
         <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label">综合学习指数</div>
+            <div class="kpi-val" id="stat-composite">0 / 100</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">答题综合得分</div>
+            <div class="kpi-val" id="stat-quiz-score">0 分</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">小游戏得分与场次</div>
+            <div class="kpi-val" id="stat-game-score">0 分 (0 局)</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label">有效正确率</div>
+            <div class="kpi-val" id="stat-accuracy">0%</div>
+          </div>
           <div class="kpi-card">
             <div class="kpi-label">综合能力阶梯 θ</div>
             <div class="kpi-val" id="stat-theta">1.50</div>
           </div>
           <div class="kpi-card">
-            <div class="kpi-label">客观题正确率</div>
-            <div class="kpi-val" id="stat-accuracy">0%</div>
+            <div class="kpi-label">动态适配题量</div>
+            <div class="kpi-val" id="stat-round-size">8 题/轮</div>
+            <div id="stat-round-reason" style="font-size:11px;color:var(--muted);margin-top:4px;">智能动态适配</div>
           </div>
-          <div class="kpi-card">
-            <div class="kpi-label">累计作答题数</div>
-            <div class="kpi-val" id="stat-total">0</div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-label">节拍自适应题量</div>
-            <div class="kpi-val" id="stat-round-size">10 题/轮</div>
+        </div>
+
+        <!-- 8-Dimension Explicit + Hidden Assessment Ledger Table -->
+        <div class="card">
+          <h3 style="margin-top:0;">📋 能力评估总表（显性维度 + 隐藏维度详细量化）</h3>
+          <div class="table-scroll">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>维度类别</th>
+                  <th>评估维度</th>
+                  <th>量化得分</th>
+                  <th>等级</th>
+                  <th>核心原始数据</th>
+                  <th>诊断与教学建议</th>
+                </tr>
+              </thead>
+              <tbody id="dimension-ledger-tbody"></tbody>
+            </table>
           </div>
         </div>
 
         <div class="card">
-          <h3>四象限熟练度状态徽章</h3>
+          <h3 style="margin-top:0;">四象限熟练度状态分布</h3>
           <div id="quadrant-badges"></div>
         </div>
 
+        <!-- 4 Linked Chart.js Charts -->
         <div class="charts-grid">
           <div class="card">
-            <h3>Top 6 知识点掌握度雷达图</h3>
+            <h3>8 维综合素质雷达图（显性+隐藏）</h3>
             <div class="chart-box"><canvas id="chart-radar"></canvas></div>
           </div>
           <div class="card">
-            <h3>最近 5 轮正确率与耗时比趋势</h3>
+            <h3>薄弱知识点 BKT 掌握度排行</h3>
+            <div class="chart-box"><canvas id="chart-kp-bar"></canvas></div>
+          </div>
+          <div class="card">
+            <h3>逐轮答题得分 · 正确率 · 耐心趋势</h3>
             <div class="chart-box"><canvas id="chart-trend"></canvas></div>
           </div>
           <div class="card">
-            <h3>四象限熟练度散点图</h3>
+            <h3>四象限熟练度散点图（耗时比 × 得分）</h3>
             <div class="chart-box"><canvas id="chart-scatter"></canvas></div>
           </div>
         </div>
 
+        <!-- Knowledge Point Mastery Detail Table -->
         <div class="card">
-          <h3>主观题批改结果卡片（通道 3 低频拉取）</h3>
-          <div id="subjective-cards" class="subj-cards-grid"></div>
+          <h3 style="margin-top:0;">🎯 各知识点掌握明细台账</h3>
+          <div class="table-scroll">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>主知识点</th>
+                  <th>学科</th>
+                  <th>作答量</th>
+                  <th>正确率</th>
+                  <th>BKT 掌握度</th>
+                  <th>平均耗时比 &amp; 状态</th>
+                </tr>
+              </thead>
+              <tbody id="kp-detail-tbody"></tbody>
+            </table>
+          </div>
         </div>
-      </section>
 
-      <!-- TAB 3: GAMES CATALOG -->
-      <section id="tab-games" class="hidden">
+        <!-- Round & Game Alternation History Table -->
         <div class="card">
-          <h2>🎮 精选学习小游戏库</h2>
-          <p style="color:var(--muted);font-size:14px;">每完成一轮刷题即可自由挑选或由系统按薄弱知识点推荐游玩。</p>
-          <div id="full-games-grid" class="games-grid"></div>
+          <h3 style="margin-top:0;">🔄 逐轮刷题与游戏交替明细</h3>
+          <div class="table-scroll">
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>轮次</th>
+                  <th>动态题量</th>
+                  <th>答题得分</th>
+                  <th>正确率</th>
+                  <th>均耗时(耗时比)</th>
+                  <th>耐心分</th>
+                  <th>奖励小游戏</th>
+                  <th>游戏得分(时长)</th>
+                </tr>
+              </thead>
+              <tbody id="round-history-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="margin-top:0;">✍️ 主观题 AI 批改明细卡片（通道 3 低频拉取）</h3>
+          <div id="subjective-cards" class="subj-cards-grid"></div>
         </div>
       </section>
 
@@ -198,6 +219,87 @@
       </section>
     </main>
   </div>
+
+  <!-- FULLSCREEN OVERLAY 1: DISTRACTION-FREE IMMERSIVE QUIZ -->
+  <section id="fullscreen-quiz-overlay" class="fs-overlay hidden">
+    <div class="fs-topbar">
+      <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+        <strong id="q-progress-text">第 1 / 8 题</strong>
+        <span class="pill" id="q-recommend-tag">动态推题</span>
+        <span class="pill" id="q-timer-pill">用时 0s</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button type="button" class="btn-secondary btn-sm" id="quiz-fs-toggle-btn">⛶ 全屏</button>
+        <button type="button" class="btn-secondary btn-sm" id="quiz-exit-btn">退出本轮</button>
+      </div>
+    </div>
+
+    <div class="fs-quiz-body">
+      <div class="progress-track">
+        <div class="progress-fill" id="q-progress-fill" style="width:12%"></div>
+      </div>
+
+      <div class="card">
+        <div id="q-render-mount"></div>
+
+        <div class="quiz-actions">
+          <div>
+            <button type="button" class="btn-secondary btn-sm" id="show-hint-btn">查看解析提示</button>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <button type="button" class="btn-primary" id="submit-answer-btn">提交本题</button>
+            <button type="button" class="btn-success hidden" id="next-question-btn">下一题 →</button>
+          </div>
+        </div>
+
+        <div id="q-feedback-box" class="feedback-banner hidden"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FULLSCREEN OVERLAY 2: POST-QUIZ GAME REWARD PICKER (2-choose-1 or 3-choose-1 + Random) -->
+  <section id="fullscreen-reward-overlay" class="fs-overlay hidden">
+    <div class="fs-topbar">
+      <strong>🏆 本轮刷题结算与奖励选择</strong>
+      <button type="button" class="btn-secondary btn-sm" id="reward-back-home-btn">返回评估总表</button>
+    </div>
+
+    <div class="fs-reward-body">
+      <div class="card">
+        <h2 style="margin-top:0;">🎉 太棒了！完成本轮刷题挑战</h2>
+        <p id="round-summary-text" style="font-size:15px;color:var(--text);"></p>
+
+        <div id="rushed-guess-gate" class="feedback-banner guess hidden" style="text-align:left;">
+          <strong>⚠️ 检测到「赶场瞎猜」题目，请先看完解析并重答正确后即可解锁奖励小游戏：</strong>
+          <div id="guess-retry-list" style="margin-top:10px;"></div>
+        </div>
+
+        <div id="game-unlock-area">
+          <h3 id="game-picker-title">🎁 奖励时刻：从下面挑选 1 款小游戏放松一下吧！</h3>
+          <div style="margin:12px 0;">
+            <button type="button" class="btn-success" id="random-pick-game-btn">🎲 帮我随机选一个直接开玩！</button>
+          </div>
+          <div id="recommended-games-grid" class="reward-picker-grid"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FULLSCREEN OVERLAY 3: IMMERSIVE FULLSCREEN MINI-GAME -->
+  <section id="fullscreen-game-overlay" class="fs-overlay fs-dark hidden">
+    <div class="fs-topbar">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <strong id="active-game-title">🎮 奖励小游戏</strong>
+        <span class="pill" id="active-game-score-pill" style="background:#334155;color:#fde047;border-color:#475569;">当前得分: 0</span>
+        <span class="pill" id="active-game-timer-pill" style="background:#334155;color:#93c5fd;border-color:#475569;">游玩 0s</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button type="button" class="btn-secondary btn-sm" id="game-fs-toggle-btn">⛶ 全屏</button>
+        <button type="button" class="btn-success btn-sm" id="finish-game-next-btn">结束游戏 · 同步得分并开启下一轮刷题 →</button>
+      </div>
+    </div>
+    <iframe id="game-iframe" class="fs-game-iframe" title="全屏小游戏" allowfullscreen></iframe>
+  </section>
 
   <!-- Third-party pure-frontend libraries (CDN) -->
   <script src="https://cdn.jsdelivr.net/npm/dexie@4.0.8/dist/dexie.min.js"></script>

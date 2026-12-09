@@ -26,6 +26,7 @@
     outbox: [],
     pendingSubjective: {},
     rounds: [],
+    gameSessions: [],
   };
 
   function loadFallback() {
@@ -69,6 +70,17 @@
           outbox: '++id, seq, status, ts',
           pendingSubjective: 'attempt_uid, question_id, status, ts',
           rounds: 'round_id, ts',
+        });
+        db.version(2).stores({
+          meta: 'key',
+          attempts: '++id, question_id, round_id, std_type, primary_kp, status, ts',
+          fsrsCards: 'key, due, state, question_id, variant_group',
+          kpState: 'kp, pKnown, updatedAt',
+          studentState: 'sid',
+          outbox: '++id, seq, status, ts',
+          pendingSubjective: 'attempt_uid, question_id, status, ts',
+          rounds: 'round_id, ts',
+          gameSessions: '++id, game_id, round_id, ts',
         });
         dexieInstance = db;
         return db;
@@ -129,7 +141,9 @@
         totalCorrect: 0,
         roundCount: 0,
         fatigueConsecutiveCount: 0,
-        recommendedRoundSize: (CONFIG && CONFIG.adaptiveQuiz && CONFIG.adaptiveQuiz.defaultRoundSize) || 10,
+        flowStreakCount: 0,
+        recommendedRoundSize: 8,
+        roundSizeReason: '初始智能基准题量',
         updatedAt: Date.now(),
       };
     }
@@ -488,6 +502,39 @@
     return limit ? arr.slice(-limit) : arr;
   }
 
+  async function saveGameSession(sessionObj) {
+    const rec = Object.assign({ ts: Date.now() }, sessionObj);
+    const db = getDb();
+    if (db && db.gameSessions) {
+      try {
+        const id = await db.gameSessions.add(rec);
+        rec.id = id;
+        return rec;
+      } catch (e) {
+        // fallthrough
+      }
+    }
+    if (!Array.isArray(memoryFallback.gameSessions)) memoryFallback.gameSessions = [];
+    rec.id = memoryFallback.gameSessions.length + 1;
+    memoryFallback.gameSessions.push(rec);
+    saveFallback();
+    return rec;
+  }
+
+  async function getGameSessions(limit) {
+    const db = getDb();
+    if (db && db.gameSessions) {
+      try {
+        const arr = await db.gameSessions.orderBy('ts').toArray();
+        return limit ? arr.slice(-limit) : arr;
+      } catch (e) {
+        // fallthrough
+      }
+    }
+    const arr = Array.isArray(memoryFallback.gameSessions) ? memoryFallback.gameSessions.slice() : [];
+    return limit ? arr.slice(-limit) : arr;
+  }
+
   async function clearAllForReset() {
     const db = getDb();
     if (db) {
@@ -500,6 +547,7 @@
           db.outbox.clear(),
           db.pendingSubjective.clear(),
           db.rounds.clear(),
+          db.gameSessions ? db.gameSessions.clear() : Promise.resolve(),
         ]);
       } catch (e) {
         // fallthrough
@@ -514,6 +562,7 @@
       outbox: [],
       pendingSubjective: {},
       rounds: [],
+      gameSessions: [],
     };
     saveFallback();
   }
@@ -541,6 +590,8 @@
     mergeDoneSubjectiveGrades: mergeDoneSubjectiveGrades,
     saveRoundSummary: saveRoundSummary,
     getRounds: getRounds,
+    saveGameSession: saveGameSession,
+    getGameSessions: getGameSessions,
     clearAllForReset: clearAllForReset,
   };
 });

@@ -83,6 +83,7 @@
           }
           scoreEl.textContent = score;
           streakEl.textContent = streak;
+          try { window.parent.postMessage({ type: 'GAME_SCORE', score: score }, '*'); } catch (e) {}
           nextQ();
         };
         optsEl.appendChild(btn);

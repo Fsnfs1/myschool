@@ -1,13 +1,8 @@
 /**
  * plugins/recommender.js
- * Spaced repetition (ts-fsrs) + dynamic round composition engine:
- * - Maps score & 4-quadrant state to FSRS 4-level rating (Again=1, Hard=2, Good=3, Easy=4)
- * - Next 10-question dynamic composition:
- *   1 L1 warmup
- * + 3 due ts-fsrs wrong items' same variant_group variants (avoiding verbatim memorization)
- * + 4 ability-matched (theta) new items
- * + 2 lowest-P knowledge point reinforcement items
- *   (Scales proportionally to 5 items when fatigue pacing protection triggers.)
+ * Spaced repetition (ts-fsrs) + Dynamic Round Size & Composition Engine.
+ * Round size adapts dynamically (4..12) via AdaptiveEvaluator.computeDynamicRoundSize
+ * instead of being fixed at 10 questions.
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
@@ -25,13 +20,9 @@
     if (score < 60) return 1; // Again
     if (score < 80 || quadrant === 'slow_correct') return 2; // Hard
     if (score < 95) return 3; // Good
-    return quadrant === 'mastered' ? 4 : 3; // Easy if fast, Good otherwise
+    return quadrant === 'mastered' ? 4 : 3;
   }
 
-  /**
-   * Uses CDN ts-fsrs when loaded (`window.tsfsrs` / `window.FSRS`),
-   * with a deterministic FSRS-compatible interval scheduler fallback.
-   */
   function scheduleWithFsrs(prevCard, rating, nowDate) {
     const now = nowDate instanceof Date ? nowDate : new Date();
     const scope = typeof globalThis !== 'undefined' ? globalThis : {};
@@ -55,19 +46,17 @@
       }
     }
 
-    // Spec-faithful FSRS-style fallback
     const prevS = (prevCard && prevCard.stability) || 1.0;
     const prevD = (prevCard && prevCard.difficulty) || 5.0;
     let nextS = prevS;
     let nextD = prevD;
-    let state = 2; // Review
+    let state = 2;
     let intervalDays = 1;
 
     if (rating === 1) {
-      // Again: short relearning interval (1 minute so immediate next round can recall variant)
       nextS = Math.max(0.4, prevS * 0.5);
       nextD = Math.min(10, prevD + 0.8);
-      state = 3; // Relearning
+      state = 3;
       return {
         card: { due: new Date(now.getTime() + 60 * 1000).toISOString(), stability: nextS, difficulty: nextD, state: state },
         due: now.getTime() + 60 * 1000,
@@ -123,18 +112,31 @@
     return cardRecord;
   }
 
+  function allocateQuotas(targetSize) {
+    const warmup = 1;
+    const remaining = Math.max(1, targetSize - warmup);
+    const fsrsVariant = Math.max(1, Math.round(remaining * 0.3));
+    const lowestKp = Math.max(1, Math.round(remaining * 0.25));
+    const thetaMatch = Math.max(1, targetSize - warmup - fsrsVariant - lowestKp);
+    return { warmup: warmup, fsrsVariant: fsrsVariant, thetaMatch: thetaMatch, lowestKp: lowestKp };
+  }
+
   async function buildNextRound(sid, poolQuestions, options) {
     const opts = options || {};
     const pool = Array.isArray(poolQuestions) ? poolQuestions.slice() : [];
-    if (pool.length === 0) return { questions: [], composition: {}, roundSize: 0 };
+    if (pool.length === 0) return { questions: [], composition: {}, roundSize: 0, roundSizeReason: '' };
 
     const st = await DB.getStudentState(sid);
-    const targetSize = opts.roundSize || st.recommendedRoundSize || 10;
+    const recentRounds = await DB.getRounds(10);
+    const dyn = EVALUATOR.computeDynamicRoundSize({
+      grade: opts.grade || '',
+      studentState: st,
+      recentRounds: recentRounds,
+      pool: pool,
+    });
+    const targetSize = opts.roundSize || dyn.roundSize;
     const theta = st.theta || 1.5;
-
-    const quotas = targetSize <= 5
-      ? { warmup: 1, fsrsVariant: 1, thetaMatch: 2, lowestKp: 1 }
-      : { warmup: 1, fsrsVariant: 3, thetaMatch: 4, lowestKp: 2 };
+    const quotas = allocateQuotas(targetSize);
 
     const attempts = await DB.getAttempts(400);
     const seenIds = new Set(attempts.map(function (a) { return a.question_id; }));
@@ -158,7 +160,7 @@
       return null;
     }
 
-    // 1. L1 Warmup (1 item)
+    // 1. L1 Warmup
     const l1Unseen = pool.filter(function (q) {
       return String(q.difficulty || '').indexOf('L1') >= 0 && !seenIds.has(q.question_id);
     });
@@ -176,9 +178,7 @@
         return (c.rating === 1 || c.rating === 2 || (c.lastScore !== null && c.lastScore < 80)) &&
           (c.due <= now || c.rating === 1);
       })
-      .sort(function (a, b) {
-        return (a.due || 0) - (b.due || 0);
-      });
+      .sort(function (a, b) { return (a.due || 0) - (b.due || 0); });
 
     let fsrsPicked = 0;
     for (let i = 0; i < dueCards.length && fsrsPicked < quotas.fsrsVariant; i++) {
@@ -190,7 +190,6 @@
             !selectedIds.has(q.question_id);
         });
         if (variants.length > 0) {
-          // Prefer unseen variant first
           const unseenVar = variants.filter(function (v) { return !seenIds.has(v.question_id); });
           if (pickQuestion(unseenVar.length ? unseenVar : variants, 'FSRS 错题变体召回')) {
             fsrsPicked++;
@@ -199,7 +198,7 @@
       }
     }
 
-    // 3. Theta-matched new items (4 items)
+    // 3. Theta-matched new items
     const unseenByTheta = pool
       .filter(function (q) { return !seenIds.has(q.question_id) && !selectedIds.has(q.question_id); })
       .sort(function (a, b) {
@@ -211,7 +210,7 @@
       pickQuestion(unseenByTheta, '能力值 θ 精准匹配');
     }
 
-    // 4. Lowest-P knowledge point reinforcement (2 items)
+    // 4. Lowest-P knowledge point reinforcement
     const weakKps = kpStates
       .slice()
       .sort(function (a, b) { return (a.pKnown || 0.35) - (b.pKnown || 0.35); })
@@ -240,6 +239,7 @@
       questions: selected.slice(0, targetSize),
       reasons: reasons,
       roundSize: Math.min(targetSize, selected.length),
+      roundSizeReason: dyn.reason,
       thetaUsed: theta,
       composition: {
         warmup: quotas.warmup,

@@ -1,22 +1,23 @@
 /**
  * plugins/dashboard.js
- * Renders Chart.js multi-dimensional evaluation charts & subjective feedback cards:
- * - Top 6 Knowledge Points Mastery Radar (radar)
- * - Last 5 Rounds Accuracy & Time-Ratio Trend (line)
- * - 4-Quadrant Fluency Scatter Plot (scatter)
- * - Quadrant badges + latest Subjective Grading Feedback Cards
+ * Comprehensive Multi-Dimensional Assessment Ledger (显性 + 隐藏 8 维详细能力评估总表):
+ * - 6 KPI overview cards (Theta, Quiz Score, Game Score, Accuracy, Dynamic Round Size, Composite Index)
+ * - 8-Dimension Detailed Scoring Table (Quiz Score, Accuracy, Game Score, Fluency/Time, Patience, Stamina, Independence, Retention)
+ * - 4 Chart.js charts: 8-Dim Radar, Top 8 KP Horizontal Bar, Multi-Round Trend Line, 4-Quadrant Scatter
+ * - Knowledge Point Detail Table + Round & Game Alternation History Table + Subjective Grading Cards
  */
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
-    module.exports = factory(require('../core/db.js'));
+    module.exports = factory(require('../core/db.js'), require('./evaluator.js'));
   } else {
-    root.AdaptiveDashboard = factory(root.AdaptiveDB);
+    root.AdaptiveDashboard = factory(root.AdaptiveDB, root.AdaptiveEvaluator);
   }
-})(typeof globalThis !== 'undefined' ? globalThis : window, function (DB) {
+})(typeof globalThis !== 'undefined' ? globalThis : window, function (DB, EVALUATOR) {
   'use strict';
 
   const charts = {
     radar: null,
+    kpBar: null,
     trend: null,
     scatter: null,
   };
@@ -29,53 +30,133 @@
       .replace(/"/g, '&quot;');
   }
 
+  function gradeColorClass(grade) {
+    if (grade === 'S' || grade === 'A') return 'grade-high';
+    if (grade === 'B') return 'grade-mid';
+    return 'grade-low';
+  }
+
   async function render(sid) {
-    const st = await DB.getStudentState(sid);
-    const kps = await DB.getAllKpStates();
-    const rounds = await DB.getRounds(5);
-    const attempts = await DB.getAttempts(120);
-    const subjRows = await DB.getSubjectiveRecords();
+    const profile = await EVALUATOR.computeComprehensiveProfile(sid);
+    const st = profile.studentState;
 
-    // Update top KPI cards
-    const thetaEl = document.getElementById('stat-theta');
-    const accEl = document.getElementById('stat-accuracy');
-    const countEl = document.getElementById('stat-total');
-    const roundSizeEl = document.getElementById('stat-round-size');
+    // 1. Update 6 KPI cards
+    const setTxt = function (id, txt) {
+      const el = document.getElementById(id);
+      if (el) el.textContent = txt;
+    };
+    setTxt('stat-theta', Number(st.theta || 1.5).toFixed(2));
+    setTxt('stat-quiz-score', profile.quizScore + ' 分');
+    setTxt('stat-game-score', profile.totalGamePoints + ' 分 (' + profile.gameCount + ' 局)');
+    setTxt('stat-accuracy', profile.effAccuracy + '%');
+    setTxt('stat-round-size', (st.recommendedRoundSize || 8) + ' 题/轮');
+    setTxt('stat-composite', profile.compositeIndex + ' / 100');
 
-    if (thetaEl) thetaEl.textContent = Number(st.theta || 1.5).toFixed(2);
-    if (countEl) countEl.textContent = String(st.totalAnswered || 0);
-    if (accEl) {
-      const pct = st.totalAnswered > 0
-        ? Math.round(((st.totalCorrect || 0) / st.totalAnswered) * 100)
-        : 0;
-      accEl.textContent = pct + '%';
+    const reasonEl = document.getElementById('stat-round-reason');
+    if (reasonEl) reasonEl.textContent = st.roundSizeReason || '智能动态适配';
+
+    // 2. Render 8-Dimension Explicit + Hidden Assessment Ledger Table
+    const dimTbody = document.getElementById('dimension-ledger-tbody');
+    if (dimTbody) {
+      dimTbody.innerHTML = profile.dimensions.map(function (d) {
+        const catCls = d.category === '隐藏维度' ? 'cat-hidden' : 'cat-explicit';
+        return (
+          '<tr>' +
+            '<td><span class="cat-pill ' + catCls + '">' + escapeHtml(d.category) + '</span></td>' +
+            '<td><strong>' + escapeHtml(d.name) + '</strong></td>' +
+            '<td>' +
+              '<div class="score-bar-cell">' +
+                '<div class="mini-bar"><div class="mini-bar-fill ' + gradeColorClass(d.grade) + '" style="width:' + d.score + '%"></div></div>' +
+                '<strong>' + d.score + '</strong>' +
+              '</div>' +
+            '</td>' +
+            '<td><span class="grade-pill ' + gradeColorClass(d.grade) + '">' + escapeHtml(d.grade) + '</span></td>' +
+            '<td>' + escapeHtml(d.metricSummary) + '</td>' +
+            '<td class="insight-cell">' + escapeHtml(d.insight) + '</td>' +
+          '</tr>'
+        );
+      }).join('');
     }
-    if (roundSizeEl) {
-      roundSizeEl.textContent = (st.recommendedRoundSize || 10) + ' 题/轮';
-    }
 
-    // Render 4-Quadrant summary badges
+    // 3. Render 4-Quadrant summary badges
     const qCounts = { mastered: 0, steady: 0, slow_correct: 0, rushed_guess: 0, stuck: 0, normal_wrong: 0 };
-    attempts.forEach(function (a) {
+    profile.attempts.forEach(function (a) {
       if (qCounts[a.quadrant] !== undefined) qCounts[a.quadrant]++;
     });
     const badgesEl = document.getElementById('quadrant-badges');
     if (badgesEl) {
       badgesEl.innerHTML =
-        '<span class="q-badge badge-mastered">已掌握 ' + qCounts.mastered + '</span>' +
-        '<span class="q-badge badge-steady">稳健 ' + qCounts.steady + '</span>' +
+        '<span class="q-badge badge-mastered">快且准(已掌握) ' + qCounts.mastered + '</span>' +
+        '<span class="q-badge badge-steady">稳健掌握 ' + qCounts.steady + '</span>' +
         '<span class="q-badge badge-slow">会但不熟 ' + qCounts.slow_correct + '</span>' +
-        '<span class="q-badge badge-guess">瞎猜过滤 ' + qCounts.rushed_guess + '</span>' +
+        '<span class="q-badge badge-guess">赶场瞎猜(已过滤) ' + qCounts.rushed_guess + '</span>' +
         '<span class="q-badge badge-stuck">真卡关 ' + qCounts.stuck + '</span>';
     }
 
-    // Render Subjective Feedback Cards
+    // 4. Render Knowledge Point Detail Table
+    const kpTbody = document.getElementById('kp-detail-tbody');
+    if (kpTbody) {
+      if (profile.kpDetails.length === 0) {
+        kpTbody.innerHTML = '<tr><td colspan="6" class="empty-tip">完成首轮刷题后自动生成各知识点详细掌握台账</td></tr>';
+      } else {
+        kpTbody.innerHTML = profile.kpDetails.slice(0, 15).map(function (k) {
+          const pct = Math.round((k.pKnown || 0.35) * 100);
+          const acc = k.attempts > 0 ? Math.round(((k.correctCount || 0) / k.attempts) * 100) : 0;
+          const avgRatio = k.attempts > 0 ? ((k.totalTimeRatio || k.attempts) / k.attempts).toFixed(2) : '1.00';
+          const status = pct >= 80 ? '已掌握' : pct >= 55 ? '巩固中' : '薄弱待攻克';
+          const stCls = pct >= 80 ? 'grade-high' : pct >= 55 ? 'grade-mid' : 'grade-low';
+          return (
+            '<tr>' +
+              '<td><strong>' + escapeHtml(k.kp) + '</strong></td>' +
+              '<td>' + escapeHtml(k.subject || '-') + '</td>' +
+              '<td>' + (k.attempts || 0) + ' 题</td>' +
+              '<td>' + acc + '%</td>' +
+              '<td>' + pct + '%</td>' +
+              '<td>' + avgRatio + ' · <span class="grade-pill ' + stCls + '">' + status + '</span></td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+    }
+
+    // 5. Render Round & Game Alternation History Table
+    const roundTbody = document.getElementById('round-history-tbody');
+    if (roundTbody) {
+      if (profile.rounds.length === 0) {
+        roundTbody.innerHTML = '<tr><td colspan="8" class="empty-tip">暂无刷题与游戏交替记录</td></tr>';
+      } else {
+        const gameByRound = {};
+        profile.games.forEach(function (g) {
+          if (g.round_id) gameByRound[g.round_id] = g;
+        });
+        roundTbody.innerHTML = profile.rounds.slice().reverse().map(function (r, idx) {
+          const g = gameByRound[r.round_id] || null;
+          const gName = (g && g.game_title) || r.game_title || '待游玩';
+          const gScore = g ? g.score + ' 分' : (r.game_score ? r.game_score + ' 分' : '-');
+          const gSec = g ? Math.round((g.duration_ms || 0) / 1000) + 's' : '-';
+          return (
+            '<tr>' +
+              '<td>第 ' + (profile.rounds.length - idx) + ' 轮</td>' +
+              '<td>' + r.total_questions + ' 题</td>' +
+              '<td><strong>' + (r.quiz_score !== undefined ? r.quiz_score : Math.round(r.accuracy)) + ' 分</strong></td>' +
+              '<td>' + r.accuracy + '%</td>' +
+              '<td>' + (r.avg_seconds || '-') + 's (比 ' + r.avg_time_ratio + ')</td>' +
+              '<td>' + (r.patience_score !== undefined ? r.patience_score : 80) + ' 分</td>' +
+              '<td>' + escapeHtml(gName) + '</td>' +
+              '<td>' + escapeHtml(gScore) + ' (' + gSec + ')</td>' +
+            '</tr>'
+          );
+        }).join('');
+      }
+    }
+
+    // 6. Render Subjective Grading Cards
     const subjEl = document.getElementById('subjective-cards');
     if (subjEl) {
-      if (subjRows.length === 0) {
+      if (profile.subjectiveRecords.length === 0) {
         subjEl.innerHTML = '<div class="empty-tip">暂无主观题提交记录</div>';
       } else {
-        subjEl.innerHTML = subjRows.slice(0, 6).map(function (r) {
+        subjEl.innerHTML = profile.subjectiveRecords.slice(0, 6).map(function (r) {
           const isDone = String(r.status).toUpperCase() === 'DONE';
           return (
             '<div class="subj-card ' + (isDone ? 'done' : 'pending') + '">' +
@@ -95,28 +176,22 @@
       }
     }
 
+    // 7. Render 4 Chart.js Charts
     const ChartCtor = typeof window !== 'undefined' ? window.Chart : null;
     if (!ChartCtor) return;
 
-    // 1. Radar Chart (Top 6 KPs)
+    // 7A. 8-Dimension Comprehensive Radar
     const radarCanvas = document.getElementById('chart-radar');
     if (radarCanvas) {
-      const top6 = kps
-        .slice()
-        .sort(function (a, b) { return (b.attempts || 0) - (a.attempts || 0); })
-        .slice(0, 6);
-      const labels = top6.length > 0 ? top6.map(function (k) { return k.kp.slice(0, 10); }) : ['数感与运算', '几何作图', '古诗文积累', '病句修改', '阅读理解', '应用题'];
-      const dataVals = top6.length > 0 ? top6.map(function (k) { return Math.round((k.pKnown || 0.35) * 100); }) : [35, 35, 35, 35, 35, 35];
-
       if (charts.radar) charts.radar.destroy();
       charts.radar = new ChartCtor(radarCanvas.getContext('2d'), {
         type: 'radar',
         data: {
-          labels: labels,
+          labels: profile.dimensions.map(function (d) { return d.name; }),
           datasets: [{
-            label: '知识点掌握度 (%)',
-            data: dataVals,
-            backgroundColor: 'rgba(37, 99, 235, 0.2)',
+            label: '8 维显性+隐藏能力得分',
+            data: profile.dimensions.map(function (d) { return d.score; }),
+            backgroundColor: 'rgba(37, 99, 235, 0.18)',
             borderColor: '#2563eb',
             pointBackgroundColor: '#2563eb',
           }],
@@ -129,13 +204,39 @@
       });
     }
 
-    // 2. Trend Line Chart (Last 5 Rounds)
+    // 7B. Top 8 Knowledge Points Mastery Horizontal Bar
+    const kpBarCanvas = document.getElementById('chart-kp-bar');
+    if (kpBarCanvas) {
+      const top8 = profile.kpDetails.slice(0, 8);
+      const labels = top8.length ? top8.map(function (k) { return k.kp.slice(0, 12); }) : ['待作答生成'];
+      const vals = top8.length ? top8.map(function (k) { return Math.round((k.pKnown || 0.35) * 100); }) : [0];
+      const colors = vals.map(function (v) { return v >= 80 ? '#16a34a' : v >= 55 ? '#f59e0b' : '#ef4444'; });
+      if (charts.kpBar) charts.kpBar.destroy();
+      charts.kpBar = new ChartCtor(kpBarCanvas.getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'BKT 掌握度 (%)',
+            data: vals,
+            backgroundColor: colors,
+            borderRadius: 6,
+          }],
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: { x: { min: 0, max: 100 } },
+        },
+      });
+    }
+
+    // 7C. Multi-Round Trend Line (Quiz Score + Accuracy + Patience)
     const trendCanvas = document.getElementById('chart-trend');
     if (trendCanvas) {
-      const rLabels = rounds.length ? rounds.map(function (r, idx) { return '第' + (idx + 1) + '轮'; }) : ['待开测'];
-      const rAcc = rounds.length ? rounds.map(function (r) { return r.accuracy; }) : [0];
-      const rRatio = rounds.length ? rounds.map(function (r) { return Math.round((r.avg_time_ratio || 1) * 50); }) : [50];
-
+      const last8 = profile.rounds.slice(-8);
+      const rLabels = last8.length ? last8.map(function (_r, i) { return '第' + (i + 1) + '轮'; }) : ['待开测'];
       if (charts.trend) charts.trend.destroy();
       charts.trend = new ChartCtor(trendCanvas.getContext('2d'), {
         type: 'line',
@@ -143,17 +244,21 @@
           labels: rLabels,
           datasets: [
             {
-              label: '正确率 (%)',
-              data: rAcc,
-              borderColor: '#10b981',
-              backgroundColor: 'rgba(16, 185, 129, 0.15)',
+              label: '答题得分',
+              data: last8.length ? last8.map(function (r) { return r.quiz_score !== undefined ? r.quiz_score : Math.round(r.accuracy); }) : [0],
+              borderColor: '#2563eb',
               tension: 0.3,
             },
             {
-              label: '耗时比指数 (1.0=50)',
-              data: rRatio,
+              label: '正确率 (%)',
+              data: last8.length ? last8.map(function (r) { return r.accuracy; }) : [0],
+              borderColor: '#10b981',
+              tension: 0.3,
+            },
+            {
+              label: '耐心指数',
+              data: last8.length ? last8.map(function (r) { return r.patience_score !== undefined ? r.patience_score : 80; }) : [0],
               borderColor: '#f59e0b',
-              backgroundColor: 'rgba(245, 158, 11, 0.15)',
               tension: 0.3,
             },
           ],
@@ -161,15 +266,15 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          scales: { y: { min: 0, max: 110 } },
+          scales: { y: { min: 0, max: 105 } },
         },
       });
     }
 
-    // 3. Four-Quadrant Scatter Chart
+    // 7D. 4-Quadrant Fluency Scatter
     const scatterCanvas = document.getElementById('chart-scatter');
     if (scatterCanvas) {
-      const pts = attempts.slice(-40).map(function (a) {
+      const pts = profile.attempts.slice(-50).map(function (a) {
         return {
           x: Math.min(3.0, Number(a.time_ratio || 1.0)),
           y: a.score !== null && a.score !== undefined ? Number(a.score) : (a.isCorrect ? 100 : 0),
