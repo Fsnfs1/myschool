@@ -1115,31 +1115,42 @@
     return !!(shell && !shell.classList.contains('hidden'));
   }
 
-  function updateTopbarSubjectiveReviewButtonCount(count) {
+  function updateTopbarSubjectiveReviewButtonCount(count, opts) {
     const btn = document.getElementById('topbar-subj-review-btn');
     const badge = document.getElementById('topbar-subj-review-badge');
     if (!btn) return;
     const n = Math.max(0, Number(count) || 0);
-    if (badge) badge.textContent = String(n);
+    const syncing = Boolean(opts && opts.syncing);
+    btn.classList.remove('hidden');
+    btn.classList.toggle('has-unread', n > 0);
+    btn.classList.toggle('is-syncing', syncing && n === 0);
+    if (badge) {
+      badge.textContent = syncing && n === 0 ? '同步中' : String(n);
+    }
     if (n > 0) {
-      btn.classList.remove('hidden');
       btn.setAttribute('aria-label', '有 ' + n + ' 条未读的 AI 主观题批改讲解，点击查看');
+      btn.title = '有 ' + n + ' 篇未读的 AI 主观题批改讲解，点击查看';
+    } else if (syncing) {
+      btn.setAttribute('aria-label', '正在从云端同步 AI 主观题批改结果');
+      btn.title = '正在从云端同步 AI 主观题批改结果...';
     } else {
-      btn.classList.add('hidden');
+      btn.setAttribute('aria-label', '查看 AI 主观题批改讲解（点击可刷新同步）');
+      btn.title = '查看 AI 主观题批改讲解（暂无未读，点击可刷新同步）';
     }
   }
 
-  async function refreshTopbarSubjectiveReviewButton() {
+  async function refreshTopbarSubjectiveReviewButton(opts) {
     if (!window.AdaptiveDB || !window.SubjectiveFeedback) {
-      updateTopbarSubjectiveReviewButtonCount(0);
+      updateTopbarSubjectiveReviewButtonCount(0, opts);
       return 0;
     }
     try {
       const allSubj = await window.AdaptiveDB.getSubjectiveRecords();
       const unarchivedSubj = window.SubjectiveFeedback.getUnarchivedDoneSubjective(allSubj);
-      updateTopbarSubjectiveReviewButtonCount(unarchivedSubj.length);
+      updateTopbarSubjectiveReviewButtonCount(unarchivedSubj.length, opts);
       return unarchivedSubj.length;
     } catch (_) {
+      updateTopbarSubjectiveReviewButtonCount(0, opts);
       return 0;
     }
   }
@@ -2051,12 +2062,13 @@
     }
 
     appState.reviewModalOpen = true;
-    appState.reviewModalOnComplete = typeof opts.onComplete === 'function' ? opts.onComplete : null;
-    appState.reviewModalContinueLabel = opts.continueLabel || '✅ 巩固完成，开启下一轮刷题 →';
-    appState.reviewTotalSubjCount = unarchivedSubj.length;
-    appState.reviewPendingSubjCount = unarchivedSubj.length;
-    appState.reviewTotalWrongCount = highFreqWrongs.length;
-    appState.reviewPassedWrongCount = 0;
+    try {
+      appState.reviewModalOnComplete = typeof opts.onComplete === 'function' ? opts.onComplete : null;
+      appState.reviewModalContinueLabel = opts.continueLabel || '✅ 巩固完成，开启下一轮刷题 →';
+      appState.reviewTotalSubjCount = unarchivedSubj.length;
+      appState.reviewPendingSubjCount = unarchivedSubj.length;
+      appState.reviewTotalWrongCount = highFreqWrongs.length;
+      appState.reviewPassedWrongCount = 0;
 
     const subtitleEl = document.getElementById('review-modal-subtitle');
     if (subtitleEl) {
@@ -2237,13 +2249,18 @@
       }
     }
 
-    updateReviewModalFooter();
-    modal.classList.remove('hidden');
-    const firstSlotCard = modal.querySelector('.review-subj-single-slot .review-subj-card');
-    if (firstSlotCard && typeof firstSlotCard._onCardShown === 'function') {
-      firstSlotCard._onCardShown();
+      updateReviewModalFooter();
+      modal.classList.remove('hidden');
+      const firstSlotCard = modal.querySelector('.review-subj-single-slot .review-subj-card');
+      if (firstSlotCard && typeof firstSlotCard._onCardShown === 'function') {
+        firstSlotCard._onCardShown();
+      }
+      return true;
+    } catch (err) {
+      appState.reviewModalOpen = false;
+      logDiag('打开主观题讲解弹窗异常：' + ((err && err.message) || err));
+      return false;
     }
-    return true;
   }
 
   async function proceedFromGameToNextRound() {
@@ -2382,12 +2399,32 @@
       syncBtn.disabled = true;
       syncBtn.textContent = '同步中...';
     }
-    setHydrationBanner('loading', '🔄 正在从云端同步历史刷题与评估数据（约需 15–25 秒，请勿刷新页面）...');
+    setHydrationBanner('loading', '🔄 正在从云端同步历史刷题与评估数据（约需 15–35 秒，请勿刷新页面）...');
     updateStatusPills();
+    await refreshTopbarSubjectiveReviewButton({ syncing: true });
     try {
-      const syncRes = await window.AdaptiveGamesHub.syncSubjectiveScoresLowFreq(sid, {
-        mockMode: appState.mockMode,
-      });
+      const cachedRows =
+        window.AuthGate && typeof window.AuthGate.consumeCachedCloudRows === 'function'
+          ? window.AuthGate.consumeCachedCloudRows(120000)
+          : null;
+      let syncRes = null;
+      if (cachedRows && window.AdaptiveDB && typeof window.AdaptiveDB.hydrateFromCloudSheetRows === 'function') {
+        const hydrated = await window.AdaptiveDB.hydrateFromCloudSheetRows(sid, cachedRows);
+        syncRes = {
+          ok: true,
+          source: 'live_sheet',
+          mergedCount: hydrated.doneMerged,
+          attemptsAdded: hydrated.attemptsAdded,
+          roundsSynced: hydrated.roundsSynced,
+          gamesAdded: hydrated.gamesAdded,
+          newlyGraded: hydrated.newlyGraded || [],
+          updated: hydrated.updated || [],
+        };
+      } else {
+        syncRes = await window.AdaptiveGamesHub.syncSubjectiveScoresLowFreq(sid, {
+          mockMode: appState.mockMode,
+        });
+      }
       if (syncRes && syncRes.ok && syncRes.source === 'live_sheet') {
         appState.lastSyncTs = Date.now();
         appState.cloudStatus = 'online';
@@ -2419,6 +2456,7 @@
         syncBtn.textContent = '☁️ 同步云端';
       }
       updateStatusPills();
+      await refreshTopbarSubjectiveReviewButton({ syncing: false });
     }
   }
 
@@ -2454,6 +2492,7 @@
     await window.AdaptiveDashboard.render(session.sid);
     await previewDynamicRoundInfo();
     updateStatusPills();
+    await refreshTopbarSubjectiveReviewButton({ syncing: appState.cloudHydrating });
     probeCloudConnection();
     const resumed = await tryResumeCheckpoint();
     if (!resumed) {
@@ -2536,6 +2575,7 @@
       showOnlyScreen('app-shell');
       tryExitFullscreen();
       if (appState.session) window.AdaptiveDashboard.render(appState.session.sid);
+      refreshTopbarSubjectiveReviewButton();
     });
 
     document.getElementById('submit-answer-btn').addEventListener('click', submitCurrentQuestion);
@@ -2562,6 +2602,7 @@
       showOnlyScreen('app-shell');
       tryExitFullscreen();
       switchTab('dashboard');
+      refreshTopbarSubjectiveReviewButton();
     });
     document.getElementById('random-pick-game-btn').addEventListener('click', function () {
       if (appState.rewardCandidates.length > 0) {
@@ -2625,17 +2666,40 @@
       });
     }
 
+    const reviewCloseBtn = document.getElementById('review-modal-close-btn');
+    if (reviewCloseBtn) {
+      reviewCloseBtn.addEventListener('click', function () {
+        appState.reviewModalOnComplete = null;
+        closePostGameReviewModal();
+        refreshTopbarSubjectiveReviewButton();
+      });
+    }
+
     const topbarSubjReviewBtn = document.getElementById('topbar-subj-review-btn');
     if (topbarSubjReviewBtn) {
-      topbarSubjReviewBtn.addEventListener('click', function () {
-        openPostGameReviewModal({
-          includeWrong: false,
-          continueLabel: '✅ 批改讲解已看完，返回学习主页',
-          onComplete: function () {
-            refreshTopbarSubjectiveReviewButton();
-            if (appState.session) window.AdaptiveDashboard.render(appState.session.sid);
-          },
-        });
+      topbarSubjReviewBtn.addEventListener('click', async function () {
+        let unreadCount = await refreshTopbarSubjectiveReviewButton({ syncing: appState.cloudHydrating });
+        if (unreadCount === 0 && appState.session && appState.session.sid && !appState.cloudHydrating) {
+          await runCloudHistorySync(appState.session.sid);
+          unreadCount = await refreshTopbarSubjectiveReviewButton();
+        }
+        if (unreadCount > 0) {
+          await openPostGameReviewModal({
+            includeWrong: false,
+            continueLabel: '✅ 批改讲解已看完，返回学习主页',
+            onComplete: function () {
+              refreshTopbarSubjectiveReviewButton();
+              if (appState.session) window.AdaptiveDashboard.render(appState.session.sid);
+            },
+          });
+        } else if (appState.cloudHydrating) {
+          setHydrationBanner('loading', '🔄 正在从云端拉取最新 AI 主观题批改，请稍候...');
+        } else {
+          setHydrationBanner('ok', '📭 暂无未读的 AI 批改讲解（已同步最新云端数据）');
+          setTimeout(function () {
+            if (!appState.cloudHydrating) setHydrationBanner('hidden');
+          }, 4000);
+        }
       });
     }
 

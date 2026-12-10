@@ -38,6 +38,22 @@
     sessionStorageKey: 'AQS_V1_DEVICE_AUTH',
   };
 
+  let lastCloudRowsCache = null;
+  let lastCloudRowsTs = 0;
+
+  function consumeCachedCloudRows(maxAgeMs) {
+    const ttl = maxAgeMs || 120000;
+    if (!lastCloudRowsCache || Date.now() - lastCloudRowsTs > ttl) {
+      lastCloudRowsCache = null;
+      lastCloudRowsTs = 0;
+      return null;
+    }
+    const rows = lastCloudRowsCache;
+    lastCloudRowsCache = null;
+    lastCloudRowsTs = 0;
+    return rows;
+  }
+
   function parseRowTimestampMs(row) {
     if (!row || typeof row !== 'object') return NaN;
     const raw =
@@ -204,6 +220,10 @@
               ? res.data.rows
               : null;
           if (rows) {
+            if (res.source === 'live_sheet') {
+              lastCloudRowsCache = rows;
+              lastCloudRowsTs = Date.now();
+            }
             const matched = matchCloudWindowRow(rows, key, win, AQ.systemName);
             if (matched) {
               remoteVerified = true;
@@ -265,6 +285,7 @@
   return {
     restoreSession: restoreSession,
     verifyPasskey: verifyPasskey,
+    consumeCachedCloudRows: consumeCachedCloudRows,
     matchCloudWindowRow: matchCloudWindowRow,
     logout: logout,
   };

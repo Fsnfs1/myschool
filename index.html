@@ -7,7 +7,7 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" />
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/jsxgraph@1.9.2/distrib/jsxgraph.css" />
-  <link rel="stylesheet" href="styles/app.css?v=20261210c" />
+  <link rel="stylesheet" href="styles/app.css?v=20261210d" />
 </head>
 <body>
   <!-- Single-Input Passkey Gate -->
@@ -36,7 +36,7 @@
         <span class="pill online" id="net-pill">🟢 在线同步</span>
         <span class="pill" id="outbox-pill">待同步 0 笔</span>
         <span class="pill" id="gas-write-pill">GAS 写入: 0 次</span>
-        <button type="button" class="btn-secondary btn-sm topbar-subj-review-btn hidden" id="topbar-subj-review-btn" title="有未读的 AI 主观题批改讲解，点击查看">📬 AI 批改 <span id="topbar-subj-review-badge" class="topbar-subj-badge">0</span></button>
+        <button type="button" class="btn-secondary btn-sm topbar-subj-review-btn" id="topbar-subj-review-btn" title="查看 AI 主观题批改讲解">📬 AI 批改 <span id="topbar-subj-review-badge" class="topbar-subj-badge">0</span></button>
         <button type="button" class="btn-secondary btn-sm" id="sync-cloud-now-btn">☁️ 同步云端</button>
         <button type="button" class="btn-secondary btn-sm" id="logout-btn">切换用户</button>
         <button type="button" class="btn-secondary btn-sm" id="toggle-diag-btn">诊断 / 调试</button>
@@ -376,7 +376,10 @@
           <h2 id="review-modal-title" style="margin:0;font-size:20px;">🎓 赛后巩固与 AI 主观题批改讲解</h2>
           <p id="review-modal-subtitle" style="margin:4px 0 0;font-size:13.5px;color:var(--muted);"></p>
         </div>
-        <span class="pill" id="review-modal-progress-pill">待巩固</span>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span class="pill" id="review-modal-progress-pill">待巩固</span>
+          <button type="button" class="btn-secondary btn-sm" id="review-modal-close-btn">✕ 稍后查看</button>
+        </div>
       </div>
 
       <!-- Part A: Subjective AI Grading Step-by-Step Walkthrough & 1-5 Comprehension Archive -->
@@ -414,7 +417,7 @@
   <script src="https://cdn.jsdelivr.net/npm/ts-fsrs@4.4.0/dist/index.umd.js"></script>
 
   <!-- Reused mathplatform core -->
-  <script src="core/config.js?v=20261210a"></script>
+  <script src="core/config.js?v=20261210d"></script>
   <script src="core/crypto.js?v=20261209j"></script>
   <script src="core/registry.js?v=20261209j"></script>
   <script src="core/storage.js?v=20261209j"></script>
@@ -427,14 +430,14 @@
   <!-- Adaptive system modules & plugins -->
   <script src="core/db.js?v=20261209s"></script>
   <script src="core/bank-loader.js?v=20261209j"></script>
-  <script src="plugins/auth-gate.js?v=20261209s"></script>
+  <script src="plugins/auth-gate.js?v=20261210d"></script>
   <script src="plugins/question-types.js?v=20261209v"></script>
   <script src="plugins/tts-engine.js?v=20261210a"></script>
   <script src="plugins/subjective-feedback.js?v=20261209r"></script>
   <script src="plugins/evaluator.js?v=20261209r"></script>
   <script src="plugins/recommender.js?v=20261209j"></script>
-  <script src="plugins/dashboard.js?v=20261209r"></script>
+  <script src="plugins/dashboard.js?v=20261210d"></script>
   <script src="plugins/games-hub.js?v=20261209s"></script>
-  <script src="app.js?v=20261210c"></script>
+  <script src="app.js?v=20261210d"></script>
 </body>
 </html>

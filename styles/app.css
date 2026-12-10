@@ -1310,17 +1310,27 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  background: linear-gradient(135deg, #f97316, #ef4444);
-  color: #ffffff;
-  border: none;
+  background: #f1f5f9;
+  color: #334155;
+  border: 1px solid #cbd5e1;
   font-weight: 700;
-  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.28);
 }
 .topbar-subj-review-btn:hover {
-  filter: brightness(1.06);
+  filter: brightness(0.98);
 }
-.topbar-subj-review-btn.hidden {
-  display: none;
+.topbar-subj-review-btn.is-syncing {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border-color: #93c5fd;
+}
+.topbar-subj-review-btn.has-unread {
+  background: linear-gradient(135deg, #f97316, #ef4444);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.28);
+}
+.topbar-subj-review-btn.has-unread:hover {
+  filter: brightness(1.06);
 }
 .topbar-subj-badge {
   display: inline-flex;
@@ -1330,11 +1340,19 @@ body {
   height: 20px;
   padding: 0 6px;
   border-radius: 999px;
-  background: #ffffff;
-  color: #dc2626;
+  background: #e2e8f0;
+  color: #475569;
   font-size: 12px;
   font-weight: 800;
   line-height: 1;
+}
+.topbar-subj-review-btn.is-syncing .topbar-subj-badge {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+.topbar-subj-review-btn.has-unread .topbar-subj-badge {
+  background: #ffffff;
+  color: #dc2626;
 }
 
 /* Post-Game Consolidation & Subjective Step-by-Step Feedback Modal */

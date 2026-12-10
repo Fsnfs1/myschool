@@ -167,13 +167,38 @@
       }
     }
 
-    // 6. Render Subjective Grading Cards
+    // 6. Render Subjective Grading Cards (show ALL records; unread DONE first, then PENDING, then archived)
     const subjEl = document.getElementById('subjective-cards');
     if (subjEl) {
       if (profile.subjectiveRecords.length === 0) {
         subjEl.innerHTML = '<div class="empty-tip">暂无主观题提交记录</div>';
       } else {
-        subjEl.innerHTML = profile.subjectiveRecords.slice(0, 8).map(function (r) {
+        const sortedSubj = profile.subjectiveRecords.slice().sort(function (a, b) {
+          const rank = function (rec) {
+            const done = String(rec.status || '').toUpperCase() === 'DONE';
+            if (done && !rec.archived) return 0;
+            if (!done) return 1;
+            return 2;
+          };
+          const ra = rank(a);
+          const rb = rank(b);
+          if (ra !== rb) return ra - rb;
+          return Number(b.gradedAt || b.ts || 0) - Number(a.gradedAt || a.ts || 0);
+        });
+        const unreadDoneCount = sortedSubj.filter(function (r) {
+          return String(r.status || '').toUpperCase() === 'DONE' && !r.archived;
+        }).length;
+        const archivedCount = sortedSubj.filter(function (r) {
+          return Boolean(r.archived);
+        }).length;
+        const summaryHtml =
+          '<div style="grid-column:1/-1;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-radius:10px;background:#f8fafc;border:1px solid var(--border);font-size:13.5px;">' +
+            '<span>共 <strong>' + sortedSubj.length + '</strong> 条主观题记录（未读 AI 批改 <strong style="color:#dc2626;">' + unreadDoneCount + '</strong> 篇 · 已封存 <strong>' + archivedCount + '</strong> 篇）</span>' +
+            (unreadDoneCount > 0
+              ? '<button type="button" class="btn-primary btn-sm" data-open-subj-review="1">📖 查看全部 ' + unreadDoneCount + ' 篇未读批改讲解</button>'
+              : '') +
+          '</div>';
+        subjEl.innerHTML = summaryHtml + sortedSubj.map(function (r) {
           const isDone = String(r.status).toUpperCase() === 'DONE';
           const isArchived = Boolean(r.archived);
           const compBadge = isArchived
