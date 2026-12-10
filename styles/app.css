@@ -1306,6 +1306,37 @@ body {
   cursor: not-allowed;
 }
 
+.topbar-subj-review-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #f97316, #ef4444);
+  color: #ffffff;
+  border: none;
+  font-weight: 700;
+  box-shadow: 0 4px 12px rgba(239, 68, 68, 0.28);
+}
+.topbar-subj-review-btn:hover {
+  filter: brightness(1.06);
+}
+.topbar-subj-review-btn.hidden {
+  display: none;
+}
+.topbar-subj-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #dc2626;
+  font-size: 12px;
+  font-weight: 800;
+  line-height: 1;
+}
+
 /* Post-Game Consolidation & Subjective Step-by-Step Feedback Modal */
 .review-modal-backdrop {
   position: fixed;

@@ -1093,6 +1093,7 @@
     const hintEl = document.getElementById('review-footer-hint');
     const contBtn = document.getElementById('post-game-review-continue-btn');
     if (contBtn) {
+      updateTopbarSubjectiveReviewButtonCount(appState.reviewPendingSubjCount);
       if (appState.reviewPendingSubjCount > 0) {
         contBtn.disabled = true;
         contBtn.textContent = '请先看完主观题讲解并打分封存（剩余 ' + appState.reviewPendingSubjCount + ' 题）';
@@ -1114,16 +1115,45 @@
     return !!(shell && !shell.classList.contains('hidden'));
   }
 
-  async function maybeAutoOpenSubjectiveReviewModal() {
-    if (appState.reviewModalOpen || !isAppShellActive() || !window.SubjectiveFeedback) return false;
+  function updateTopbarSubjectiveReviewButtonCount(count) {
+    const btn = document.getElementById('topbar-subj-review-btn');
+    const badge = document.getElementById('topbar-subj-review-badge');
+    if (!btn) return;
+    const n = Math.max(0, Number(count) || 0);
+    if (badge) badge.textContent = String(n);
+    if (n > 0) {
+      btn.classList.remove('hidden');
+      btn.setAttribute('aria-label', '有 ' + n + ' 条未读的 AI 主观题批改讲解，点击查看');
+    } else {
+      btn.classList.add('hidden');
+    }
+  }
+
+  async function refreshTopbarSubjectiveReviewButton() {
+    if (!window.AdaptiveDB || !window.SubjectiveFeedback) {
+      updateTopbarSubjectiveReviewButtonCount(0);
+      return 0;
+    }
     try {
       const allSubj = await window.AdaptiveDB.getSubjectiveRecords();
       const unarchivedSubj = window.SubjectiveFeedback.getUnarchivedDoneSubjective(allSubj);
-      if (unarchivedSubj.length === 0) return false;
+      updateTopbarSubjectiveReviewButtonCount(unarchivedSubj.length);
+      return unarchivedSubj.length;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  async function maybeAutoOpenSubjectiveReviewModal() {
+    const unreadCount = await refreshTopbarSubjectiveReviewButton();
+    if (appState.reviewModalOpen || !isAppShellActive() || !window.SubjectiveFeedback) return false;
+    try {
+      if (unreadCount === 0) return false;
       return await openPostGameReviewModal({
         includeWrong: false,
         continueLabel: '✅ 批改讲解已看完，返回学习主页',
         onComplete: function () {
+          refreshTopbarSubjectiveReviewButton();
           if (appState.session) window.AdaptiveDashboard.render(appState.session.sid);
         },
       });
@@ -2592,6 +2622,20 @@
         if (typeof cb === 'function') {
           await cb();
         }
+      });
+    }
+
+    const topbarSubjReviewBtn = document.getElementById('topbar-subj-review-btn');
+    if (topbarSubjReviewBtn) {
+      topbarSubjReviewBtn.addEventListener('click', function () {
+        openPostGameReviewModal({
+          includeWrong: false,
+          continueLabel: '✅ 批改讲解已看完，返回学习主页',
+          onComplete: function () {
+            refreshTopbarSubjectiveReviewButton();
+            if (appState.session) window.AdaptiveDashboard.render(appState.session.sid);
+          },
+        });
       });
     }
 
