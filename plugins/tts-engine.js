@@ -598,31 +598,37 @@
     const rate = opts.rate !== undefined ? clampRate(opts.rate) : prefs.rate;
     const voice = selectBestVoice(opts.voiceURI !== undefined ? opts.voiceURI : prefs.voiceURI);
 
+    const isAndroid = detectPlatform().os === 'android';
+    let didCancelActive = false;
     if (chunkIdx === 0 && (synth.speaking || synth.pending) && typeof synth.cancel === 'function') {
-      try { synth.cancel(); } catch (_) {}
+      try {
+        synth.cancel();
+        didCancelActive = true;
+      } catch (_) {}
     }
     if (synth.paused && typeof synth.resume === 'function') {
       try { synth.resume(); } catch (_) {}
     }
 
     const u = new UtteranceCtor(chunk.text);
-    u.lang = (voice && voice.lang) || getConfig().defaultLang || 'zh-CN';
+    u.lang = (voice && voice.lang && !isAndroid) ? voice.lang : (getConfig().defaultLang || 'zh-CN');
     u.rate = rate;
     u.pitch = 1.0;
     u.volume = 1.0;
-    if (voice) {
+    // Android Chrome: assigning a voice object (esp. network/non-local) often yields silent playback; rely on lang.
+    if (voice && !isAndroid) {
       u.voice = voice;
     }
 
     let started = false;
     activeUtterance = u;
 
-    const startTimeoutMs = Number(opts.startTimeoutMs) > 0 ? Number(opts.startTimeoutMs) : 650;
+    const startTimeoutMs = Number(opts.startTimeoutMs) > 0 ? Number(opts.startTimeoutMs) : (isAndroid ? 4000 : 650);
     if (chunkIdx === 0) {
       clearTimers();
       state.watchdogTimer = setTimeout(function () {
         if (token !== state.playToken || started) return;
-        if (synth.speaking) {
+        if (synth.speaking || synth.pending) {
           started = true;
           return;
         }
@@ -724,19 +730,29 @@
 
     // Invoke chunk start optimistically if onstart is already suppressed in headless/minimal environments?
     // Wait until onstart fires (standard browser & mock contract), and call synth.speak synchronously.
-    try {
-      synth.speak(u);
-    } catch (err) {
+    const invokeSpeak = function () {
       if (token !== state.playToken) return;
-      clearTimers();
-      activeUtterance = null;
-      state.status = 'error';
-      if (state.callbacks.onError) {
-        state.callbacks.onError({
-          reason: String((err && err.message) || err || 'speak_throw'),
-          tip: getDeviceSupportInfo().tip,
-        });
+      try {
+        synth.speak(u);
+      } catch (err) {
+        if (token !== state.playToken) return;
+        clearTimers();
+        activeUtterance = null;
+        state.status = 'error';
+        if (state.callbacks.onError) {
+          state.callbacks.onError({
+            reason: String((err && err.message) || err || 'speak_throw'),
+            tip: getDeviceSupportInfo().tip,
+          });
+        }
       }
+    };
+
+    // Android Chrome often drops a new utterance if speak() is called in the same tick right after cancel().
+    if (isAndroid && didCancelActive) {
+      state.retryTimer = setTimeout(invokeSpeak, 60);
+    } else {
+      invokeSpeak();
     }
   }
 
