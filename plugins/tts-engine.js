@@ -764,7 +764,8 @@
 
   // Tier 1.5: no-install fallback. Plays Mandarin audio from a public TTS URL through <audio>
   // (used when the device has no system Chinese TTS, e.g. Android tablets without a TTS engine).
-  function speakChunkViaWebAudio(chunkIdx, token, userInitiated) {
+  function speakChunkViaWebAudio(chunkIdx, token, userInitiated, srcIdx) {
+    srcIdx = srcIdx || 0;
     if (token !== state.playToken) return;
     if (chunkIdx >= state.chunks.length) {
       finishPlayback(token);
@@ -790,11 +791,25 @@
     audio.onended = function () {
       if (token !== state.playToken) return;
       if (state.callbacks.onChunkEnd) state.callbacks.onChunkEnd(chunk, chunkIdx, state.chunks.length);
-      speakChunkViaWebAudio(chunkIdx + 1, token, true);
+      speakChunkViaWebAudio(chunkIdx + 1, token, true, 0);
     };
-    audio.onerror = fail;
+    const q = encodeURIComponent(chunk.text.slice(0, 190));
+    const sources = [
+      'https://tts.baidu.com/text2audio?lan=zh&ie=UTF-8&spd=5&per=0&cuid=aqs&ctp=1&pdt=301&tex=' + q,
+      'https://fanyi.baidu.com/gettts?lan=zh&spd=5&source=web&text=' + q,
+      'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-CN&q=' + q,
+      'https://translate.googleapis.com/translate_tts?ie=UTF-8&client=gtx&tl=zh-CN&q=' + q,
+    ];
+    audio.onerror = function () {
+      if (token !== state.playToken) return;
+      if (srcIdx + 1 < sources.length) {
+        speakChunkViaWebAudio(chunkIdx, token, true, srcIdx + 1);
+      } else {
+        fail();
+      }
+    };
     try {
-      audio.src = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-CN&q=' + encodeURIComponent(chunk.text.slice(0, 190));
+      audio.src = sources[srcIdx];
       audio.playbackRate = rate;
       if (state.callbacks.onChunkStart) state.callbacks.onChunkStart(chunk, chunkIdx, state.chunks.length);
       const p = audio.play();
@@ -806,7 +821,7 @@
             if (state.callbacks.onBlocked) state.callbacks.onBlocked({ reason: 'autoplay_blocked', platform: detectPlatform() });
             return;
           }
-          fail();
+          if (srcIdx + 1 < sources.length) { speakChunkViaWebAudio(chunkIdx, token, true, srcIdx + 1); } else { fail(); }
         });
       }
     } catch (_) { fail(); }
