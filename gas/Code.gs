@@ -123,7 +123,15 @@ function doGet(e) {
     const studentId = String(params.student_id || '').trim();
     const doneRows = rows.filter(function (r) {
       const st = String(r.status || '').trim().toUpperCase();
-      if (st !== 'DONE') return false;
+      if (st !== 'DONE') {
+        // Also return this student's archive/rating batches so other devices mark those items as already read.
+        const dt = String(r.dateID || '').trim();
+        if (dt.indexOf('V2_BATCH') !== 0) return false;
+        if (String(r.score || '').indexOf('subjective_comprehension_archive') < 0) return false;
+        if (!studentId) return true;
+        const full = String(r.classID || '').trim() + '_' + String(r.studentID || '').trim();
+        return full === studentId || String(r.studentID || '').trim() === studentId;
+      }
       if (!studentId) return true;
       const rSid = String(r.sid || r.student_id || r.studentID || '').trim();
       return rSid === studentId || rSid.indexOf(studentId) >= 0;

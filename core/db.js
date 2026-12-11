@@ -700,6 +700,7 @@
     const cloudRounds = [];
     const cloudGames = [];
     const doneRows = [];
+    const cloudArchives = {};
 
     for (let i = 0; i < userRows.length; i++) {
       const r = userRows[i];
@@ -743,6 +744,8 @@
           });
         } else if (ev.action === 'round_complete' && p.round_id) {
           cloudRounds.push(Object.assign({}, p, { ts: evTs }));
+        } else if (ev.action === 'subjective_comprehension_archive' && p.attempt_uid) {
+          cloudArchives[p.attempt_uid] = Object.assign({}, p, { ts: evTs });
         } else if (ev.action === 'game_session' && p.game_id) {
           cloudGames.push(Object.assign({}, p, { ts: evTs }));
         }
@@ -860,12 +863,47 @@
 
     // 5. Merge DONE subjective grades for this student
     const mergedDone = await mergeDoneSubjectiveGrades(doneRows);
+
+    // 6. Apply archive (read + rated) state posted from another device so it is not shown as unread again
+    const archivedUids = new Set();
+    const archUids = Object.keys(cloudArchives);
+    for (let i = 0; i < archUids.length; i++) {
+      const uid = archUids[i];
+      const a = cloudArchives[uid];
+      const rating = Math.max(1, Math.min(5, Math.round(Number(a.comprehension_rating) || 0)));
+      const dbx = getDb();
+      let rec = null;
+      try {
+        rec = dbx ? await dbx.pendingSubjective.get(uid) : (memoryFallback.pendingSubjective[uid] || null);
+      } catch (e) {
+        rec = null;
+      }
+      if (!rec) continue;
+      archivedUids.add(uid);
+      if (rec.archived) continue;
+      const next = Object.assign({}, rec, {
+        archived: true,
+        archivedAt: a.archived_at ? (Date.parse(a.archived_at) || a.ts) : a.ts,
+        comprehension_rating: rating || rec.comprehension_rating || null,
+        comprehension_label: a.comprehension_label || rec.comprehension_label || '',
+      });
+      try {
+        if (dbx) await dbx.pendingSubjective.put(next);
+        else { memoryFallback.pendingSubjective[uid] = next; saveFallback(); }
+      } catch (e) {
+        memoryFallback.pendingSubjective[uid] = next;
+        saveFallback();
+      }
+    }
+    const newlyGradedFiltered = (mergedDone.newlyGraded || []).filter(function (m) {
+      return !archivedUids.has(m.attempt_uid);
+    });
     return {
       attemptsAdded: attemptsAdded,
       roundsSynced: roundsSynced,
       gamesAdded: gamesAdded,
       doneMerged: mergedDone.mergedCount,
-      newlyGraded: mergedDone.newlyGraded || [],
+      newlyGraded: newlyGradedFiltered,
       updated: mergedDone.updated || [],
     };
   }
