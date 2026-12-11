@@ -663,6 +663,8 @@
               platform: detectPlatform(),
             });
           }
+        } else if (detectPlatform().os === 'android' && userInitiated) {
+          speakChunkViaWebAudio(chunkIdx, token, userInitiated);
         } else {
           state.status = 'error';
           if (state.callbacks.onError) {
@@ -719,6 +721,10 @@
       }
 
       activeUtterance = null;
+      if (detectPlatform().os === 'android') {
+        speakChunkViaWebAudio(chunkIdx, token, userInitiated);
+        return;
+      }
       state.status = 'error';
       if (state.callbacks.onError) {
         state.callbacks.onError({
@@ -756,6 +762,59 @@
     }
   }
 
+  // Tier 1.5: no-install fallback. Plays Mandarin audio from a public TTS URL through <audio>
+  // (used when the device has no system Chinese TTS, e.g. Android tablets without a TTS engine).
+  function speakChunkViaWebAudio(chunkIdx, token, userInitiated) {
+    if (token !== state.playToken) return;
+    if (chunkIdx >= state.chunks.length) {
+      finishPlayback(token);
+      return;
+    }
+    const audio = getSharedAudio();
+    const fail = function () {
+      if (token !== state.playToken) return;
+      activeUtterance = null;
+      state.status = 'error';
+      if (state.callbacks.onError) {
+        state.callbacks.onError({ reason: 'web_audio_failed', tip: '无法朗读：设备没有中文语音引擎，且网络语音也不可用。请检查网络，或在设置中安装“Google 文字转语音”并下载中文语音。' });
+      }
+    };
+    if (!audio || (typeof navigator !== 'undefined' && navigator.onLine === false)) { fail(); return; }
+
+    state.activeTier = 'cloud';
+    state.currentChunkIdx = chunkIdx;
+    state.status = 'speaking';
+    const chunk = state.chunks[chunkIdx];
+    const rate = (state.options && state.options.rate !== undefined) ? clampRate(state.options.rate) : getPrefs().rate;
+
+    audio.onended = function () {
+      if (token !== state.playToken) return;
+      if (state.callbacks.onChunkEnd) state.callbacks.onChunkEnd(chunk, chunkIdx, state.chunks.length);
+      speakChunkViaWebAudio(chunkIdx + 1, token, true);
+    };
+    audio.onerror = fail;
+    try {
+      audio.src = 'https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl=zh-CN&q=' + encodeURIComponent(chunk.text.slice(0, 190));
+      audio.playbackRate = rate;
+      if (state.callbacks.onChunkStart) state.callbacks.onChunkStart(chunk, chunkIdx, state.chunks.length);
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(function (err) {
+          if (token !== state.playToken) return;
+          if (err && err.name === 'NotAllowedError' && !userInitiated) {
+            state.status = 'blocked';
+            if (state.callbacks.onBlocked) state.callbacks.onBlocked({ reason: 'autoplay_blocked', platform: detectPlatform() });
+            return;
+          }
+          fail();
+        });
+      }
+    } catch (_) { fail(); }
+  }
+
+  function systemHasNoChineseVoice() {
+    return getChineseVoices().length === 0;
+  }
   async function speakChunkViaCloud(chunkIdx, token, userInitiated) {
     if (token !== state.playToken) return;
     if (chunkIdx >= state.chunks.length) {
@@ -902,6 +961,8 @@
 
     if (shouldUseCloudTier(opts)) {
       speakChunkViaCloud(0, token, userInitiated);
+    } else if (detectPlatform().os === 'android' && systemHasNoChineseVoice()) {
+      speakChunkViaWebAudio(0, token, userInitiated);
     } else {
       speakChunkViaSystem(0, token, userInitiated);
     }
